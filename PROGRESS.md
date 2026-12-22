@@ -26,8 +26,12 @@
 ## 2026-12-22
 
 - 确认 issue #359：旧版 `r0-f3f64be` 下 G7615V2 有线回传纳管 G1612 成功；新固件需要自行编入 `luci-app-zmesh`。
+- 确认本定制跟踪上游 `fxfall/ZWRT` 的 **`next` 分支**：
+  - 组件基点提交：`dcf957a0c4ac58f89c193d1875f49a79512166b2`
+  - 时间：`2026-12-22 00:01:30 +0800`
+  - 标题：`zmesh: prevent 5G open WSC password leak and support split-band in TPDS (#386)`
 - dev2（`192.168.1.18`，2 vCPU / 7.2 GiB RAM）准备完成：
-  - shallow clone ZWRT 到 `/root/zwrt-build/ZWRT`，HEAD `dcf957a0c4ac58f89c193d1875f49a79512166b2`；
+  - shallow clone ZWRT `next` 到 `/root/zwrt-build/ZWRT`，detached HEAD 停在上述提交；
   - 安装 openEuler 构建依赖，`make prereq` RC=0；
   - `./scripts/feeds update -a && ./scripts/feeds install -a`，feed 包 1991 个；
   - `make download -j2` RC=0；
@@ -50,7 +54,9 @@
   - 不加入 EasyTier；
   - 把物理无线灯改为常亮（DTS 去掉 `phy0tpt`，默认常亮）；
   - 下一版再做单机型精简包集（优先清理 `prplmesh`/`prplmesh-helper` 等）。
-- 创建 GitHub 私有仓库并提交本记录。
+- 11:05 首轮全量编译完成，产出 `squashfs-sysupgrade.bin`（约 23.1 MB）和 `initramfs.itb`（约 21.8 MB）。
+- 11:18 启动第二轮增量重编（`screen zwrt2`）：启用 `luci-app-prism`，`led-wlan` 改为 `default-on` / `default-state = "on"`，当前编译 `target/linux` 内核/设备树。
+- 创建 GitHub 私有仓库并提交本记录；后续通过 dev2 的 `/root/zwrt-notes` 使用部署密钥走 SSH 443 `git push` 同步。
 
 ## 待办
 
@@ -61,4 +67,3 @@
 - [ ] 刷入新固件并验证：网线回传纳管 G1612、无缝漫游、无线灯常亮
 - [ ] 做 G7615V2 单机型精简包集，去掉 `prplmesh*` 和未用 LuCI 应用
 - [ ] 继续跟踪 issue #411（160MHz/WOE）与 #323（PON/OMCI）
-- 已将本仓库同步到 dev2 的 git 工作目录 `/root/zwrt-notes`，使用仅限本仓库的部署密钥通过 SSH 443 提交和推送；后续进度直接通过 git 更新。

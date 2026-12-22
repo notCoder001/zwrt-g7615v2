@@ -6,7 +6,9 @@
 - 系统：openEuler 22.03 LTS-SP4，x86_64
 - 资源：2 vCPU / 7.2 GiB RAM / 5 GiB swap；根分区约 44G
 - 源码目录：`/root/zwrt-build/ZWRT`
-- 基线提交：`dcf957a0c4ac58f89c193d1875f49a79512166b2`
+- 上游仓库：`fxfall/ZWRT`
+- 上游分支：`next`
+- 基线提交：`dcf957a0c4ac58f89c193d1875f49a79512166b2`（2026-12-22 00:01:30 +0800，`zmesh: prevent 5G open WSC password leak and support split-band in TPDS (#386)`）
 
 ## 已执行步骤
 

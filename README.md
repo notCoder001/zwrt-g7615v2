@@ -4,6 +4,15 @@
 
 > 仓库不含任何设备密码、SSH 私钥、固件镜像或原厂分区备份。
 
+## 上游基线
+
+- 上游仓库：[`fxfall/ZWRT`](https://github.com/fxfall/ZWRT)
+- 跟踪分支：`next`
+- 组件基点提交：`dcf957a0c4ac58f89c193d1875f49a79512166b2`
+- 提交时间：`2026-12-22 00:01:30 +0800`
+- 提交标题：`zmesh: prevent 5G open WSC password leak and support split-band in TPDS (#386)`
+- 同步方式：shallow clone 后 detached HEAD 停在该提交，本地定制以补丁形式叠加；后续上游 `next` 更新时 rebase/重新应用补丁
+
 ## 当前环境
 
 - 主网关：ZTE G7615V2（ZX279133）
@@ -20,21 +29,20 @@
 
 | 文件 | 修改 | 状态 |
 | --- | --- | --- |
-| `target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7615v2.dts` | 本批 G7615V2 的电源/无线 LED GPIO 互换：`led_power` 改为 `gpio1.6`，`led-wlan` 改为 `gpio1.13` | 已写入 dev2 源码树 |
+| `target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7615v2.dts` | 本批 G7615V2 的电源/无线 LED GPIO 互换：`led_power` 改为 `gpio1.6`，`led-wlan` 改为 `gpio1.13`；`led-wlan` 去掉 `phy0tpt`，改为 `default-on` / `default-state = "on"` 常亮 | 已写入 dev2 源码树（第二轮增量编译中） |
 | `target/linux/zte/image/boards/community/zte_g7615v2.mk` | `DEVICE_PACKAGES` 追加 `luci-app-zmesh`，恢复新 zmesh 方案下的 Mesh 入口 | 已写入 dev2 源码树 |
-| `.config` | 启用 `CONFIG_PACKAGE_luci-app-prism=y` | 待首轮构建完成后增量重编 |
-| DTS `led-wlan` | 去掉 `phy0tpt` 流量闪烁，改为默认常亮 | 待增量重编时修改 |
+| `.config` | 启用 `CONFIG_PACKAGE_luci-app-prism=y` | 已启用（第二轮增量编译中） |
 
 当前已导出补丁见 [`g7615v2-current-changes.patch`](./g7615v2-current-changes.patch)。
 
 ## 进行中的工作
 
-- dev2 首次全量 `make -j2` 正在后台 `screen` 会话 `zwrt` 中运行。
-- 首次构建完成后：
-  1. 启用 `CONFIG_PACKAGE_luci-app-prism=y`；
-  2. 将 `led-wlan` 改为常亮；
-  3. 增量重编并检查最终镜像包含 `luci-app-zmesh`、`luci-app-prism` 与 LED 修改；
-  4. 刷机验证网线纳管 G1612、无缝漫游和 LED 表现。
+- 首轮全量 `make -j2` 已完成（2026-12-22 11:05），生成 23.1 MB `squashfs-sysupgrade.bin` 和 21.8 MB `initramfs.itb`。
+- 第二轮增量重编正在后台 `screen` 会话 `zwrt2` 中运行：已启用 `luci-app-prism`，并已将 `led-wlan` 改为默认常亮。
+- 完成后：
+  1. 检查最终镜像包含 `luci-app-zmesh`、`luci-app-prism` 与 LED 修改；
+  2. 对比官方/社区 G7615V2 manifest，确认关键包未缺；
+  3. 刷机验证网线纳管 G1612、无缝漫游和 LED 表现。
 
 ## 仓库内容
 
