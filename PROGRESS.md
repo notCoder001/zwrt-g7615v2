@@ -76,3 +76,11 @@
 - [ ] 做 G7615V2 单机型精简包集（下一版），去掉不用的 prplmesh/zmesh 等
 - [ ] 继续跟踪 issue #411（160MHz/WOE）、#323（PON/OMCI）与 #414（LED）
 - [ ] 后续将两版固件上传 GitHub Releases（仓库不直接提交二进制）
+
+## 2026-12-22 WOE HE160 隔离测试
+
+- 新增 `package/kernel/mt76/patches/201-zte-mt7915-woe-rx-ba-cap.patch`：给 `mt7915e` 增加 `zte_woe_rx_ba128` 模块参数，在 WOE 开启时把 `hw->max_rx_aggregation_subframes` 从 256 降到 128，用于区分 256 双槽 BA 与 WOE TX/PPDU TXS 路径问题。
+- 测试固件保持旧 `zte-meshd` 基线 `dcf957a0`，保留 `luci-app-prism`、LED 修复、无线灯常亮，不加入 EasyTier；`zte_woe_en=1`、`zte_woe_rx_ba128` 默认 true，且 `/etc/modules.d/mt7915e` 写入 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=1`，避免 sysupgrade 保留旧 `modules.d` 导致参数不生效。
+- 构建完成：`squashfs-sysupgrade.bin` 19,794,195 字节，sha256 `2ef1a97f2a2e4968054fee97155a6fecf07251c19458361381b34ee642dc21d0`；initramfs sha256 `7c98586b1a189dc5f8dfaaa0ed3ce1605b7c06c112ca3453f04a8d637c53e9c5`。
+- 产物保留：dev2 `/root/zwrt-build/output-legacy-mesh-woe128-dcf957a0/`；本机 `firmware-builds/legacy-mesh-woe128-dcf957a0/`。旧 `legacy-mesh-dcf957a0` 与 `legacy-mesh-woeoff-dcf957a0` 未覆盖。
+- 待验证：刷入主猫后确认 `/sys/module/mt7915e/parameters/zte_woe_rx_ba128=Y`，在 5G HE160 做单流/并发压测，对比旧 WOE=Y 的 30.7% 并发丢包。
