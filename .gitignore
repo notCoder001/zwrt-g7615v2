@@ -1,0 +1,24 @@
+# Local / build artifacts
+*.bin
+*.itb
+*.img
+*.zip
+*.tar.gz
+*.tgz
+*.log
+*.rc
+.config
+.config.old
+
+# Secrets and device credentials
+*.key
+*.pem
+id_rsa*
+id_ed25519*
+authorized_keys
+known_hosts
+*.backup
+
+# OS noise
+.DS_Store
+Thumbs.db
