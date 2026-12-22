@@ -58,12 +58,21 @@
 - 11:18 启动第二轮增量重编（`screen zwrt2`）：启用 `luci-app-prism`，`led-wlan` 改为 `default-on` / `default-state = "on"`，当前编译 `target/linux` 内核/设备树。
 - 创建 GitHub 私有仓库并提交本记录；后续通过 dev2 的 `/root/zwrt-notes` 使用部署密钥走 SSH 443 `git push` 同步。
 
+- 11:43 新 zmesh 版增量编译完成：`squashfs-sysupgrade.bin` 23,204,114 字节，sha256 `24fc9c8bac074e73c2ebf1014a0a323a280f4b9471b7d625e17a56ee6dded189`；manifest 299 包，包含 `luci-app-prism`、`luci-app-zmesh`、`zmeshd`、`zmeshd-ir`、`zmesh-ctl`；无 EasyTier；DTB 确认 LED 引脚与无线灯常亮修改生效。
+- 检查上游 `next` 最新提交 `2d22e28869`（相对 `dcf957a0` 新增 6 个提交）：没有修复 #414 LED、#411 160MHz、#323 G7615V2 O5/OMCI 或 zmesh 有线纳管；新增内容为 zmesh aarch64 编译修复、`zmesh-agent` 状态处理、`zte-pon-tools` FTTR 事件/OMCI 处理、SQM-NPU。暂不追。
+- 为恢复原厂 G1612 网线纳管，额外编译「旧 meshd 有线纳管版」：
+  - 从 `f3f64be1659b6ea7fbb8771d9f4ba053ed55b116` 恢复 `package/zte/zte-meshd` 和 `package/zte/luci-app-zte-mesh`；
+  - `zte_g7615v2.mk` 改回 `zte-meshd` + `luci-app-zte-mesh`，移除新 `luci-app-zmesh` 与 `ZTE_WIFI_MESH_PACKAGES`；
+  - `.config` 启用 `luci-app-prism`、`zte-meshd`、`luci-app-zte-mesh`，禁用 zmesh/prplmesh 相关包；
+  - 13:19 构建完成，退出码 0；`squashfs-sysupgrade.bin` 19,794,195 字节，sha256 `45b11c80c5649c76a9ac0582c732f5b7952753fa8bc173e51d08cf1b10120318`；manifest 295 包，包含 `zte-meshd`、`luci-app-zte-mesh`、`luci-app-prism`；不含新 zmesh/prplmesh；
+  - 新 zmesh 版与旧 meshd 版产物分别保存在 dev2 `/root/zwrt-build/output-new-zmesh-dcf957a0/` 与 `/root/zwrt-build/output-legacy-mesh-dcf957a0/`。
+- 详细记录见 `legacy-mesh-build.md`。
+
 ## 待办
 
-- [ ] 等首次全量 `make -j2` 完成并确认退出码 0
-- [ ] 打开 `CONFIG_PACKAGE_luci-app-prism=y`
-- [ ] 修改 `led-wlan` 为默认常亮，去掉 `phy0tpt`
-- [ ] 增量重编，确认镜像包含 `luci-app-prism`、`luci-app-zmesh` 和 LED 修改
-- [ ] 刷入新固件并验证：网线回传纳管 G1612、无缝漫游、无线灯常亮
-- [ ] 做 G7615V2 单机型精简包集，去掉 `prplmesh*` 和未用 LuCI 应用
-- [ ] 继续跟踪 issue #411（160MHz/WOE）与 #323（PON/OMCI）
+- [ ] 刷入新 zmesh 版或旧 meshd 版前，先备份当前主猫配置
+- [ ] 刷入旧 meshd 版并验证：网线回传纳管原厂 G1612、无缝漫游、无线灯常亮
+- [ ] 刷入新 zmesh 版验证：Mesh Network 页面、被动有线 AP 展示、prism、LED
+- [ ] 做 G7615V2 单机型精简包集（下一版），去掉不用的 prplmesh/zmesh 等
+- [ ] 继续跟踪 issue #411（160MHz/WOE）、#323（PON/OMCI）与 #414（LED）
+- [ ] 后续将两版固件上传 GitHub Releases（仓库不直接提交二进制）

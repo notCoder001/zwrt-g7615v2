@@ -73,3 +73,26 @@ make -j2 world
   - 镜像包含 `luci-app-zmesh`
   - 镜像包含 `luci-app-prism`
   - 物理无线灯常亮（无流量闪烁）
+
+## 第二版：旧 zte-meshd 有线纳管版
+
+为恢复原厂 G1612 网线纳管，在基线 `dcf957a0` 上额外执行：
+
+```sh
+cd /root/zwrt-build/ZWRT
+git fetch --depth 1 origin f3f64be1659b6ea7fbb8771d9f4ba053ed55b116
+git checkout f3f64be1659b6ea7fbb8771d9f4ba053ed55b116 -- package/zte/zte-meshd package/zte/luci-app-zte-mesh
+# 修改 zte_g7615v2.mk：
+#   luci-app-zmesh + $(ZTE_WIFI_MESH_PACKAGES) -> zte-meshd + luci-app-zte-mesh
+# 修改 .config：启用 luci-app-prism / zte-meshd / luci-app-zte-mesh，
+#   移除 luci-app-zmesh / zmeshd / zmeshd-ir / zmesh-ctl / prplmesh*
+make defconfig
+export FORCE_UNSAFE_CONFIGURE=1
+screen -dmS ztelegacy bash -lc "cd /root/zwrt-build/ZWRT && export FORCE_UNSAFE_CONFIGURE=1 && make -j2 > /tmp/build_legacy.log 2>&1; echo \$? > /tmp/build_legacy.rc"
+```
+
+- 完成日志：`/tmp/build_legacy.log`，退出码：`/tmp/build_legacy.rc`（0）
+- 产物备份：`/root/zwrt-build/output-legacy-mesh-dcf957a0/`
+- 新 zmesh 版配置备份：`/root/zwrt-build/config-new-zmesh-dcf957a0.bak`
+- 新 zmesh 版产物备份：`/root/zwrt-build/output-new-zmesh-dcf957a0/`
+- 完整记录与 sha256 见 `legacy-mesh-build.md`。
