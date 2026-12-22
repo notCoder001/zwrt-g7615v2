@@ -84,3 +84,14 @@
 - 构建完成：`squashfs-sysupgrade.bin` 19,794,195 字节，sha256 `2ef1a97f2a2e4968054fee97155a6fecf07251c19458361381b34ee642dc21d0`；initramfs sha256 `7c98586b1a189dc5f8dfaaa0ed3ce1605b7c06c112ca3453f04a8d637c53e9c5`。
 - 产物保留：dev2 `/root/zwrt-build/output-legacy-mesh-woe128-dcf957a0/`；本机 `firmware-builds/legacy-mesh-woe128-dcf957a0/`。旧 `legacy-mesh-dcf957a0` 与 `legacy-mesh-woeoff-dcf957a0` 未覆盖。
 - 待验证：刷入主猫后确认 `/sys/module/mt7915e/parameters/zte_woe_rx_ba128=Y`，在 5G HE160 做单流/并发压测，对比旧 WOE=Y 的 30.7% 并发丢包。
+
+### 128 窗口 A/B 实测结果
+
+- 已刷入主猫并确认 `zte_woe_en=Y`、`zte_woe_rx_ba128=Y`，无线配置保留。
+- HE160 单流：手机 `SKY-AL00` 20/20，0% 丢包，平均约 156ms，最高约 553ms，延迟仍明显偏高。
+- HE160 并发（10 路 × 15 包，150 包）：
+  - 第一轮收到 117/150，丢包 22.0%，单流丢包 0%/13%/0%/46%/0%/40%/6%/26%/53%/33%；
+  - 第二轮收到 122/150，丢包 18.7%，单流丢包 0%/53%/13%/33%/26%/20%/0%/33%/0%/6%；
+  - 合计 239/300，约 20.3% 丢包；`tx retries` 167→283，`tx failed` 168→284。
+- 结论：128 窗口把并发丢包从约 30.7% 降到约 20%，但未根治，且 `reorder` 显示 `dual=0`，可排除“仅 256 双槽 BA 生命周期”作为唯一根因；剩余问题更偏向 WOE 在 160MHz 的 TX 描述符 / PPDU TXS 快路径。
+- 测试后已将 5G 恢复 `HE80 / channel 36`，手机 ping 5/5 正常。
