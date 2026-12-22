@@ -95,3 +95,20 @@
   - 合计 239/300，约 20.3% 丢包；`tx retries` 167→283，`tx failed` 168→284。
 - 结论：128 窗口把并发丢包从约 30.7% 降到约 20%，但未根治，且 `reorder` 显示 `dual=0`，可排除“仅 256 双槽 BA 生命周期”作为唯一根因；剩余问题更偏向 WOE 在 160MHz 的 TX 描述符 / PPDU TXS 快路径。
 - 测试后已将 5G 恢复 `HE80 / channel 36`，手机 ping 5/5 正常。
+
+## 2026-12-22 HE160 复查：旧“并发丢包”结论作废，空闲延迟非 WOE 问题
+
+- **旧结论修正**：此前“10 路并发 ping 丢包 30.7%，128 窗口降到 20%”的压测是从主猫本地发起的。复查发现主猫本地 10 路并发 ping 即使目标是有线 dev2（192.168.1.18）也会自身丢包约 10%；主猫 5 路 ping 手机 0%，6 路开始少量丢包。因此旧并发丢包数据属测试伪影，128 窗口 A/B 的结论作废，不能作为 WOE 根因证据。后续压测统一从有线 dev2 发起。
+- **HE160 活跃手机实测（现固件 `r0-dcf957a0`，`zte_woe_en=Y`、`zte_woe_rx_ba128=Y`，5G HE160 / ch36）**：
+  - 小包 `ping -c 30 -i 0.2`：手机活跃后 0–6.7% 丢包，avg 4–7ms。
+  - 大包单流 `ping -s 1400 -c 100 -i 0.02`：100/100，0% 丢包，avg 7.4ms，max 46ms。
+  - 大包 5 路并发（5×100）：500/500，0% 丢包，avg 7–17ms。
+  - 结论：当前固件在手机活跃时 HE160 没有可复现的丢包/高重传；issue #411 所述的 HE160 下行 100% 失败未复现。
+- **低延迟/高延迟来自手机空闲省电，不是 WOE**：
+  - 手机静置 20s 后 10×1s ping：10/10、0% 丢包，但 RTT avg 136ms / max 443ms；手机活跃后立即回到 4–7ms。`inactive time: 0 ms` 在 WOE 下不可信（WOE 会伪造 TX status 刷新 `last_ack`）。
+  - 通过“不重启主猫”做了 WOE on/off 对照：备份 `/etc/modules.d/mt7915e` → 临时改为 `mt7915e zte_woe_en=0 zte_woe_rx_ba128=1` → `wifi down` → `rmmod mt7915e mt76_connac_lib mt76` → `/sbin/kmodloader` → `wifi up`。确认 `zte_woe_en=N`、无 “ZTE WOE 0-CPU offload armed” 日志后，HE160 静置 15s 的 10×1s ping 仍为 9/10（10% 丢包）、avg 118ms / max 324ms；大包单流 97/100（3% 丢包，max 129ms）。关闭 WOE 后空闲延迟/丢包依旧，证明这是手机 Wi-Fi 省电/DTIM 行为，不是 WOE 导致。
+  - 注意：`modprobe mt7915e` 不读取 `/etc/modules.d/mt7915e` 中的模块参数，手动重载需用 `/sbin/kmodloader`（或 `insmod` 直接传参）；`zte_woe_en` 为 0444 只读，不能 sysfs 运行中切换。重载后 phy 编号会递增（`phy1-ap0` → `phy3-ap0` → `phy5-ap0` → `phy7-ap0`），SSID/配置不变，重启后恢复。
+  - 测试后已恢复 `/etc/modules.d/mt7915e` 为 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=1`，重载确认 `zte_woe_en=Y`、WOE armed，5G 保持 HE160 / ch36。
+- **速率显示异常是上报假象**：HE160 下 `iw station dump` 会显示 `117.0 MBit/s VHT-MCS 0 160MHz VHT-NSS 2` 或 `87.9 VHT-MCS 0 80MHz VHT-NSS 3` 等异常值；活跃后会跳到 VHT-MCS5/6 936–1053Mbps。WOE 下 TX status 为伪造/缺失，hostapd 的 last_rate 可能停留在 MCS0，不能把 tx bitrate 当实际速率或失败判据。
+- **当前测试手机不是 HE 关联**：手机 `SKY-AL00`（`b2:7d:b8:54:a8:e4`）debugfs `he_capa=HE not supported`、`vht_capa` 支持 160MHz，HE160 AP 下实际按 VHT 160 关联（`rx bitrate 780 VHT-MCS4 160MHz`）。因此 issue #411 的 HE 关联下 `HE-MCS 0 HE-NSS 3`、下行全丢仍未真正复现；要验证 HE160 需确认手机 Wi-Fi 6 开关/型号，或换一台支持 HE160 的终端（如 iPhone 160MHz）。
+- **待定**：`201-zte-mt7915-woe-rx-ba-cap.patch`（`zte_woe_rx_ba128`）当前手机 RX BA=64、`dual=0`，无明显作用；是否保留待定。`gte_woe_ba_delete()` 的潜在 `dual_slot` 槽位泄漏仍存在（当前未触发）。
