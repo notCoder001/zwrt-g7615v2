@@ -1,6 +1,6 @@
 # ZWRT G7615V2 定制固件
 
-本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前唯一发布并运行的是下面这个固件包，已经实现 **G7615V2 下行光纤 FTTR/OMCI 纳管原厂 G1612**。
+本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前唯一发布并运行的是下面这个固件包，已经实现 **G7615V2 下行光纤 FTTR/OMCI 纳管原厂 G1612，已回提交上游ZWRT**。
 
 ## 最终固件包
 
@@ -44,7 +44,7 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
           └── SSID：xiaodu / xiaodu-5G
 ```
 
-从猫不再接 LAN 网线，只走 G7615V2 下行光纤；主机与从猫之间通过 `fttr0` 桥接，不再有 `lan3` / `fttr0` 双路径环路。
+只走 G7615V2 下行光纤；主机与从猫之间通过 `fttr0` 桥接。
 
 ### 关键实现
 
@@ -92,7 +92,6 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 | 主猫无线 | 5G `ch36 / 160MHz` |
 | 从猫无线 | 5G `ch48 / 160MHz`，beacon 实测 VHT 160MHz 兼容编码 + HE Operation，实际 HE160 |
 | 手机协商 | 已确认可在主猫侧以 WiFi6 HE160 关联（`HE-MCS 11 / 160MHz`，Tx 约 1201Mbps / Rx 约 865Mbps） |
-| 环路检查 | 拔掉从猫 LAN 网线后无 `br-lan ... own address` 环路日志 |
 
 补充说明：
 
