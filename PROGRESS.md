@@ -172,3 +172,6 @@
   - `0x030292` bcdr_hard_setcfg：原厂该路径不写；描述符默认 1/2/0xa6 即 `0x000012a6`（旧 oversampled 列表里的 `0x00001430` 需复核，不建议继续写）。
   - `0x030251` pon_201（reg id 1362）：原厂读改写 bit18（`urx2urc_sym_mode_sel`），`bwmap_gran=2` 时置 1，仅改这一个字段；当前主猫为 0。
 - 结论：V2 原厂不是用我们 native 路径的 `0x2f29ffff/0x90228300`，而是 pontype49+FPP 这一组真值；且原厂会同步置 `0x03004a[11:10]=11` 并设置 `0x030290/0x030291`。下一步建议按原厂真值做单包实验。
+- 已按原厂真值构建并刷入实验包 `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`：sysupgrade 19,794,195 字节，sha256 `33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`；产物在 `firmware-builds/legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0/`，`zte-fttrd` sha256 `edf2dcf08a0f26c336476e07e847c7ec3fc3e1c501aeb94ca80d48a00692915e`。
+- 刷机后主猫恢复 SSH，日志：`upstream RX 1.244G native (serdes=0x62002200), stock V2 GPON URX`；O5 后立即 `provisioned over OMCI (uni=2 veip=1 tcont=0x8001)`，`ubus call zte.fttr status` 显示 ONU `state: OMCI_SYNCED`、online=true、uptime_s≈386，无 OMCI timeout/offline/retry 循环；`0x0302a1=0x21ae`、`0x0302a2=0x1102`，稳态上行分配计数已增长；`ping 192.168.1.2` 通（约 1ms）。#323 的 O5 后 OMCI 卡死问题已由这组原厂 URX 参数解决。
+- 寄存器回读观察：`0x030225 = 0x142ca637` 完全生效；`0x030224 = 0x00173019`（`delwin_sym` 高字节仍被硬件清零，但其余字段已生效）；`0x03004a` 仍读 `0x00000254`、`0x030290/291/251` 读 0（可能该读回路径/硬件门控或写入顺序不影响结果，待后续确认）。
