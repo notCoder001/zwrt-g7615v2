@@ -1,0 +1,116 @@
+diff --git a/package/zte/zte-fttrd/files/zte_fttr.config b/package/zte/zte-fttrd/files/zte_fttr.config
+index 1c082fe1..7ebdea91 100644
+--- a/package/zte/zte-fttrd/files/zte_fttr.config
++++ b/package/zte/zte-fttrd/files/zte_fttr.config
+@@ -12,3 +12,5 @@ config fttr 'global'
+ 	option guaranteed_mbps '100'
+ 	option max_mbps '2400'
+ 	option iptv_vlan '0'
++	option t3_preranged '0x77'
++	option t3_ranged '0x77'
+diff --git a/package/zte/zte-fttrd/src/zte_fttrd.c b/package/zte/zte-fttrd/src/zte_fttrd.c
+index 8a813282..3b33fadb 100644
+--- a/package/zte/zte-fttrd/src/zte_fttrd.c
++++ b/package/zte/zte-fttrd/src/zte_fttrd.c
+@@ -122,6 +122,9 @@ static void load_uci_config(struct fttr_ctx *ctx)
+ 	ctx->cfg.iptv_vlan = 0;
+ 	/* Not in a config kept from an older release: on */
+ 	ctx->cfg.onu_optical_fix = true;
++	/* Issue #323 experiment: long Type 3 preamble before and after ranging. */
++	ctx->cfg.t3_preranged = 0x77U;
++	ctx->cfg.t3_ranged = 0x77U;
+ 
+ 	if (!u)
+ 		return;
+@@ -147,6 +150,16 @@ static void load_uci_config(struct fttr_ctx *ctx)
+ 					ctx->cfg.iptv_vlan = (uint16_t)atoi(v);
+ 				if ((v = uci_lookup_option_string(u, s, "onu_optical_fix")))
+ 					ctx->cfg.onu_optical_fix = atoi(v) != 0;
++				if ((v = uci_lookup_option_string(u, s, "t3_preranged"))) {
++					unsigned long x = strtoul(v, NULL, 0);
++					if (x > 0 && x <= 0xff)
++						ctx->cfg.t3_preranged = (uint8_t)x;
++				}
++				if ((v = uci_lookup_option_string(u, s, "t3_ranged"))) {
++					unsigned long x = strtoul(v, NULL, 0);
++					if (x > 0 && x <= 0xff)
++						ctx->cfg.t3_ranged = (uint8_t)x;
++				}
+ 			} else if (strcmp(s->type, "onu") == 0) {
+ 				const char *sn = uci_lookup_option_string(u, s, "sn");
+ 				if (!sn || strlen(sn) < 8)
+@@ -177,6 +190,8 @@ static void load_uci_config(struct fttr_ctx *ctx)
+ 		}
+ 	}
+ 	uci_free_context(u);
++	fprintf(stderr, "zte-fttrd: Type3 preamble preranged=0x%02x ranged=0x%02x\n",
++		ctx->cfg.t3_preranged, ctx->cfg.t3_ranged);
+ }
+ 
+ static int ubus_fttr_status(struct ubus_context *ctx, struct ubus_object *obj,
+diff --git a/package/zte/zte-fttrd/src/zte_fttrd.h b/package/zte/zte-fttrd/src/zte_fttrd.h
+index 58b1747e..32d32fd5 100644
+--- a/package/zte/zte-fttrd/src/zte_fttrd.h
++++ b/package/zte/zte-fttrd/src/zte_fttrd.h
+@@ -287,6 +287,8 @@ struct fttr_cfg {
+ 	uint32_t max_mbps;
+ 	uint16_t iptv_vlan;
+ 	bool onu_optical_fix;	/* correct ANI-G levels of vendors known to send dBuW (default on) */
++	uint8_t t3_preranged;	/* Type 3 preamble before ranging */
++	uint8_t t3_ranged;	/* Type 3 preamble after ranging */
+ };
+ 
+ struct fttr_ctx {
+diff --git a/package/zte/zte-fttrd/src/zx201_olt.c b/package/zte/zte-fttrd/src/zx201_olt.c
+index 1b0c7da8..8c5ab1a5 100644
+--- a/package/zte/zte-fttrd/src/zx201_olt.c
++++ b/package/zte/zte-fttrd/src/zx201_olt.c
+@@ -495,7 +495,7 @@ int zx201_olt_hw_init(struct fttr_ctx *ctx)
+ 	static const uint8_t overhead[10] = {
+ 		0x20, 0x00, 0x00, 0xaa, 0xab, 0x59, 0x83, 0x00, 0x00, 0x00
+ 	};
+-	const uint8_t ext_burst[10] = { FTTR_T3_PRERANGED, FTTR_T3_RANGED };
++	const uint8_t ext_burst[10] = { ctx->cfg.t3_preranged, ctx->cfg.t3_ranged };
+ 
+ 	if (zx201_send_ploamd_checked(ctx, 0xffU, 0x01U, overhead, id) < 0 ||
+ 	    zx201_send_ploamd_checked(ctx, 0xffU, 0x14U, ext_burst, id) < 0)
+@@ -1032,7 +1032,7 @@ static void zx201_send_ranging_time(struct fttr_ctx *ctx, const struct fttr_onu
+ 
+ static void zx201_send_burst_length(struct fttr_ctx *ctx, uint8_t onu_id, uint8_t t3)
+ {
+-	const uint8_t pl[10] = { FTTR_T3_PRERANGED, t3 };
++	const uint8_t pl[10] = { ctx->cfg.t3_preranged, t3 };
+ 
+ 	zx201_send_ploamd_repeat(ctx, onu_id, 0x14U, pl, 3);
+ }
+@@ -1073,10 +1073,10 @@ static uint32_t zx201_upstream_errors(struct fttr_ctx *ctx, uint32_t ms)
+  */
+ static bool zx201_tune_onu(struct fttr_ctx *ctx, struct fttr_onu *o)
+ {
+-	static const struct {
++	const struct {
+ 		uint8_t t3, adj;
+ 	} set[] = {
+-		{ FTTR_T3_RANGED, FTTR_EQD_ADJ_2X },
++		{ ctx->cfg.t3_ranged, FTTR_EQD_ADJ_2X },
+ 		{ 0x40U, 1U }, { 0x38U, 1U }, { 0x40U, 0U }, { 0x60U, 2U },
+ 		{ 0x50U, 1U }, { 0x18U, 1U }, { 0x70U, 2U },
+ 	};
+@@ -1446,7 +1446,7 @@ static bool zx201_drain_ploamu(struct fttr_ctx *ctx, bool *mask_changed,
+ 
+ 			/* 1. Extended_Burst_Length (0x14) and Ranging_Time (0x04) */
+ 			o->eqd_adj = ctx->urx_2x ? FTTR_EQD_ADJ_2X : 0U;
+-			o->t3_ranged = FTTR_T3_RANGED;
++			o->t3_ranged = ctx->cfg.t3_ranged;
+ 			zx201_send_burst_length(ctx, o->onu_id, o->t3_ranged);
+ 			zx201_send_ranging_time(ctx, o);
+ 
+@@ -1538,7 +1538,7 @@ static uint8_t zx201_discovery_t3(const struct fttr_ctx *ctx, bool *mixed)
+ 			*mixed = true;
+ 		t3 = o->t3_ranged;
+ 	}
+-	return t3 ? t3 : FTTR_T3_RANGED;
++	return t3 ? t3 : ctx->cfg.t3_ranged;
+ }
+ 
+ bool zx201_olt_poll_ploam_and_ranging(struct fttr_ctx *ctx)

@@ -144,3 +144,13 @@
 - 已通过 GitHub Actions 将两个保留包上传到 GitHub Release：`https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.23-g7615v2-legacy-mesh`。
   - 资产：`zwrt-g7615v2-legacy-mesh-woeoff-dcf957a0-squashfs-sysupgrade.bin`（sha256 `cfc09e4a...`）、`zwrt-g7615v2-legacy-mesh-dcf957a0-squashfs-sysupgrade.bin`（sha256 `45b11c80...`）以及对应 `sha256sums-*.txt`。
   - 上传后核对 GitHub 返回的资产 SHA256 与本机一致；临时发布分支和暂存目录已删除，主分支未提交固件二进制。
+
+### 2026-12-23 t3_ranged=0x77 实验包（#323）
+
+- 根据 `vhu231` 12-22 的建议：G7615V2 进入 O5 后的稳态上行接收是主要怀疑点，下一步只做 `t3_preranged=0x77`、`t3_ranged=0x77` 单变量实验。
+- 当前 `dcf957a0` 的 `zte-fttrd` 没有 T3 UCI 选项；补丁新增 `zte_fttr.global.t3_preranged` / `t3_ranged` 解析（有效范围 1–255），实验包代码默认值设为 `0x77`，默认配置也写入 `0x77`，运行时可用 `uci set` 覆盖，并在启动日志打印实际值。
+- 基于当前主猫 `legacy-mesh-woeoff-dcf957a0` 状态构建：旧 `zte-meshd` 有线纳管、WOE off、`luci-app-prism`、DTS LED 修复和无线灯常亮，不含 EasyTier。
+- 构建完成：`squashfs-sysupgrade.bin` 19,794,195 字节，sha256 `3c2ffe2523e66659f79517362bf017465158ca65740777c09975ccb02de6e3f5`；initramfs sha256 `84e19dd370fb959e9f2211b5d743367415b0ce8d7738eb38fd60614e2387c70c`。
+- 产物位置：dev2 `/root/zwrt-build/output-legacy-mesh-woeoff-t3r77-dcf957a0/`；本机 `firmware-builds/legacy-mesh-woeoff-t3r77-dcf957a0/`；补丁 `g7615v2-t3-ranged-test.patch`。
+- 核验：rootfs 默认 `/etc/config/zte_fttr` 已含 `t3_preranged='0x77'`、`t3_ranged='0x77'`；编译出的 `zte-fttrd` 包含 `Type3 preamble preranged=... ranged=...` 日志串；现有两个稳定包未覆盖。
+- 待验证：刷入实验包后先确认 `uci get zte_fttr.global.t3_preranged/t3_ranged` 和 `zte-fttrd` 日志，再接光纤测试 O5/OMCI 与 0x030282/0x0302a1/0x0302a2 等计数；若连 O5 都进不了，先把 `t3_ranged` 改回 `0x20`（或重刷稳定包）。

@@ -47,6 +47,13 @@
 
 **GitHub Release**：[`v2026.12.23-g7615v2-legacy-mesh`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.23-g7615v2-legacy-mesh)，已上传两个 `squashfs-sysupgrade.bin` 及对应 `sha256sums-*.txt`。仓库主分支不提交固件二进制。
 
+### 实验包：`t3_ranged=0x77`（#323，当前主猫暂未刷入）
+
+- 本机目录：`firmware-builds/legacy-mesh-woeoff-t3r77-dcf957a0/`
+- `squashfs-sysupgrade.bin`：19,794,195 字节，sha256 `3c2ffe2523e66659f79517362bf017465158ca65740777c09975ccb02de6e3f5`
+- 在 WOE off 旧 meshd 包基础上，为 `zte-fttrd` 增加 UCI 选项 `zte_fttr.global.t3_preranged` / `t3_ranged`，实验包默认均为 `0x77`；可运行时覆盖。
+- 补丁见 [`g7615v2-t3-ranged-test.patch`](./g7615v2-t3-ranged-test.patch)，验证通过前不覆盖稳定包、不直接上传 Release。
+
 ## 当前修改
 
 | 文件 / 包 | 修改 | 状态 |
