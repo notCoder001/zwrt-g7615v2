@@ -204,3 +204,13 @@
 - 当前产物与保留策略：
   - 运行包：`firmware-builds/legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0/`（sysupgrade sha256 `33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`），补丁 `g7615v2-v2-stock-urx.patch`。
   - 稳定保留包：`legacy-mesh-woeoff-dcf957a0`（`cfc09e4a...`）与 `legacy-mesh-dcf957a0`（`45b11c80...`），未覆盖；实验包 `legacy-mesh-woeoff-t3r77-dcf957a0`、`legacy-mesh-woeoff-t3r77-v2serdes-dcf957a0` 仍在本机/Release 记录中。
+
+### 2026-12-23 仓库成果整理与 #323 固件包上架 Release
+
+- 重新整理 `README.md` 与 `RELEASE_NOTES.md`：明确当前主猫已切换为 `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`（纯光纤 OMCI 纳管 G1612），补充 #323 根因/寄存器真值/验证结果、5 个保留包用途与校验和、当前现网状态（从猫 `192.168.1.236`、收光 `-6.4 dBm` 提醒、UI `HE20` 显示解析问题）及暂不并入上游新 `zmesh` 的结论。
+- 新建 GitHub Release `v2026.12.23-g7615v2-fttr-omci`（`G7615V2 下行光纤 OMCI 纳管与 #323 实验固件 2026-12-23`），上传 3 个 sysupgrade 包及对应 `sha256sums-*.txt`；GitHub 返回的资产 digest 与本地 SHA256 完全一致：
+  - `legacy-mesh-woeoff-t3r77-dcf957a0`：`3c2ffe2523e66659f79517362bf017465158ca65740777c09975ccb02de6e3f5`
+  - `legacy-mesh-woeoff-t3r77-v2serdes-dcf957a0`：`5fea46ec68614a5ca19661cdd84f55af20487e79b35b715e4ce35cde6c5b5df9`
+  - `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`：`33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`
+  - 三个包大小均为 19,794,195 字节；旧 Release `v2026.12.23-g7615v2-legacy-mesh` 的两个网线稳定包保持不变。
+- 发布流程仍通过临时分支 `release-temp` 由 GitHub Actions 上传，主分支不保存固件二进制；临时分支与 `release-assets/` 已清理，当前仓库保留 `README.md`、`RELEASE_NOTES.md`、`PROGRESS.md`、各补丁与 #323 回复/数据记录。
