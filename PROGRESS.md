@@ -214,3 +214,9 @@
   - `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`：`33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`
   - 三个包大小均为 19,794,195 字节；旧 Release `v2026.12.23-g7615v2-legacy-mesh` 的两个网线稳定包保持不变。
 - 发布流程仍通过临时分支 `release-temp` 由 GitHub Actions 上传，主分支不保存固件二进制；临时分支与 `release-assets/` 已清理，当前仓库保留 `README.md`、`RELEASE_NOTES.md`、`PROGRESS.md`、各补丁与 #323 回复/数据记录。
+
+### 2026-12-23 GitHub 仅保留最终运行包
+
+- 按用户要求精简 GitHub 发布内容：只保留 `v2026.12.23-g7615v2-fttr-omci` 一个 Release，资产只留最终运行包 `zwrt-g7615v2-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin`（SHA256 `33e3795d...`，19,794,195 字节）和对应 `sha256sums-...stockurx....txt`。
+- 已撤下旧 Release `v2026.12.23-g7615v2-legacy-mesh`（含 tag）以及 `t3r77`、`v2serdes` 中间包资产；GitHub 返回的资产 digest 与本地一致。虚拟机/本机上的其他固件文件未删除。
+- `README.md`、`RELEASE_NOTES.md` 同步改为只描述这一个最终固件包，不再列出其他版本；提交 `61a61e4`。临时发布分支与 `release-assets/` 已清理。
