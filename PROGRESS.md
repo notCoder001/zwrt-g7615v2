@@ -159,3 +159,16 @@
 - 2026-12-23 补入 V2 SerDes：`433-mfd-zx279201.patch` 增加 `zx201_pon_gpon_profile_v2`（15 字，`0x06004c=0x62002200`），仅当 DTS 带 `zte,pon-serdes-profile-v2` 时在通用 profile 上覆盖；`zx279133-zte-g7615v2.dts` 的 `zx279201` 节点增加该属性。注意同步更新了 433 新文件 hunk 行数（`+1,1421` -> `+1,1449`），否则会截断源文件尾部。补丁存档 `g7615v2-v2-serdes-build.patch`。
 - 基于旧 `zte-meshd` 的 `legacy-mesh-woeoff-t3r77` 重编完成：`squashfs-sysupgrade.bin` 19,794,195 字节，sha256 `5fea46ec68614a5ca19661cdd84f55af20487e79b35b715e4ce35cde6c5b5df9`；initramfs sha256 `53b0182f6a42f964e097aaf0ba905848e481d82ae8f3bc4b33cd2c5a10ea2937`；产物目录 `firmware-builds/legacy-mesh-woeoff-t3r77-v2serdes-dcf957a0/`，dev2 `/root/zwrt-build/output-legacy-mesh-woeoff-t3r77-v2serdes-dcf957a0/`。rootfs 的 `zx279201.ko` 与 DTB 已确认含 V2 改动，模块 sha256 `11228a17991bb3a90e27ff3551acd129e06794ea62878ed91de7806fec39986a`。
 - 2026-12-23 09:46 备份配置后刷入主猫（`backups/backup-before-v2serdes.tar.gz`），09:49 恢复 SSH；配置保留 `enabled=1`、`t3_preranged/t3_ranged='0x77'`。主猫模块 sha256 与构建产物一致，日志出现 `upstream RX 1.244G native (serdes=0x62002200)`，ONU `413031307781B2F8` 可 `O3->O4->O5 ONLINE`（EqD≈265188 bits，约 9m）；但随后仍 `OMCI timeout in phase 1 step 0`、重试、30s 后 offline 再重新上 O5。说明 V2 SerDes + t3r77 已解决发现/O5 前问题，剩余问题收敛到 O5 后 OMCI/稳态上行阶段，与 #323 当前描述一致。
+
+### 2026-12-23 #323 O5 稳态 URX 采样与原厂 V2 寄存器真值反译
+
+- O5 稳态采样（10:00:59–10:01:03，三组采样间隔约 3–4 秒）：`0x030401` `0x0004f79c -> 0x000537bd -> 0x00057839`（ΔF≈16417/16508）；`0x030283` `0x000090ea -> 0x0000d142 -> 0x000011ca`（16 位回绕，Δ≈16456/16520≈F）；`0x0302a1/0x0302a2/0x030235/0x030233/0x030282/0x030270` 基本不变；`0x030224=0x0029ffff`、`0x030225=0x90228300`。按 vhu231 判读表属于“只有 0x030283≈F：有光但不能定界，加长前导无效”，重点转向稳态接收窗口/复位寄存器。拔掉光纤后再采样确认 `0x030283` 是否停涨的物理步骤尚未执行。
+- 原厂 `xpondrvARM32.bin` 反译结果（G7615V2：`g_miniolt_pontype==49` GPON + FPP `Get_Chip_Name()==2`）：
+  - `0x03004a` xgpon_sel（reg id 810）：先读后写，置 `oversampling_sel(bit11)=1`、`gpon_sym_sel(bit10)=1`，保留其它位。主猫当前 `0x00000254`，按原厂应为 `0x00000e54`。
+  - `0x030224` wincfg：原厂 pontype49 专用值 `0x3f173019`（delwin_sym=63, onethr_waitwin_sym=23, delwin=48, waitwin=25）；当前我们 native 路径写 `0x2f29ffff`，回读只有 `0x0029ffff`（最高字节未写入）。
+  - `0x030225` ponrst：原厂 FPP 路径值 `0x142ca637`（bcdr_pol=0, bcdr_wid=2, r_rst_opt_start=1, r_rst_opt_sd=0, pulse=0, bcdr_pretm=44, opt_pol=1, opt_wid=4, bcdr_sel=1, ed_sel=1, opt_sd_pol=0, opt_pretm=55）；若 XPP/chip_name=1 则为 `0x142ca737`。当前我们 native 路径为 `0x90228300`。
+  - `0x030290` opt_rstcfg（reg id 1382）：原厂写 `0x000d0034`（urx2urc_snrg_len=13, urx_opt_pretm=52）；当前主猫为 0（native 路径未写）。
+  - `0x030291` bcdr_hard_rstcfg（reg id 1383）：原厂写 `0x0000142f`（bcdr_pol=1, bcdr_wid=4, bcdr_pretm=47）；当前主猫为 0。
+  - `0x030292` bcdr_hard_setcfg：原厂该路径不写；描述符默认 1/2/0xa6 即 `0x000012a6`（旧 oversampled 列表里的 `0x00001430` 需复核，不建议继续写）。
+  - `0x030251` pon_201（reg id 1362）：原厂读改写 bit18（`urx2urc_sym_mode_sel`），`bwmap_gran=2` 时置 1，仅改这一个字段；当前主猫为 0。
+- 结论：V2 原厂不是用我们 native 路径的 `0x2f29ffff/0x90228300`，而是 pontype49+FPP 这一组真值；且原厂会同步置 `0x03004a[11:10]=11` 并设置 `0x030290/0x030291`。下一步建议按原厂真值做单包实验。
