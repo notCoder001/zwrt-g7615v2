@@ -228,3 +228,10 @@
 - 结论：之前的 500M 瓶颈是 WOE off；WOE on 下 256 优于 128（约 1200M vs 1000M），且未复现 WiFi6 协商异常。最终固件改为默认 `zte_woe_en=1`、`zte_woe_rx_ba128=0`（WOE on + RX BA 256）。
 - dev2 修改 `files/etc/modules.d/mt7915e` 为 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=0`，`make -j4 world` 完成退出码 0；产物：`squashfs-sysupgrade.bin` 19,794,195 字节，SHA256 `03edcbe628afbfe212fddd936eae53b68f070e1bce60be1b368228ab0d6babad`；initramfs SHA256 `e58b36699f85b98995c7bc25df37a11f20c886d30df87e421d81c8af2c5f8ce8`。本机目录 `firmware-builds/legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0/`；dev2 `/root/zwrt-build/output-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0/`。
 - 主猫当前运行时已使用相同配置（WOE on + RX BA 256），测速 1200M；仓库 Release 与 README/RELEASE_NOTES 改为只保留并描述该 WOE on 最终包。
+
+### 2026-12-23 晚 刷入 WOE on + RX BA 256 最终包并复核
+
+- 刷机前备份配置到 `/tmp/backup-before-woeon.tar.gz`，本机保存为 `backups/backup-before-woeon.tar.gz`；上传 sysupgrade 后校验 SHA256 与本地一致（`03edcbe6...`），`sysupgrade -T` 通过，执行 `sysupgrade -v` 时因重启断开 SSH，重启后主猫重新上线。
+- 刷入后确认：`uptime` 归零后重新增长；`/etc/modules.d/mt7915e` 为 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=0`，参数 `zte_woe_en=Y`、`zte_woe_rx_ba128=N`，`/sys/kernel/debug/zte_woe` 为 `woe0 init=1 en=1 db=hw`；5G `phy1-ap0`、`xiaodu-5G`、`ch36 / 160MHz`；FTTR `OMCI_SYNCED`、`online=true`、`online_count=1`，配置保留。
+- 刷机后手机一度只协商到 `HE-MCS 11 / 160MHz / HE-NSS 1`（`tx 1200.9Mbps`、`rx 648.5Mbps`），单流 160MHz 上限即 1201M，所以测速上不了 1000 属正常；WOE 与 160MHz 均正常。关闭手机热点并重连后恢复 `HE-NSS 2 / 160MHz`（`rx 816.6Mbps HE-MCS 4 HE-NSS 2`，AP 侧 `tx bitrate` 字段仍受 WOE 伪造 TX status 影响显示 MCS0），确认不是固件问题。
+- 当日收尾状态：最终包已刷入并稳定运行，Release 只保留 WOE on + RX BA 256 最终包及校验文件，临时发布分支已清理；后续如需继续测速，优先确认手机 station 为 `HE-NSS 2`（2SS，协商约 2400M）再测。
