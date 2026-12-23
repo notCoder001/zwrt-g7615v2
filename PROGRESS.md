@@ -154,3 +154,4 @@
 - 产物位置：dev2 `/root/zwrt-build/output-legacy-mesh-woeoff-t3r77-dcf957a0/`；本机 `firmware-builds/legacy-mesh-woeoff-t3r77-dcf957a0/`；补丁 `g7615v2-t3-ranged-test.patch`。
 - 核验：rootfs 默认 `/etc/config/zte_fttr` 已含 `t3_preranged='0x77'`、`t3_ranged='0x77'`；编译出的 `zte-fttrd` 包含 `Type3 preamble preranged=... ranged=...` 日志串；现有两个稳定包未覆盖。
 - 待验证：刷入实验包后先确认 `uci get zte_fttr.global.t3_preranged/t3_ranged` 和 `zte-fttrd` 日志，再接光纤测试 O5/OMCI 与 0x030282/0x0302a1/0x0302a2 等计数；若连 O5 都进不了，先把 `t3_ranged` 改回 `0x20`（或重刷稳定包）。
+- 2026-12-23 09:06 已备份主猫配置并刷入实验包；09:09 重启恢复 SSH。确认 `r0-dcf957a0` 下 `/usr/sbin/zte-fttrd` 包含 `Type3 preamble preranged=... ranged=...` 日志串，并写入 `zte_fttr.global.t3_preranged='0x77'`、`t3_ranged='0x77'`。`zte_fttr.enabled` 仍为 `0`，暂未启用 mini-OLT；主猫 2.4G/5G AP 和 LAN 均正常。稳定包未覆盖。
