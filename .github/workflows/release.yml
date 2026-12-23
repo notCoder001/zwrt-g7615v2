@@ -1,0 +1,42 @@
+name: Publish firmware release
+
+on:
+  push:
+    branches:
+      - release-temp
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v2026.12.23-g7615v2-legacy-mesh
+        run: |
+          set -e
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "G7615V2 旧 zte-meshd 有线纳管固件 2026-12-23" --notes-file RELEASE_NOTES.md
+          for f in release-assets/*; do
+            gh release upload "$TAG" "$f" --clobber
+          done
+          gh release view "$TAG" --json url,tagName,assets > /tmp/release-status.json
+          cat /tmp/release-status.json
+      - name: Record verified release status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B release-status
+          cp /tmp/release-status.json release-status.json
+          git add release-status.json
+          git commit -m "chore: record verified release assets"
+          git push --force origin release-status
