@@ -175,3 +175,32 @@
 - 已按原厂真值构建并刷入实验包 `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`：sysupgrade 19,794,195 字节，sha256 `33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`；产物在 `firmware-builds/legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0/`，`zte-fttrd` sha256 `edf2dcf08a0f26c336476e07e847c7ec3fc3e1c501aeb94ca80d48a00692915e`。
 - 刷机后主猫恢复 SSH，日志：`upstream RX 1.244G native (serdes=0x62002200), stock V2 GPON URX`；O5 后立即 `provisioned over OMCI (uni=2 veip=1 tcont=0x8001)`，`ubus call zte.fttr status` 显示 ONU `state: OMCI_SYNCED`、online=true、uptime_s≈386，无 OMCI timeout/offline/retry 循环；`0x0302a1=0x21ae`、`0x0302a2=0x1102`，稳态上行分配计数已增长；`ping 192.168.1.2` 通（约 1ms）。#323 的 O5 后 OMCI 卡死问题已由这组原厂 URX 参数解决。
 - 寄存器回读观察：`0x030225 = 0x142ca637` 完全生效；`0x030224 = 0x00173019`（`delwin_sym` 高字节仍被硬件清零，但其余字段已生效）；`0x03004a` 仍读 `0x00000254`、`0x030290/291/251` 读 0（可能该读回路径/硬件门控或写入顺序不影响结果，待后续确认）。
+
+## 2026-12-23 光纤组网收尾、#323 上游回复与 5G 代际复查
+
+- 当前主猫运行 `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`（`r0-dcf957a0` + V2 SerDes + t3ranged 0x77 + 原厂 V2 URX 真值）；从猫 G1612 走下行光纤 OMCI 纳管：
+  - `ubus call zte.fttr status`：`state=OMCI_SYNCED`、`online=true`、`online_count=1`，连续在线超过 20 分钟无 OMCI timeout/offline/retry。
+  - 从猫当前 DHCP 地址为 `192.168.1.236`（原 `192.168.1.2` 已失效），`ping` 约 0.95ms；`bridge fdb` 显示从猫 MAC 在 `fttr0`。
+  - 光路提醒：从猫收光 `-6.4 dBm` 偏强（系统阈值 `-8~-6` warn、`> -6` err），主猫下行发光约 `-2.4 dBm`、从猫上行发光约 `-2.0 dBm`、距离约 9.4m，中间无分光器/衰减器；当前只预警不影响链路。长期可在下行光纤串 3~5 dB 衰减器或 1:2 分光器（约 3.5 dB），目标收光 `-9~-12 dBm`；不要加 10 dB 以上以免吃掉上行余量。
+- 有线 mesh 清理：
+  - 删除 `zte_mesh` 的 `enr_a0107781b2f8` 与 `alias_b27db854a8e4.pinned_node` 后，仅 `reload` 会被 daemon 用内存旧配置把 `enrolled` 写回；改为 `/etc/init.d/zte-meshd restart` 后保持清除，等待后未再写回（删除前有 `/tmp/zte_mesh.bak*`）。
+  - `zte-meshd` 不能整体停用：主猫 `wireless.zmesh_ap_radio0/1` 是 `zmesh_managed=1`，`--teardown` 会删除无线接口；它仍负责主猫/从猫 WiFi 同步与漫游。
+  - G1612 同时接光纤和 LAN 网线会引发环路：主猫日志大量 `br-lan: received packet on lan3/fttr0 with own address as source address (addr:a2:10:77:73:49:ea)`，从猫 IP 变动/不可达；用户拔掉从猫网线后 10:42:09 起不再出现 `own address`，FTTR 保持 `OMCI_SYNCED`，从猫 `192.168.1.236` ping 通。
+  - `ubus call zte.mesh status` 中同时有 `a0107781b2f8`（`zte-1905`）和 `fttr-413031307781b2f8`（`fttr-omci`）两个视图，`backhaul_type` 均为 `fttr`；1905 视图用于 WiFi 同步/漫游，不是有线组网。
+  - 主猫 `zte_mesh.global.backhaul_mode='wired'` 在 UI 中表示“仅使用有线/光纤回程”，保持不改。
+- #323 上游回复：
+  - 已用用户登录的 Edge 在 `fxfall/ZWRT#323` 以 `notCoder001` 发表回复，内容为原厂 V2 GPON URX 真值、寄存器顺序/值、核心代码和验证结果；草稿存 `issue-323-g7615v2-stock-urx-success.md`。
+  - 回复核心：pontype49+FPP 路径 `0x03004a |= 0xc00`、`0x030224=0x3f173019`、`0x030290=0x000d0034`、`0x030291=0x0000142f`、`0x030225=0x142ca637`、`0x030251 |= 1<<18`；`0x030292` 不写；改完 OMCI phase 1 不再超时。
+- 上游合并判断：
+  - 暂不并入上游 `next`：上游当前仍无 #323/#411/#414 修复，最新组网界面属于新 `zmesh` 栈，并入会替换已验证可用的旧 `zte-meshd` + 光纤 G1612 组合。
+  - 上游界面的“1:4 分光器”是光路拓扑/预算估算参数，不会实际降低光功率；我们场景是直连，实测 `-6.4 dBm` 偏高属物理正常，要降功率需物理加衰减器/分光器。
+  - 待上游合入 #323 或确实需要新 `zmesh` 功能时再基于最新上游重做合并；当前保留 `dcf957a0` 本地补丁方案。
+- 5G WiFi 代际复查：
+  - 用户反馈全光组网后手机又显示 WiFi5。检查 G1612 8080 隐藏页仍为 `BandWidth=160MHz`、`Channel=48`、`Standard=ax`、`11axMode=1`、`BandWidth` 配置持久化；重新提交 5G 160MHz/ch48 返回 `IF_ERRORSTR=SUCC`。
+  - 抓从猫 5G beacon：主信道 48、VHT operation segment1=42/segment2=50（160MHz 兼容编码）、VHT 160 支持、HE Operation 存在、HE RX/TX MCS 160 支持 2 streams，说明从猫实际仍在发 HE160。
+  - 主猫 `zte.mesh status` 中从猫 `radio5g.htmode` 显示 `HE20` 是 `zte-meshd` 的解析/显示问题：1905 上报的 `bw_mhz=20` 被直接当 MHz，主猫本地 160MHz 客户端也会被显示 `bw_mhz=20`；不是实际频宽。
+  - 手机 `SKY-AL00` 之前挂在 G1612 时 `wifi_gen=5`；踢掉重连后连到主猫，`iw station dump` 为 `160MHz HE-MCS 11 HE-NSS 1`，`tx 1201 / rx 865 Mbps`，mesh 状态 `wifi_gen=6`，确认手机可正常 WiFi6。
+  - 在 `zte_mesh` 增加 `node_a0107781b2f8` 覆盖（`band_5g_channel=48`、`band_5g_htmode=HE160`）并重启 zte-meshd；当前保留该覆盖。若手机重新靠近从猫仍回落到 WiFi5，再查从猫本地 11ax 关联/重连行为。
+- 当前产物与保留策略：
+  - 运行包：`firmware-builds/legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0/`（sysupgrade sha256 `33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`），补丁 `g7615v2-v2-stock-urx.patch`。
+  - 稳定保留包：`legacy-mesh-woeoff-dcf957a0`（`cfc09e4a...`）与 `legacy-mesh-dcf957a0`（`45b11c80...`），未覆盖；实验包 `legacy-mesh-woeoff-t3r77-dcf957a0`、`legacy-mesh-woeoff-t3r77-v2serdes-dcf957a0` 仍在本机/Release 记录中。
