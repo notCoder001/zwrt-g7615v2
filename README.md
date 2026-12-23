@@ -17,40 +17,41 @@
 ## 当前环境
 
 - 主网关：ZTE G7615V2（ZX279133）
-  - 当前运行固件：ZWRT 25.12-SNAPSHOT `r0-c0cdf5d`（内核 7.3.9）
+  - 当前运行固件：`legacy-mesh-woeoff-dcf957a0`（基于 `r0-dcf957a0`，旧 `zte-meshd` 有线纳管，WOE off，含 `luci-app-prism`、LED 修复和无线灯常亮）
   - LAN：`192.168.1.1/24`
 - 从猫：ZTE G1612（原厂固件，AP 模式，DHCP 关闭）
+  - 5G 当前 `ch48 / 160MHz`，手机连接已恢复 WiFi6 HE160 2400Mbps
   - SSID：`xiaodu` / `xiaodu-5G`
 - 编译环境：`dev2`（`192.168.1.18`，openEuler 22.03 LTS-SP4，2 vCPU / 7.2 GiB RAM / 5 GiB swap）
   - 源码：`/root/zwrt-build/ZWRT`
 
-## 两个固件版本（2026-12-22）
+## 当前保留的两个固件包（2026-12-23）
 
-### A. 新 zmesh 版（默认，11:43 构建）
+其他测试包已清理，本机 `firmware-builds/` 目前只保留以下两个包：
 
-- `squashfs-sysupgrade.bin`：23,204,114 字节，sha256 `24fc9c8bac074e73c2ebf1014a0a323a280f4b9471b7d625e17a56ee6dded189`
-- `initramfs.itb`：21,868,872 字节，sha256 `3e9e83c757d08d74b7b750b815c1022604e542809582bfcfc871e0c42f99fe15`
-- 包数量：299；包含 `luci-app-prism`、`luci-app-zmesh`、`zmeshd`、`zmeshd-ir`、`zmesh-ctl`、`prplmesh`、`prplmesh-helper`；无 EasyTier
-- 用途：验证新 zmesh 页面、被动有线 AP 展示；**不支持旧式原厂 G1612 网线纳管**
-- dev2 保留目录：`/root/zwrt-build/output-new-zmesh-dcf957a0/`
+### A. 当前主猫：WOE off 旧 meshd 有线纳管版
 
-### B. 旧 meshd 有线纳管版（13:19 构建）
+- `squashfs-sysupgrade.bin`：19,794,195 字节，sha256 `cfc09e4a2008e357bd98e8b8205894097d494f49f3d0963687b22823b94bfd0c`
+- 基线：`dcf957a0c4ac58f89c193d1875f49a79512166b2`
+- 特点：旧 `zte-meshd` + `luci-app-zte-mesh`，支持网线回传纳管原厂 G1612；`zte_woe_en=0`；保留 `luci-app-prism`、本批 LED GPIO 修复、无线灯常亮；不含新 zmesh/prplmesh/EasyTier
+- 本机目录：`firmware-builds/legacy-mesh-woeoff-dcf957a0/`
+
+### B. WOE on 旧 meshd 有线纳管基础版
 
 - `squashfs-sysupgrade.bin`：19,794,195 字节，sha256 `45b11c80c5649c76a9ac0582c732f5b7952753fa8bc173e51d08cf1b10120318`
-- `initramfs.itb`：18,895,748 字节，sha256 `b34005da76857293bc7905f59aa4e3b4e25b7e3fdd96812cf26c51af6ae558d5`
-- 包数量：295；包含 `zte-meshd 3.0.0-r18`、`luci-app-zte-mesh 3.0.0-r11`、`luci-app-prism`、`zte-fttrd`、`luci-app-zte-fttr`；不含新 zmesh/prplmesh/zmesh-agent/EasyTier
-- 用途：恢复「Mesh 组网」页面与旧版原厂 G1612 网线回传纳管
-- dev2 保留目录：`/root/zwrt-build/output-legacy-mesh-dcf957a0/`
+- 基线：`dcf957a0c4ac58f89c193d1875f49a79512166b2`
+- 特点：与 A 版的旧 `zte-meshd` 有线纳管、prism、LED 修复相同，仅 WOE 保持开启
+- 本机目录：`firmware-builds/legacy-mesh-dcf957a0/`
 
-两个版本都包含本批 LED 修复（电源/无线 GPIO 互换、无线灯常亮）与 `luci-app-prism`。详细步骤见 [`legacy-mesh-build.md`](./legacy-mesh-build.md)。
+两个保留包都包含本批 LED 修复（电源/无线 GPIO 互换、无线灯常亮）与 `luci-app-prism`。详细步骤见 [`legacy-mesh-build.md`](./legacy-mesh-build.md)。仓库不提交固件二进制，按需通过 GitHub Releases 或本机目录留存。
 
 ## 当前修改
 
 | 文件 / 包 | 修改 | 状态 |
 | --- | --- | --- |
-| `target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7615v2.dts` | `led_power` 改为 `gpio1.6`，`led-wlan` 改为 `gpio1.13`；`led-wlan` 去掉 `phy0tpt`，改为 `default-on` 常亮 | 已进两版固件 |
-| `target/linux/zte/image/boards/community/zte_g7615v2.mk` | 新 zmesh 版：追加 `luci-app-zmesh`；旧 meshd 版：恢复 `zte-meshd` + `luci-app-zte-mesh` 并移除新 zmesh/prplmesh | 已进对应固件 |
-| `.config` | 两版均启用 `CONFIG_PACKAGE_luci-app-prism=y`；旧 meshd 版启用旧 Mesh 包并禁用新 zmesh/prplmesh | 已构建验证 |
+| `target/linux/zte/files/arch/arm64/boot/dts/zte/zx279133-zte-g7615v2.dts` | `led_power` 改为 `gpio1.6`，`led-wlan` 改为 `gpio1.13`；`led-wlan` 去掉 `phy0tpt`，改为 `default-on` 常亮 | 已进保留的两个固件包 |
+| `target/linux/zte/image/boards/community/zte_g7615v2.mk` | 保留旧 `zte-meshd` + `luci-app-zte-mesh` 有线纳管配置 | 已进保留的两个固件包 |
+| `.config` / `/etc/modules.d/mt7915e` | 两个包均启用 `CONFIG_PACKAGE_luci-app-prism=y` 且不加入 EasyTier；WOE off 包设置 `zte_woe_en=0`，基础版保持开启 | 已构建并运行验证 |
 
 ## 仓库内容
 
@@ -72,6 +73,7 @@
 
 ## 注意
 
-- 主猫是家庭生产网络，刷机前先备份配置；当前主猫仍运行旧固件。
+- 主猫是家庭生产网络，刷机前先备份配置；当前运行 `legacy-mesh-woeoff-dcf957a0`。
 - `EasyTier` 不加入固件。
 - 旧固件的 `/etc/init.d/ledswap` 只是临时运行时对调；标准 `sysupgrade` 不会保留它。
+- 上游 `next` 已检查到 `e715f825e0`：仍无修复 #411/#414/#323 的提交；#323 当前只有 `t3_ranged=0x77` 的下一实验建议，暂不继续测试。

@@ -88,6 +88,12 @@ dev2 保留目录：`/root/zwrt-build/output-legacy-mesh-dcf957a0/`
 | 包数量 | 299 | 295 |
 | sysupgrade 大小 | 23,204,114 字节 | 19,794,195 字节 |
 
+## WOE off 变体（当前主猫运行）
+
+- 在旧 `zte-meshd` 有线纳管版基础上关闭 WOE（`zte_woe_en=0`），保留 `luci-app-prism`、DTS LED GPIO 修复和无线灯常亮，不加入 EasyTier。
+- `zwrt-zte-zx279133-zte_g7615v2-squashfs-sysupgrade.bin`：19,794,195 字节，sha256 `cfc09e4a2008e357bd98e8b8205894097d494f49f3d0963687b22823b94bfd0c`。
+- 本机目录：`firmware-builds/legacy-mesh-woeoff-dcf957a0/`；当前主猫运行此包，原厂 G1612 从猫保持 `ch48/160MHz`，手机连接从猫已恢复 WiFi6 HE160 2400Mbps。
+
 ## 注意
 
 - 两个版本不要同时安装/启用两套 Mesh 控制器；旧 meshd 版已完全移除新 zmesh/prplmesh，专用于验证网线纳管原厂 G1612。

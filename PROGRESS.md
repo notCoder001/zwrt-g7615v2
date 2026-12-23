@@ -122,3 +122,22 @@
 - 已通过 8080 隐藏页将 G1612 5G 重新提交为 `BandWidth=160MHz`、`Channel=48` 并触发无线重启；确认从猫 5G 为 ch48/160MHz，HE160/2×2/1024-QAM 能力正常；手机 `SKY-AL00` 重新连接从猫后协商为 **WiFi6 HE160 2400Mbps**（此前 1700 是回退到 VHT160=1733Mbps，不是频宽掉到 80MHz）。
 - 诱因与复发条件：此前主猫 `zte-meshd` 曾对 G1612 执行 `channel_sel ... bandwidth=80` 调试下发；临时 `zte_mesh.node_a0107781b2f8` 覆盖已删除。当前从猫本地配置已保存为 160MHz，正常重启预计保持；**若以后再次通过 `zte-meshd`/1905 下发 `bandwidth=80`（含 node override 的 `band_5g_htmode=HE80`），或从猫复位后重新被控制器按 80MHz 配网，问题可能复现**，届时优先检查从猫 8080 隐藏页 `BandWidth`/`Channel` 及主猫是否有 node override。
 - 从猫 8080 多次错误登录会触发“延时校验”临时锁定；80 端口后台无频宽配置项。
+
+## 2026-12-23 固件包清理、保留包与上游跟踪
+
+- 本机 `firmware-builds/` 清理后仅保留 2 个 `squashfs-sysupgrade.bin`：
+  - `legacy-mesh-woeoff-dcf957a0`：19,794,195 字节，sha256 `cfc09e4a2008e357bd98e8b8205894097d494f49f3d0963687b22823b94bfd0c`；当前主猫运行包，基于 `r0-dcf957a0`，旧 `zte-meshd` 有线纳管，`zte_woe_en=0`，包含 `luci-app-prism`、DTS LED 修复、无线灯常亮，无 EasyTier。
+  - `legacy-mesh-dcf957a0`：19,794,195 字节，sha256 `45b11c80c5649c76a9ac0582c732f5b7952753fa8bc173e51d08cf1b10120318`；旧 `zte-meshd` 有线纳管基础包，WOE 默认开启，其余定制与当前包一致。
+- 新 zmesh、WOE 128 窗口等测试包已不作为保留包；仓库只记录校验和与结论，不提交固件二进制。
+- 原厂 G1612 保持 `ch48 / 160MHz`，手机连接从猫协商 WiFi6 HE160 2400Mbps；重启从猫后配置仍保持，主猫 ping 从猫约 1–2ms，当前主从组网正常。
+- 上游 `fxfall/ZWRT` `next` 已检查到 `e715f825e0`（相对基线 `dcf957a0` 新增多项提交）：
+  - 仍没有修复 #411（G7615V2 5G 160MHz/WOE）、#414（G7615V2 LED GPIO）、#323（G7615V2 下行 mini-OLT O5/OMCI）的提交；
+  - `e715f825e0`、`51669c900c` 等只针对新 `zmesh` 栈，不影响当前旧 `zte-meshd` 固件；
+  - `7de14a2cae` 带来 Prism v3.0 / `luci-app-prism` 更新，留待后续重编评估；
+  - `94fd828ef0` 为 FTTR SDT 0x0c ZCAM 行修复，当前有线 AP 回传场景不依赖。
+- Issue 回复跟踪：
+  - #411 仍 open、0 评论，上游未回复/未修复；
+  - #414 仍 open，只有用户补充实测，维护者未合并 DTS 修复；
+  - #323 仍 open，`vhu231` 12-22 20:03 判断问题更可能在 G7615V2 进 O5 后的稳态上行接收，下一步仅建议把 `t3_ranged` 改为 `0x77` 实验，尚无确认修复；
+  - #386 已关闭，分频 WSC 修复属于新 `zmesh`。
+- 决定暂不继续测试 #323：当前是原厂 G1612 有线回传/AP 场景，不依赖下行 mini-OLT；该问题仍属探索性实验，需要重编并刷测试固件，存在主猫断网/回退成本。若以后确实要接普通 GPON 从猫或主动帮上游定位，再单独编测试包，只做 `t3_ranged=0x77` 单变量验证，不覆盖现有两个保留包。
