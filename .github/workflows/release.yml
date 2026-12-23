@@ -15,18 +15,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Create or update release
+      - name: Keep only final firmware release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v2026.12.23-g7615v2-fttr-omci
+          BIN: zwrt-g7615v2-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin
+          SUMS: sha256sums-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0.txt
         run: |
           set -e
-          gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "G7615V2 下行光纤 OMCI 纳管与 #323 实验固件 2026-12-23" --notes-file RELEASE_NOTES.md
-          for f in release-assets/*; do
-            gh release upload "$TAG" "$f" --clobber
+          gh release list --json tagName --jq '.[].tagName' | while read -r tag; do
+            if [ -n "$tag" ] && [ "$tag" != "$TAG" ]; then
+              gh release delete "$tag" --yes --cleanup-tag
+            fi
           done
-          gh release view "$TAG" --json url,tagName,assets > /tmp/release-status.json
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "G7615V2 下行光纤 OMCI 纳管固件 2026-12-23" --notes-file RELEASE_NOTES.md
+          gh release edit "$TAG" --title "G7615V2 下行光纤 OMCI 纳管固件 2026-12-23" --notes-file RELEASE_NOTES.md
+          gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
+            if [ -n "$name" ] && [ "$name" != "$BIN" ] && [ "$name" != "$SUMS" ]; then
+              gh release delete-asset "$TAG" "$name" --yes
+            fi
+          done
+          gh release upload "$TAG" "release-assets/$BIN" "release-assets/$SUMS" --clobber
+          {
+            echo '{"releases":'
+            gh release list --json tagName,name
+            echo ',"release":'
+            gh release view "$TAG" --json url,tagName,name,assets
+            echo '}'
+          } > /tmp/release-status.json
           cat /tmp/release-status.json
       - name: Record verified release status
         env:
