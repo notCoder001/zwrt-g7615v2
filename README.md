@@ -43,7 +43,9 @@
 - 特点：与 A 版的旧 `zte-meshd` 有线纳管、prism、LED 修复相同，仅 WOE 保持开启
 - 本机目录：`firmware-builds/legacy-mesh-dcf957a0/`
 
-两个保留包都包含本批 LED 修复（电源/无线 GPIO 互换、无线灯常亮）与 `luci-app-prism`。详细步骤见 [`legacy-mesh-build.md`](./legacy-mesh-build.md)。仓库不提交固件二进制，按需通过 GitHub Releases 或本机目录留存。
+两个保留包都包含本批 LED 修复（电源/无线 GPIO 互换、无线灯常亮）与 `luci-app-prism`。详细步骤见 [`legacy-mesh-build.md`](./legacy-mesh-build.md)。
+
+**GitHub Release**：[`v2026.12.23-g7615v2-legacy-mesh`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.23-g7615v2-legacy-mesh)，已上传两个 `squashfs-sysupgrade.bin` 及对应 `sha256sums-*.txt`。仓库主分支不提交固件二进制。
 
 ## 当前修改
 

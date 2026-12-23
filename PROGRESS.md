@@ -141,3 +141,6 @@
   - #323 仍 open，`vhu231` 12-22 20:03 判断问题更可能在 G7615V2 进 O5 后的稳态上行接收，下一步仅建议把 `t3_ranged` 改为 `0x77` 实验，尚无确认修复；
   - #386 已关闭，分频 WSC 修复属于新 `zmesh`。
 - 决定暂不继续测试 #323：当前是原厂 G1612 有线回传/AP 场景，不依赖下行 mini-OLT；该问题仍属探索性实验，需要重编并刷测试固件，存在主猫断网/回退成本。若以后确实要接普通 GPON 从猫或主动帮上游定位，再单独编测试包，只做 `t3_ranged=0x77` 单变量验证，不覆盖现有两个保留包。
+- 已通过 GitHub Actions 将两个保留包上传到 GitHub Release：`https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.23-g7615v2-legacy-mesh`。
+  - 资产：`zwrt-g7615v2-legacy-mesh-woeoff-dcf957a0-squashfs-sysupgrade.bin`（sha256 `cfc09e4a...`）、`zwrt-g7615v2-legacy-mesh-dcf957a0-squashfs-sysupgrade.bin`（sha256 `45b11c80...`）以及对应 `sha256sums-*.txt`。
+  - 上传后核对 GitHub 返回的资产 SHA256 与本机一致；临时发布分支和暂存目录已删除，主分支未提交固件二进制。
