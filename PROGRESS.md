@@ -112,3 +112,13 @@
 - **速率显示异常是上报假象**：HE160 下 `iw station dump` 会显示 `117.0 MBit/s VHT-MCS 0 160MHz VHT-NSS 2` 或 `87.9 VHT-MCS 0 80MHz VHT-NSS 3` 等异常值；活跃后会跳到 VHT-MCS5/6 936–1053Mbps。WOE 下 TX status 为伪造/缺失，hostapd 的 last_rate 可能停留在 MCS0，不能把 tx bitrate 当实际速率或失败判据。
 - **当前测试手机不是 HE 关联**：手机 `SKY-AL00`（`b2:7d:b8:54:a8:e4`）debugfs `he_capa=HE not supported`、`vht_capa` 支持 160MHz，HE160 AP 下实际按 VHT 160 关联（`rx bitrate 780 VHT-MCS4 160MHz`）。因此 issue #411 的 HE 关联下 `HE-MCS 0 HE-NSS 3`、下行全丢仍未真正复现；要验证 HE160 需确认手机 Wi-Fi 6 开关/型号，或换一台支持 HE160 的终端（如 iPhone 160MHz）。
 - **待定**：`201-zte-mt7915-woe-rx-ba-cap.patch`（`zte_woe_rx_ba128`）当前手机 RX BA=64、`dual=0`，无明显作用；是否保留待定。`gte_woe_ba_delete()` 的潜在 `dual_slot` 槽位泄漏仍存在（当前未触发）。
+
+## 2026-12-23 从猫原厂 G1612 5G 160MHz / WiFi6 2400 恢复
+
+- 当前主猫固件为 `legacy-mesh-woeoff-dcf957a0`（基线 `r0-dcf957a0`，WOE off，保留 `luci-app-prism`、LED 修复、无线灯常亮）。
+- 原厂 G1612 有 8080 隐藏管理页 `http://192.168.1.2:8080/`，用 `useradmin` 登录即可进入，不是独立超管账号；其中 5G 高级页 `getpage.gch?pid=1002&nextpage=net_11n_conf_t2.gch` 提供“频宽”选项（20/40/80/160MHz）。
+- 通过 8080 隐藏页提交需按页面 JS 逻辑：`IF_ACTION=apply`、`IF_CONFIGTAG=Y`，其余 `CONFIG_PARA` 按 `HiddenParaInit` 置 `NULL` 后填写可见项（本次 `BandWidth=160MHz`、`Channel=48`、`AutoChannelEnabled=0`、`SGIType=1` 等），请求体继续使用 RSA+AES 编码。**缺少 `IF_CONFIGTAG=Y` 时页面会显示 `SUCC`，但无线配置实际不变**。
+- **判断实际频宽不能只看 `iw` 的 `channel width: 1 (80 MHz)`**：`channel width: 1 (80 MHz) + center freq segment 1: 42 + center freq segment 2: 50` 是 Linux/mac80211 对 **160MHz 的兼容编码**（mac80211 `util.c` 明确将 160MHz 转成该格式）；`center freq segment 2: 0` 才是真 80MHz。此前将 160MHz 误判为 80MHz 的结论已作废。
+- 已通过 8080 隐藏页将 G1612 5G 重新提交为 `BandWidth=160MHz`、`Channel=48` 并触发无线重启；确认从猫 5G 为 ch48/160MHz，HE160/2×2/1024-QAM 能力正常；手机 `SKY-AL00` 重新连接从猫后协商为 **WiFi6 HE160 2400Mbps**（此前 1700 是回退到 VHT160=1733Mbps，不是频宽掉到 80MHz）。
+- 诱因与复发条件：此前主猫 `zte-meshd` 曾对 G1612 执行 `channel_sel ... bandwidth=80` 调试下发；临时 `zte_mesh.node_a0107781b2f8` 覆盖已删除。当前从猫本地配置已保存为 160MHz，正常重启预计保持；**若以后再次通过 `zte-meshd`/1905 下发 `bandwidth=80`（含 node override 的 `band_5g_htmode=HE80`），或从猫复位后重新被控制器按 80MHz 配网，问题可能复现**，届时优先检查从猫 8080 隐藏页 `BandWidth`/`Channel` 及主猫是否有 node override。
+- 从猫 8080 多次错误登录会触发“延时校验”临时锁定；80 端口后台无频宽配置项。
