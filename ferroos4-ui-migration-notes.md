@@ -94,4 +94,3 @@ G7615V2 虽然同为 ZX279133，但 Wi-Fi 是 MT7916（Wi-Fi 6）、网口/分�
 - G7615V2 实测与 issue #323：`zte-onu/ZWRT-issue-323-G7615V2实测数据.md`
 - 上游 issue #323：<https://github.com/fxfall/ZWRT/issues/323>
 - 上游 issue #359（ZTE 有线回传纳管 G1612）：<https://github.com/fxfall/ZWRT/issues/359>
-- 160MHz 问题记录：`zte-onu/ZWRT-issue-5G160MHz-下行失效.md`

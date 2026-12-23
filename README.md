@@ -120,13 +120,11 @@ G7615V2 作为下行 mini-OLT 时，仅修改 `t3_ranged` 或只补 V2 SerDes �
 - [`issue-323-g7615v2-stock-urx-success.md`](./issue-323-g7615v2-stock-urx-success.md)：#323 修复、寄存器真值与上游回复存档
 - [`issue-323-g7615v2-field-data.md`](./issue-323-g7615v2-field-data.md)：#323 光路/OMCI 实测数据
 - [`g7615v2-t3-ranged-test.patch`](./g7615v2-t3-ranged-test.patch)、[`g7615v2-v2-serdes-build.patch`](./g7615v2-v2-serdes-build.patch)、[`g7615v2-v2-stock-urx.patch`](./g7615v2-v2-stock-urx.patch)：最终包叠加的补丁
-- [`issue-411-5g-160mhz-tx-failure.md`](./issue-411-5g-160mhz-tx-failure.md)：issue #411 记录
 - [`ferroos4-ui-migration-notes.md`](./ferroos4-ui-migration-notes.md)：FerroOS 4 页面设计评估
 
 ## 相关 Issue
 
 - #323：G7615V2 下行 mini-OLT / FTTR / OMCI 问题（**已定位并验证成功，已回复上游**）
-- #411：5G 160MHz 下行失效
 - #414：本批 G7615V2 电源/无线 LED GPIO 互换（本地已修复）
 
 ## 注意
