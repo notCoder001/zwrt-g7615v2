@@ -18,11 +18,11 @@ jobs:
       - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v2026.12.23-g7615v2-legacy-mesh
+          TAG: v2026.12.23-g7615v2-fttr-omci
         run: |
           set -e
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "G7615V2 旧 zte-meshd 有线纳管固件 2026-12-23" --notes-file RELEASE_NOTES.md
+            gh release create "$TAG" --title "G7615V2 下行光纤 OMCI 纳管与 #323 实验固件 2026-12-23" --notes-file RELEASE_NOTES.md
           for f in release-assets/*; do
             gh release upload "$TAG" "$f" --clobber
           done
