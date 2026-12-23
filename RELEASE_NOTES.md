@@ -1,14 +1,14 @@
 # G7615V2 下行光纤 FTTR/OMCI 纳管固件（2026-12-23）
 
-当前唯一发布并运行的最终固件包，基于 `fxfall/ZWRT` `next`（`dcf957a0` 基线），保留旧 `zte-meshd` + `luci-app-zte-mesh`、`luci-app-prism`、G7615V2 DTS LED GPIO 修复和物理无线灯常亮，不包含 EasyTier。本包已实现 G7615V2 下行光纤 mini-OLT 纳管原厂 G1612。
+当前唯一发布并运行的最终固件包，基于 `fxfall/ZWRT` `next`（`dcf957a0` 基线），保留旧 `zte-meshd` + `luci-app-zte-mesh`、`luci-app-prism`、G7615V2 DTS LED GPIO 修复和物理无线灯常亮，不包含 EasyTier。本包已实现 G7615V2 下行光纤 mini-OLT 纳管原厂 G1612，并默认启用 WOE on + RX BA 256。
 
 ## 资产
 
-- `zwrt-g7615v2-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin`
-  - SHA256：`33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`
+- `zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin`
+  - SHA256：`03edcbe628afbfe212fddd936eae53b68f070e1bce60be1b368228ab0d6babad`
   - 大小：19,794,195 字节
-  - 包含：旧 `zte-meshd`、WOE off、`luci-app-prism`、LED/无线灯修复、`t3_ranged=0x77`、V2 15 字 SerDes、原厂 V2 GPON URX 真值（`stock V2 GPON URX`）
-- `sha256sums-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0.txt`
+  - 包含：旧 `zte-meshd`、WOE on（`zte_woe_en=1`）、RX BA 256（`zte_woe_rx_ba128=0`）、`luci-app-prism`、LED/无线灯修复、`t3_ranged=0x77`、V2 15 字 SerDes、原厂 V2 GPON URX 真值（`stock V2 GPON URX`）
+- `sha256sums-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0.txt`
   - 对应上述固件的校验和文件
 
 ## FTTR 组网实现
@@ -24,6 +24,7 @@
 - FTTR：`OMCI_SYNCED`、`online=true`、`online_count=1`，持续在线超过 20 分钟无 OMCI timeout/offline/retry。
 - 从猫：IP `192.168.1.236`，主猫 ping 约 `0.95ms`，MAC 在 `fttr0` 桥中；LAN 网线已拔除，无 `br-lan ... own address` 环路。
 - 无线：主猫 5G `ch36 / 160MHz`，G1612 5G `ch48 / 160MHz`；beacon 实测从猫为 HE160；手机已在主猫侧确认 WiFi6 HE160。
+- 无线速率：WOE off 时最高约 500M；WOE on + RX BA 128 约 1000M；WOE on + RX BA 256 约 1200M（接近宽带极限），且仍保持 WiFi6 HE160 2SS 关联。
 - 光功率：从猫收光约 `-6.4 dBm`（偏高预警但不影响链路），主猫下行发光约 `-2.43 dBm`，从猫上行发光约 `-2.0 dBm`；建议后续加 3~5 dB 衰减器或 1:2 分光器，把收光降到 `-9~-12 dBm`。
 
 ## 说明

@@ -220,3 +220,11 @@
 - 按用户要求精简 GitHub 发布内容：只保留 `v2026.12.23-g7615v2-fttr-omci` 一个 Release，资产只留最终运行包 `zwrt-g7615v2-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin`（SHA256 `33e3795d...`，19,794,195 字节）和对应 `sha256sums-...stockurx....txt`。
 - 已撤下旧 Release `v2026.12.23-g7615v2-legacy-mesh`（含 tag）以及 `t3r77`、`v2serdes` 中间包资产；GitHub 返回的资产 digest 与本地一致。虚拟机/本机上的其他固件文件未删除。
 - `README.md`、`RELEASE_NOTES.md` 同步改为只描述这一个最终固件包，不再列出其他版本；提交 `61a61e4`。临时发布分支与 `release-assets/` 已清理。
+
+### 2026-12-23 WOE 开关与 RX BA 128/256 现网对比，最终包改为 WOE on + 256
+
+- 用户反馈最终 WOE off 包手机连主猫协商 2400M 但下载最高约 500M；连从猫可到宽带极限约 1200M。临时将 `/etc/modules.d/mt7915e` 改为 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=1`，重载 `mt7915e` 后确认 `zte_woe_en=Y`、`zte_woe_rx_ba128=Y`，`/sys/kernel/debug/zte_woe` 为 `woe0 init=1 en=1 db=hw`；5G 保持 `ch36 / 160MHz`，手机 station 为 `HE-NSS 2 / 160MHz`（WiFi6 正常），测速约 1000M。
+- 再切换为 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=0`，确认 `zte_woe_en=Y`、`zte_woe_rx_ba128=N`，WOE 仍 `init=1 en=1 db=hw`；手机重连后测速约 1200M，达到宽带极限。
+- 结论：之前的 500M 瓶颈是 WOE off；WOE on 下 256 优于 128（约 1200M vs 1000M），且未复现 WiFi6 协商异常。最终固件改为默认 `zte_woe_en=1`、`zte_woe_rx_ba128=0`（WOE on + RX BA 256）。
+- dev2 修改 `files/etc/modules.d/mt7915e` 为 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=0`，`make -j4 world` 完成退出码 0；产物：`squashfs-sysupgrade.bin` 19,794,195 字节，SHA256 `03edcbe628afbfe212fddd936eae53b68f070e1bce60be1b368228ab0d6babad`；initramfs SHA256 `e58b36699f85b98995c7bc25df37a11f20c886d30df87e421d81c8af2c5f8ce8`。本机目录 `firmware-builds/legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0/`；dev2 `/root/zwrt-build/output-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0/`。
+- 主猫当前运行时已使用相同配置（WOE on + RX BA 256），测速 1200M；仓库 Release 与 README/RELEASE_NOTES 改为只保留并描述该 WOE on 最终包。

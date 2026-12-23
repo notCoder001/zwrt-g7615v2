@@ -19,8 +19,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v2026.12.23-g7615v2-fttr-omci
-          BIN: zwrt-g7615v2-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin
-          SUMS: sha256sums-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0.txt
+          BIN: zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin
+          SUMS: sha256sums-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0.txt
         run: |
           set -e
           gh release list --json tagName --jq '.[].tagName' | while read -r tag; do

@@ -4,18 +4,18 @@
 
 ## 最终固件包
 
-**`legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`**
+**`legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0`**
 
 - Release：[`v2026.12.23-g7615v2-fttr-omci`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.23-g7615v2-fttr-omci)
-- 固件文件：`zwrt-g7615v2-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin`
+- 固件文件：`zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin`
 - 大小：19,794,195 字节
-- SHA256：`33e3795d880eb376475c50e38877b815224360ac27775815616afa1207152198`
-- 校验文件：`sha256sums-legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0.txt`
+- SHA256：`03edcbe628afbfe212fddd936eae53b68f070e1bce60be1b368228ab0d6babad`
+- 校验文件：`sha256sums-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0.txt`
 
 包含内容：
 
 - 基于 `r0-dcf957a0`，保留旧 `zte-meshd` + `luci-app-zte-mesh`
-- `zte_woe_en=0`（WOE off）
+- `zte_woe_en=1`、`zte_woe_rx_ba128=0`（WOE on，RX BA 256）
 - `luci-app-prism`
 - 本批 G7615V2 DTS LED GPIO 修复（电源/无线灯互换），物理无线灯常亮
 - 不包含 EasyTier
@@ -91,7 +91,8 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 | 下行光路 | `fttr0` UP；从猫收光约 `-6.4 dBm`，主猫下行发光约 `-2.43 dBm`，从猫上行发光约 `-2.0 dBm`，距离约 9.4m，无分光器 |
 | 主猫无线 | 5G `ch36 / 160MHz` |
 | 从猫无线 | 5G `ch48 / 160MHz`，beacon 实测 VHT 160MHz 兼容编码 + HE Operation，实际 HE160 |
-| 手机协商 | 已确认可在主猫侧以 WiFi6 HE160 关联（`HE-MCS 11 / 160MHz`，Tx 约 1201Mbps / Rx 约 865Mbps） |
+| 手机协商 | 已确认可在主猫侧以 WiFi6 HE160 关联（`HE-NSS 2 / 160MHz`，手机以 HE 关联） |
+| 无线速率 | WOE off 最高约 500M；WOE on + RX BA 128 约 1000M；WOE on + RX BA 256 约 1200M（接近宽带极限） |
 
 补充说明：
 
