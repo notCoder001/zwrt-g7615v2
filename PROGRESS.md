@@ -235,3 +235,15 @@
 - 刷入后确认：`uptime` 归零后重新增长；`/etc/modules.d/mt7915e` 为 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=0`，参数 `zte_woe_en=Y`、`zte_woe_rx_ba128=N`，`/sys/kernel/debug/zte_woe` 为 `woe0 init=1 en=1 db=hw`；5G `phy1-ap0`、`xiaodu-5G`、`ch36 / 160MHz`；FTTR `OMCI_SYNCED`、`online=true`、`online_count=1`，配置保留。
 - 刷机后手机一度只协商到 `HE-MCS 11 / 160MHz / HE-NSS 1`（`tx 1200.9Mbps`、`rx 648.5Mbps`），单流 160MHz 上限即 1201M，所以测速上不了 1000 属正常；WOE 与 160MHz 均正常。关闭手机热点并重连后恢复 `HE-NSS 2 / 160MHz`（`rx 816.6Mbps HE-MCS 4 HE-NSS 2`，AP 侧 `tx bitrate` 字段仍受 WOE 伪造 TX status 影响显示 MCS0），确认不是固件问题。
 - 当日收尾状态：最终包已刷入并稳定运行，Release 只保留 WOE on + RX BA 256 最终包及校验文件，临时发布分支已清理；后续如需继续测速，优先确认手机 station 为 `HE-NSS 2`（2SS，协商约 2400M）再测。
+
+## 2026-12-24 组网页面从猫显示修复与仓库同步
+
+- 修复旧 `zte-meshd` + `luci-app-zte-mesh` 组网页面 G1612 显示不准，补丁 `g7615v2-mesh-ui-fix.patch`（`package/zte/zte-meshd/files/backends/fttr-omci.uc`、`package/zte/zte-meshd/files/zte-meshd.uc`）：
+  - **重复节点/在线数错误**：新增中兴 16 位 hex GPON SN 到 MAC 的转换匹配（`413031307781B2F8` -> `a0:10:77:81:b2:f8`），1905 节点与 FTTR OMCI 节点合并为同一个 G1612，不再出现 `L2-OMCI` 占位节点；`online_nodes` 从 3 修正为 2，客户端归属恢复为主猫 4 + 从猫 6。
+  - **从猫管理 IP**：`resolved_ip` 优先使用 DHCP/ARP 解析到的 `192.168.1.236`，不再显示 1905 上报的 `192.168.1.2`。
+  - **5G 频宽显示**：旧 ZTE OEM 1905 只带 20MHz operating class 时，显示改用节点覆盖的 `band_5g_htmode`，从猫 5G 显示 `HE160`（不再显示 `HE20`）。
+  - **伪 LAN1 上联**：合并节点时用 FTTR PON + UNI1/UNI2 端口替换 OEM 1905 的内部 `eth0` 上联占位，两个 LAN 口当前均显示未插线。
+  - **误报收光偏强**：FTTR 短链路健康阈值改为过载 `> -2 dBm`、偏强 `> -4 dBm`、弱光预警 `< -25 dBm`；从猫收光 `-6.5 dBm` 显示 `光路健康`，不再弹“光功率偏强”。
+- 修改已直接应用到主猫 overlay 并重启 `zte-meshd`，实测 `ubus call luci.zte_mesh get_dashboard`：`online_nodes=2`、主路由 + G1612 两个节点、G1612 `ip=192.168.1.236`、`online=true`、`fttr_merged=true`、5G `HE160`、`optical_health=ok/光路健康 (-6.5dBm)`；`zte.meshd` 与 `zte-mesh-transport` 均正常运行。修改重启后保留；若后续 `sysupgrade -n` 刷 Release 二进制，需要重新编译一版并合入该补丁。
+- 本机清理：`zte-onu/firmware-builds/` 仅保留 `legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0`（最终包）与 `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`（回退包），删除其余 4 个历史测试包目录；原厂备份（`G7615v2-main/03-备份/原厂备份_20261221/`）与 `zte-onu/backups/` 配置备份未动。
+- 上游新 `zmesh` 现状备注：旧 `zte-meshd` 路径已在上游主线移除，本次补丁不建议原样提交；上游新 `luci.zmesh` 已包含 FTTR 节点兜底合并、过滤伪 uplink 和仅判 weak 光路，但旧 ZTE OEM 上报 20MHz 时的 5G 频宽显示与部分非中兴/有线回传问题（open #497、#525、#437，PR #523/#524）仍在。

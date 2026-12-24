@@ -69,8 +69,9 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 
 5. **WiFi 同步与漫游**
    - 保留旧 `zte-meshd`，`zte_mesh.global.backhaul_mode='wired'` 在本固件语义为“只允许有线/光纤回程”。
-   - `zte.mesh` 同时显示 `a0107781b2f8`（`zte-1905`）和 `fttr-413031307781b2f8`（`fttr-omci`）两个视图，`backhaul_type` 均为 `fttr`；1905 视图负责 WiFi 同步和漫游，不是额外有线组网。
-   - 从猫 `node_a0107781b2f8` 覆盖 `band_5g_channel=48`、`band_5g_htmode=HE160`，与主猫 `ch36 / 160MHz` 配合。
+   - `zte.mesh` 将 1905 视图与 FTTR OMCI 视图按 SN/MAC 合并为同一个 G1612 节点（不再出现 `L2-OMCI` 占位节点），`online_nodes=2`、G1612 `ip=192.168.1.236`、`fttr_merged=true`；1905 视图负责 WiFi 同步和漫游，不是额外有线组网。
+   - 从猫 `node_a0107781b2f8` 覆盖 `band_5g_channel=48`、`band_5g_htmode=HE160`，与主猫 `ch36 / 160MHz` 配合；`zte-meshd` 在旧 ZTE OEM 1905 仅上报 20MHz operating class 时改用该覆盖值显示 `HE160`。
+   - 组网页面显示修正（补丁 `g7615v2-mesh-ui-fix.patch`，2026-12-24 已打在实际运行主猫 overlay 与 dev2 源码）：合并重复 G1612 节点/修正在线节点数、从猫 IP 显示 `192.168.1.236`、5G 显示 `HE160`、过滤伪 `eth0` LAN1 上联（改为 PON + UNI1/UNI2）、收光 `-6.5 dBm` 判为 `光路健康` 不再误报偏强。`Release` 里的最终二进制尚未重新编译包含该脚本修复。
    - `zte-meshd` 负责 `zmesh_managed` 无线接口，不能整体停用。
 
 ### 建链顺序
@@ -96,8 +97,8 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 
 补充说明：
 
-- `zte.mesh` 页面显示从猫 `HE20` / `bw_mhz=20` 是 `zte-meshd` 对 1905 上报字段的显示解析问题，不是实际频宽；抓 beacon 已确认从猫为 HE160。
-- 从猫收光 `-6.4 dBm` 属于系统 `-8~-6 dBm` 的偏高预警区，目前不影响 OMCI 和 ping；后续可在下行光纤串 3~5 dB 衰减器或 1:2 分光器，把收光降到 `-9~-12 dBm` 更稳妥。
+- 组网页面从猫 `HE20` / IP `192.168.1.2` / 伪 LAN1 等显示问题已由 `g7615v2-mesh-ui-fix.patch` 修复；现网已生效并重启保持，源码已在 dev2 更新，后续重新编包即可固化进固件。
+- 从猫收光 `-6.5 dBm` 在短距 FTTR 链路属正常范围；页面告警阈值已从 `-8~-6 dBm` 调整为过载 `> -2 dBm` / 偏强 `> -4 dBm`，不再误报“光功率偏强”。
 
 ## #323 修复摘要
 
@@ -119,7 +120,7 @@ G7615V2 作为下行 mini-OLT 时，仅修改 `t3_ranged` 或只补 V2 SerDes �
 - [`build-dev2.md`](./build-dev2.md)：dev2 编译环境与构建命令
 - [`issue-323-g7615v2-stock-urx-success.md`](./issue-323-g7615v2-stock-urx-success.md)：#323 修复、寄存器真值与上游回复存档
 - [`issue-323-g7615v2-field-data.md`](./issue-323-g7615v2-field-data.md)：#323 光路/OMCI 实测数据
-- [`g7615v2-t3-ranged-test.patch`](./g7615v2-t3-ranged-test.patch)、[`g7615v2-v2-serdes-build.patch`](./g7615v2-v2-serdes-build.patch)、[`g7615v2-v2-stock-urx.patch`](./g7615v2-v2-stock-urx.patch)：最终包叠加的补丁
+- [`g7615v2-t3-ranged-test.patch`](./g7615v2-t3-ranged-test.patch)、[`g7615v2-v2-serdes-build.patch`](./g7615v2-v2-serdes-build.patch)、[`g7615v2-v2-stock-urx.patch`](./g7615v2-v2-stock-urx.patch)、[`g7615v2-mesh-ui-fix.patch`](./g7615v2-mesh-ui-fix.patch)：最终包叠加的补丁与现网组网页面显示修复
 - [`ferroos4-ui-migration-notes.md`](./ferroos4-ui-migration-notes.md)：FerroOS 4 页面设计评估
 
 ## 相关 Issue
