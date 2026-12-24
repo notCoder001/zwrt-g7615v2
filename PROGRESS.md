@@ -267,3 +267,10 @@
   - 最终 PR 差异：2 files changed，`+53 -3`（`package/zte/zte-fttrd/src/zte_fttrd.h` +2，`package/zte/zte-fttrd/src/zx201_olt.c` +51/-3）；上传过程中 Windows CRLF 导致的全文件 diff 已规范化为 LF 并复核。
   - 补丁存档：`g7615v2-fttrd-bwmap-recovery.patch`（基线 `dcf957a0` 版）、`g7615v2-fttrd-bwmap-recovery-upstream-next.patch`（上游 `next` 版）。
 - 当前运行包 `legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0` 未重新编译包含本补丁；本次只提交上游 PR 与整理仓库记录。
+
+### 2026-12-24 #414 灯位最新进展与后续计划
+
+- 上游 `#414` 中 `154038273` 反馈其电信版 G7615V2（`vid=77`）已修复 3 颗灯：`led_power` 改为 `gpio1.6`、`led-wlan` 改为 `gpio1.13`、`led-wps` 改为 `gpio0.6`；并自建仓库 `154038273/zwrt-g7615v2-led-fix` 自动跟随上游 `next`，仅注入这三处 DTS 灯位修改。
+- 对照我们的当前固件：电源 `gpio1.6`、无线 `gpio1.13` 已与其一致；差异仅在 WPS：我们这批判测 `gpio0.5` 有效，对方那批为 `gpio0.6`（同为 `vid=77` 的两批硬件），因此当前 DTS 保持 `gpio0.5`，不盲目改成 `gpio0.6`。
+- 对方同样未定位 `光纤接入` 和 `光下联` 两颗灯；其仓库未包含我们已有 FTTR、UI、WOE 等修改，暂不并入。
+- 计划：先记录 WPS 双批次运行时兼容方案（DTS 同时声明 `gpio0.5` / `gpio0.6` 两路 LED，`zte-meshd.uc` 对 `green:wps` 与 `green:wps-alt` 同步驱动；可选 UCI `wps_led=auto|gpio05|gpio06`），暂不单独重编；等上游对 `光纤接入` / `光下联` 等其他灯光有进展后一起修复、重编并验证。
