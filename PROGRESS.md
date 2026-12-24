@@ -284,3 +284,16 @@
 - 与此前“软重启连不上、断电一分钟再上电”的关系：属于同一类问题；现在证明主猫 `zte-fttrd restart` 也能打破 OMCI 循环，倾向于主猫侧 ONU/OMCI 会话在从猫软重启后没有干净重建，而不一定是从猫必须断电。
 - 后续统一修复方向：在 `zte-fttrd` 中检测 ONU 已 `O5 ONLINE` 但 OMCI 连续超时/反复 offline 重发现时，自动清理/重置该 ONU 的 OMCI 会话并重新 provision，不重启整个 daemon、不要求从猫断电；暂不纳入 PR #535，等待与软重启恢复问题统一处理。
 - 附带问题：清掉从猫节点 5G 覆盖并重启从猫后，从猫上报 `wifi_gen=5`，手机连接从猫协商 1733M（VHT160，Wi-Fi 5），主猫 `wifi5_compat='0'`；`peers_1905` 的 `bw_mhz=20` 与实际协商速率不符。按 2026-12-23 记录，需用普通账号 `useradmin` 登录从猫 `8080` 隐藏页 `getpage.gch?pid=1002&nextpage=net_11n_conf_t2.gch`，重新提交 `BandWidth=160MHz`、`Channel=48`、`AutoChannelEnabled=0` 等（注意 `IF_ACTION=apply`、`IF_CONFIGTAG=Y`），待后续统一验证。
+
+## 2026-12-24 最终整合包：zte-fttrd 对齐上游 + 旧 mesh 保留
+
+- 最终包：`legacy-mesh-fttrd-upstream-dcf957a0`
+  - 固件：`zwrt-zte-zx279133-zte_g7615v2-squashfs-sysupgrade.bin`（19,814,675 字节）
+  - SHA256：`7ff38e4cced473e32d841b171972d89115a97d8fb1c275def3bbbaddcffd8916`
+  - 基于 `dcf957a0`，继续保留从 `f3f64be` 恢复的旧 `zte-meshd` + `luci-app-zte-mesh`，并编入 `g7615v2-mesh-ui-fix.patch`。
+  - `package/zte/zte-fttrd` 整包替换为上游 `next`（`9af2f68b`）版本，`PKG_RELEASE=30`，与上游 diff 为空；包含 #455/#459/#496/#499/#500/#501/#502/#535。
+  - 运行状态：`urx_profile=native`、`dba_mode=static`；`zte-fttrd` 启动日志 `upstream RX 1.244G native (serdes=0x62002200)`。
+  - 主猫刷入后从猫重新完成 `provisioned over OMCI (uni=2 veip=1 tcont=0x8001)`，状态 `OMCI_SYNCED`，地址变为 `192.168.1.2`，ping 约 1ms，Mesh 节点 `online=true`。
+- #459 本地放宽已撤回：试过单从猫 + native 接收放宽触发条件，日志确实出现 `registering it again (1/5~3/5)`，但重新 ranging 后 EqD 仍为 `265185`、OMCI 仍超时，证明该场景是上游突发的 EqD/应答丢失之外的从猫 OMCI 栈卡死；现已恢复上游条件 `ctx->urx_2x && zte.mesh_other_onu_in_service()`，与上游保持一致。
+- 上游 Mesh 页面现状：旧 `zte-meshd` / `luci-app-zte-mesh` 仍被移除；G7615V2 默认仅编入 `luci-app-zte-fttr`（“FTTR 全光组网”：概览与光纤拓扑 / 从光猫准入与业务 / 光路遥测与诊断）。`luci-app-zmesh` 仅在手动加入包时提供新 ZMesh 页面，G7615V2 默认包列表仍只有 `prplmesh` + `prplmesh-helper`。
+- 当前遗留：从猫重启后的 OMCI timeout 仍未有主猫侧自动恢复（上游 #459 不覆盖单从猫）；从猫 5G 的 8080 配置确认 `BandWidth=160MHz / Channel=48 / Standard=ax / 11axMode=1`，终端偶发上报 `wifi_gen=5` 时需重连；LED 剩余灯位待上游。
