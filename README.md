@@ -114,6 +114,19 @@ G7615V2 作为下行 mini-OLT 时，仅修改 `t3_ranged` 或只补 V2 SerDes �
 
 日志确认出现 `stock V2 GPON URX`，O5 后立即完成 OMCI provision（`uni=2 veip=1 tcont=0x8001`）。完整记录见 [`issue-323-g7615v2-stock-urx-success.md`](./issue-323-g7615v2-stock-urx-success.md) 和 [`g7615v2-v2-stock-urx.patch`](./g7615v2-v2-stock-urx.patch)。
 
+## 上游 PR：#535 `zte-fttrd` 静态 DBA BWmap 卡死恢复
+
+- **PR**：[`fxfall/ZWRT#535`](https://github.com/fxfall/ZWRT/pull/535)（base `fxfall/ZWRT:next`，来源 `notCoder001:fix/fttrd-bwmap-recovery`）
+- **问题**：主猫 `zte-fttrd` 静态 DBA 路径一旦 `zx201_dba_commit_bwmap()` 硬件握手失败，后续 commit 持续返回 `-EBUSY`，`dba_active` 未清理且没有重初始化机制；日志反复 `BWmap commit failed (-16)`，从猫 30 秒后 offline，重启从猫也无法重新发现，`/etc/init.d/zte-fttrd restart` 才恢复。
+- **修复**：
+  - 记录失败阶段（`cpu_claim` / `swovr_clear` / `cbas_read` / `active_cycle` / `write_bwmap`），`CBAS` 读失败返回 `-EIO`。
+  - commit 失败时清除 `dba_active` 并累计 `dba_fail_streak`。
+  - 连续 3 次失败后调用 `zx201_dba_init_maps(ctx, ctx->chip_id, NULL)` 并恢复 `DBA_PLOAM_CTRL=0x11` / `DBA_TMCTRL=0x20000`；恢复最多 30 秒一次，`ctx->dba_hw` 硬件 DBA 路径不触碰。
+- **补丁文件**：
+  - [`g7615v2-fttrd-bwmap-recovery.patch`](./g7615v2-fttrd-bwmap-recovery.patch)：基于 `dcf957a0` 基线，已在 dev2 完成 `zte-fttrd` 编译验证。
+  - [`g7615v2-fttrd-bwmap-recovery-upstream-next.patch`](./g7615v2-fttrd-bwmap-recovery-upstream-next.patch)：基于上游 `next`（`693c4db2`，含 #499/#500/#501/#502），`patch -p1 --dry-run` 干净通过；尚未在最新 `next` 上运行时验证。
+- **PR 状态**：已提交，2 files changed，`+53 -3`；尚未合入，当前运行固件包 `legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0` 未包含此补丁。
+
 ## 仓库内容
 
 - [`PROGRESS.md`](./PROGRESS.md)：完整排查、实验、编译和现网验证记录
@@ -121,12 +134,14 @@ G7615V2 作为下行 mini-OLT 时，仅修改 `t3_ranged` 或只补 V2 SerDes �
 - [`issue-323-g7615v2-stock-urx-success.md`](./issue-323-g7615v2-stock-urx-success.md)：#323 修复、寄存器真值与上游回复存档
 - [`issue-323-g7615v2-field-data.md`](./issue-323-g7615v2-field-data.md)：#323 光路/OMCI 实测数据
 - [`g7615v2-t3-ranged-test.patch`](./g7615v2-t3-ranged-test.patch)、[`g7615v2-v2-serdes-build.patch`](./g7615v2-v2-serdes-build.patch)、[`g7615v2-v2-stock-urx.patch`](./g7615v2-v2-stock-urx.patch)、[`g7615v2-mesh-ui-fix.patch`](./g7615v2-mesh-ui-fix.patch)：最终包叠加的补丁与现网组网页面显示修复
+- [`g7615v2-fttrd-bwmap-recovery.patch`](./g7615v2-fttrd-bwmap-recovery.patch)、[`g7615v2-fttrd-bwmap-recovery-upstream-next.patch`](./g7615v2-fttrd-bwmap-recovery-upstream-next.patch)：`zte-fttrd` 静态 DBA BWmap 卡死恢复补丁（基线版 / 上游 `next` 版，见 PR #535）
 - [`ferroos4-ui-migration-notes.md`](./ferroos4-ui-migration-notes.md)：FerroOS 4 页面设计评估
 
-## 相关 Issue
+## 相关 Issue / PR
 
 - #323：G7615V2 下行 mini-OLT / FTTR / OMCI 问题（**已定位并验证成功，已回复上游**）
 - #414：本批 G7615V2 电源/无线 LED GPIO 互换（本地已修复）
+- PR #535：`zte-fttrd` 静态 DBA BWmap 卡死恢复（**已提交上游，`fxfall/ZWRT:next`，待 Review**）
 
 ## 注意
 

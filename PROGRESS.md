@@ -247,3 +247,23 @@
 - 修改已直接应用到主猫 overlay 并重启 `zte-meshd`，实测 `ubus call luci.zte_mesh get_dashboard`：`online_nodes=2`、主路由 + G1612 两个节点、G1612 `ip=192.168.1.236`、`online=true`、`fttr_merged=true`、5G `HE160`、`optical_health=ok/光路健康 (-6.5dBm)`；`zte.meshd` 与 `zte-mesh-transport` 均正常运行。修改重启后保留；若后续 `sysupgrade -n` 刷 Release 二进制，需要重新编译一版并合入该补丁。
 - 本机清理：`zte-onu/firmware-builds/` 仅保留 `legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0`（最终包）与 `legacy-mesh-woeoff-t3r77-v2serdes-stockurx-dcf957a0`（回退包），删除其余 4 个历史测试包目录；原厂备份（`G7615v2-main/03-备份/原厂备份_20261221/`）与 `zte-onu/backups/` 配置备份未动。
 - 上游新 `zmesh` 现状备注：旧 `zte-meshd` 路径已在上游主线移除，本次补丁不建议原样提交；上游新 `luci.zmesh` 已包含 FTTR 节点兜底合并、过滤伪 uplink 和仅判 weak 光路，但旧 ZTE OEM 上报 20MHz 时的 5G 频宽显示与部分非中兴/有线回传问题（open #497、#525、#437，PR #523/#524）仍在。
+
+## 2026-12-24 主猫 zte-fttrd 静态 DBA BWmap 卡死定位与恢复补丁（PR #535）
+
+- 现象：主猫在 FTTR 排查过程中出现 `zte-fttrd` 日志反复 `zte-fttrd: BWmap commit failed (-16)`；ONU 30 秒无响应后 `offline`，`onu_mask` 保持 0，重启从猫也不会重新发现，执行 `/etc/init.d/zte-fttrd restart` 后立即恢复在线。
+- 根因：`zx201_dba_commit_bwmap()` 默认 `rc=-EBUSY`，三处硬件等待（CPU BWmap 占用、`swovr` 清零、active map 不在 counted run）失败都跳到同一个 `release:`，且不记录失败阶段；调用方 `zx201_dba_rebuild_steady_map()` / `zx201_dba_static_map()` 忽略返回值。`ctx->dba_active` 只在成功时置 true，失败不清理，也没有连续失败计数和运行期 DBA 重初始化，导致一次握手失败后静态 DBA 永久卡住，无法再发送 discovery quiet window。
+- 修复（只处理 `ctx->dba_hw == false` 静态 DBA 路径）：
+  - 增加失败阶段标记 `cpu_claim` / `swovr_clear` / `cbas_read` / `active_cycle` / `write_bwmap`，日志改为 `BWmap commit failed (%d) stage=%s streak=%u`；`CBAS` 读失败返回 `-EIO`。
+  - commit 失败时清除 `ctx->dba_active` 并递增 `ctx->dba_fail_streak`（上限 255）。
+  - 连续 3 次失败后调用 `zx201_dba_init_maps(ctx, ctx->chip_id, NULL)`，成功后恢复 `DBA_PLOAM_CTRL=0x00000011`、`DBA_TMCTRL=0x00020000`；恢复逻辑 30 秒最多一次，`ctx->dba_hw` 为真时跳过。
+  - `zx201_olt_hw_init()` 重置 `dba_active`、`dba_fail_streak`、`dba_recover_mono`；一次成功 commit 清零 `dba_fail_streak`。
+- 验证与限制：
+  - 基于 dev2 `/root/zwrt-build/ZWRT` 的 `dcf957a0` 基线应用补丁，`make package/zte/zte-fttrd/compile` 编译成功（BUILD_RC=0）；验证后已还原 dev2 源码备份，未改变当前运行包。
+  - 针对上游最新 `next`（`693c4db2`，含 #499/#500/#501/#502）整理上游版补丁，`patch -p1 --dry-run` 可干净应用；尚未在最新 `next` 真机上做完整编译与运行时验证。
+  - `ctx->dba_hw` 硬件 DBA（#502）路径保持原样：`zx201_dba_commit_bwmap()` 仍在开头对 `dba_hw` 提前返回 `-EBUSY`，不进入新的恢复逻辑。
+  - 另一个独立问题：主猫软重启后 FTTR 不恢复、需断电一分钟再上电，涉及硬件复位/电源时序，未包含在本 PR 中。
+- 上游提交：
+  - 已创建 fork `notCoder001/ZWRT`，分支 `fix/fttrd-bwmap-recovery`，提交 PR [`fxfall/ZWRT#535`](https://github.com/fxfall/ZWRT/pull/535)，标题 `zte-fttrd: recover from static DBA BWmap commit stalls`，base `fxfall/ZWRT:next`。
+  - 最终 PR 差异：2 files changed，`+53 -3`（`package/zte/zte-fttrd/src/zte_fttrd.h` +2，`package/zte/zte-fttrd/src/zx201_olt.c` +51/-3）；上传过程中 Windows CRLF 导致的全文件 diff 已规范化为 LF 并复核。
+  - 补丁存档：`g7615v2-fttrd-bwmap-recovery.patch`（基线 `dcf957a0` 版）、`g7615v2-fttrd-bwmap-recovery-upstream-next.patch`（上游 `next` 版）。
+- 当前运行包 `legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0` 未重新编译包含本补丁；本次只提交上游 PR 与整理仓库记录。
