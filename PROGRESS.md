@@ -274,3 +274,13 @@
 - 对照我们的当前固件：电源 `gpio1.6`、无线 `gpio1.13` 已与其一致；差异仅在 WPS：我们这批判测 `gpio0.5` 有效，对方那批为 `gpio0.6`（同为 `vid=77` 的两批硬件），因此当前 DTS 保持 `gpio0.5`，不盲目改成 `gpio0.6`。
 - 对方同样未定位 `光纤接入` 和 `光下联` 两颗灯；其仓库未包含我们已有 FTTR、UI、WOE 等修改，暂不并入。
 - 计划：先记录 WPS 双批次运行时兼容方案（DTS 同时声明 `gpio0.5` / `gpio0.6` 两路 LED，`zte-meshd.uc` 对 `green:wps` 与 `green:wps-alt` 同步驱动；可选 UCI `wps_led=auto|gpio05|gpio06`），暂不单独重编；等上游对 `光纤接入` / `光下联` 等其他灯光有进展后一起修复、重编并验证。
+
+## 2026-12-24 从猫软重启后 OMCI timeout 循环（待统一修复）
+
+- 操作：清掉主猫 `zte_mesh.node_a0107781b2f8.band_5g_htmode='HE160'` 覆盖后重启 `zte-meshd`，并向从猫发送 `i1905_action cmd=zte_reboot`。
+- 现象：从猫重启后主猫 `zte-fttrd` 日志反复 `O4->O5 ONLINE ... OMCI timeout in phase 1 step 0` → `OMCI provisioning retry, attempt 2` → `silent for 30s, offline` → `O3->O4->O5` 循环；`ping 192.168.1.236` 100% 丢包，必须人工介入才恢复。
+- 恢复：执行 `/etc/init.d/zte-fttrd restart` 后立即 `provisioned over OMCI (uni=2 veip=1 tcont=0x8001)`，从猫恢复在线（ping 约 1ms），无需给从猫断电。
+- 与 PR #535 的区别：`#535` 针对 `BWmap commit failed (-16)`，恢复点是 DBA/BWmap 重初始化；本次是 O5 后 OMCI provisioning timeout，恢复点是 ONU/OMCI 会话状态。当前主猫 `/usr/sbin/zte-fttrd` 仍是旧版，未包含 `BWmap stalled / recovery` 逻辑；两者不能互相替代。
+- 与此前“软重启连不上、断电一分钟再上电”的关系：属于同一类问题；现在证明主猫 `zte-fttrd restart` 也能打破 OMCI 循环，倾向于主猫侧 ONU/OMCI 会话在从猫软重启后没有干净重建，而不一定是从猫必须断电。
+- 后续统一修复方向：在 `zte-fttrd` 中检测 ONU 已 `O5 ONLINE` 但 OMCI 连续超时/反复 offline 重发现时，自动清理/重置该 ONU 的 OMCI 会话并重新 provision，不重启整个 daemon、不要求从猫断电；暂不纳入 PR #535，等待与软重启恢复问题统一处理。
+- 附带问题：清掉从猫节点 5G 覆盖并重启从猫后，从猫上报 `wifi_gen=5`，手机连接从猫协商 1733M（VHT160，Wi-Fi 5），主猫 `wifi5_compat='0'`；`peers_1905` 的 `bw_mhz=20` 与实际协商速率不符。按 2026-12-23 记录，需用普通账号 `useradmin` 登录从猫 `8080` 隐藏页 `getpage.gch?pid=1002&nextpage=net_11n_conf_t2.gch`，重新提交 `BandWidth=160MHz`、`Channel=48`、`AutoChannelEnabled=0` 等（注意 `IF_ACTION=apply`、`IF_CONFIGTAG=Y`），待后续统一验证。
