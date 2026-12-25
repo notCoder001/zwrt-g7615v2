@@ -18,25 +18,64 @@ jobs:
       - name: Keep only final firmware release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: v2026.12.23-g7615v2-fttr-omci
-          BIN: zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0-squashfs-sysupgrade.bin
-          SUMS: sha256sums-legacy-mesh-woeon-t3r77-v2serdes-stockurx-dcf957a0.txt
+          TAG: v2026.12.25-g7615v2-maofan-ledfix
+          TITLE: G7615V2 ZWRT 定制固件 2026-12-25（LED 修复 / Maofan 主题 / OMCI 恢复）
+          BIN: zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin
+          SUMS: sha256sums-maofan-ledfix-20261225.txt
+          MANIFEST: manifest-maofan-ledfix-20261225.txt
         run: |
           set -e
+          cat > RELEASE_NOTES.md <<'EOF'
+          # G7615V2 ZWRT 定制固件（2026-12-25）
+
+          当前唯一发布并运行：`maofan-ledfix-20261225`，基于 `fxfall/ZWRT` `dcf957a0` 基线；回退使用已验证的 `zte-fttrd 1.0.0-r15` 稳定基线并移植单从猫 OMCI 自动 relock 修复，保留旧 `zte-meshd` + `luci-app-zte-mesh`。
+
+          ## 资产
+
+          - `zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`
+            - 大小：19,958,035 字节
+            - SHA256：`a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`
+          - `sha256sums-maofan-ledfix-20261225.txt`
+          - `manifest-maofan-ledfix-20261225.txt`
+
+          ## 本版修复与功能
+
+          - 面板 LED：电源/无线 GPIO 互换修复，宽带灯改为 `green:internet`，新增光下联灯 `green:fttr`（ZX279201 GPIO1，低电平点亮），修复 ZX279201 MFD GPIO 方向位；新增 `zte-pon-led` 光纤接入灯、`zte-internet-led` 宽带灯、`zte-wlan-led` 无线灯运行时服务；WPS 配对灯由 `zte-meshd` 驱动。
+          - FTTR/OMCI：`zte-fttrd 1.0.0-r15` 稳定基线，含静态 DBA BWmap 恢复；移植单从猫 OMCI 连续超时自动激光重锁（最多 3 次、指数退避），无需手动重启服务或从猫断电。
+          - Maofan 主题：兼容中兴 `pon`/`pon.1098` PON 状态卡片；修复数据接口与从猫客户端识别；连接数改为实时连接并去掉 `/ 81,920`；清理页脚版本与设置卡片左侧 GitHub/版本/检查更新/赞赏；设置底部只保留取消/保存并应用；默认登录页壁纸改为内置纯流体渐变；移除 Bootstrap/BootstrapDark/BootstrapLight，Maofan 设为固件默认主题；升级后自动刷新 LuCI 资源版本，避免旧 JS 缓存。
+          - 其他：`luci-app-prism 2.0.0-r20`、WOE on + RX BA 256、旧 Mesh 页面与 FTTR 节点合并显示修复；不包含 EasyTier。
+
+          ## 上游提交与参考
+
+          - Issue #414：https://github.com/fxfall/ZWRT/issues/414
+          - PR #583（LED 修复，提交 `8738e6e7`）：https://github.com/fxfall/ZWRT/pull/583
+          - PR #535（BWmap 恢复，提交 `5b22dc72`）：https://github.com/fxfall/ZWRT/pull/535
+          - PR #564（单从猫 OMCI relock，提交 `8eead689`）：https://github.com/fxfall/ZWRT/pull/564
+          - PR #558（MIB sync 为 0 修复参考，提交 `5260e917`）：https://github.com/fxfall/ZWRT/pull/558
+          - 主题来源：https://github.com/huladabang/luci-theme-maofan
+
+          ## 说明
+
+          - 从猫仅走光纤，勿同时插 LAN 网线；刷机前请备份主猫配置。
+          - 详细排查记录保留在 dev2 本地 `/root/zwrt-notes/`，不随仓库推送。
+          EOF
           gh release list --json tagName --jq '.[].tagName' | while read -r tag; do
             if [ -n "$tag" ] && [ "$tag" != "$TAG" ]; then
               gh release delete "$tag" --yes --cleanup-tag
             fi
           done
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "G7615V2 下行光纤 OMCI 纳管固件 2026-12-23" --notes-file RELEASE_NOTES.md
-          gh release edit "$TAG" --title "G7615V2 下行光纤 OMCI 纳管固件 2026-12-23" --notes-file RELEASE_NOTES.md
+            gh release create "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md
+          gh release edit "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md
           gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
-            if [ -n "$name" ] && [ "$name" != "$BIN" ] && [ "$name" != "$SUMS" ]; then
+            if [ -n "$name" ] && [ "$name" != "$BIN" ] && [ "$name" != "$SUMS" ] && [ "$name" != "$MANIFEST" ]; then
               gh release delete-asset "$TAG" "$name" --yes
             fi
           done
-          gh release upload "$TAG" "release-assets/$BIN" "release-assets/$SUMS" --clobber
+          gh release upload "$TAG" \
+            "release-assets/$BIN" \
+            "release-assets/$SUMS" \
+            "release-assets/$MANIFEST" --clobber
           {
             echo '{"releases":'
             gh release list --json tagName,name

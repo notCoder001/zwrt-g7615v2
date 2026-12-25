@@ -22,3 +22,7 @@ known_hosts
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Local notes (kept on dev2 only; only README.md is published)
+*.md
+!README.md
