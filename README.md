@@ -54,10 +54,9 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
       原厂 ZTE G1612（ONU / 从猫，纯光纤回传）
           ├── 管理地址：由主猫链路/DHCP 分配
           ├── 5G：ch48 / 160MHz（HE160 / 11ax）
-          └── SSID：xiaodu / xiaodu-5G
 ```
 
-- 主猫只走下行光纤纳管 G1612，主猫与从猫之间通过 `fttr0` 桥接；从猫只保留光纤，不插 LAN 网线。
+- 主猫只走下行光纤纳管 G1612，主猫与从猫之间通过 `fttr0` 桥接；
 - `zte-fttrd` 使用 r15 基线，保留 `urx_profile=native`、`dba_mode=static`；ONU 完成 `O3 → O4 → O5 ONLINE` 后由 OMCI 完成 provision（`uni=2 veip=1 tcont=0x8001`），进入 `OMCI_SYNCED`。
 - 保留旧 `zte-meshd` + `luci-app-zte-mesh`，将 1905 视图与 FTTR OMCI 视图按 SN/MAC 合并为同一个 G1612 节点；1905 负责 WiFi、信道与漫游同步，`backhaul_mode='wired'` 仅表示允许有线/光纤回程。
 
@@ -69,18 +68,14 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 | 从猫管理 | 纯光纤经 `fttr0` 可达，主猫 ping 约 1ms |
 | 主猫 5G | 5G 160MHz，协商 2400M |
 | 从猫 5G | `BandWidth=160MHz`、`Channel=48`、`Standard=ax`、`11axMode=1` |
-| 无线速率 | WOE on + RX BA 256 实测约 1200M（接近宽带极限）；WOE off 约 500M |
 | 面板 LED | 电源、无线、光纤接入、宽带、光下联、WPS 配对逻辑均已按硬件路径验证 |
 
 ## 仓库说明
 
 - 仓库只保留一个发布固件及对应校验文件，二进制仅通过 GitHub Release 提供，不提交到 Git。
-- 仓库只跟踪 `README.md`、发布工作流与补丁文件；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等其他 Markdown 文件仅在 dev2（192.168.1.18）本地保留与更新，不推送仓库。
+- 仓库只跟踪 `README.md`、发布工作流与补丁文件；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等其他 Markdown 文件仅在本地保留与更新，不推送仓库。
 - 设备密码、私钥、个人配置不进入仓库与固件镜像。
 
 ## 注意
 
 - 主猫是家庭生产网络，刷机前请先备份配置。
-- 从猫同时接光纤和 LAN 网线会产生环路；纯光纤组网时请拔掉从猫网线。
-- 从猫管理地址以主猫实际 DHCP/链路分配为准，不要写死旧地址。
-- WPS 存在 `gpio0.5` / `gpio0.6` 两批硬件差异，具体引脚以对应批次硬件为准。
