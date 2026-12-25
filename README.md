@@ -10,11 +10,16 @@
 
 - Release：[`v2026.12.25-g7615v2-maofan-ledfix`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.25-g7615v2-maofan-ledfix)
 - 固件文件：`zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`
-- 大小：19,958,035 字节
-- SHA256：`a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`
+- 固件大小：19,958,035 字节
+- 固件 SHA256：`a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`
+- 内存引导文件：`zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`
+- 内存引导大小：19,039,880 字节
+- 内存引导 SHA256：`5731dec46b234916b00f1236206958348690d2ba3f130bcdce2c6c22fba2b15a`
 - 校验文件：`sha256sums-maofan-ledfix-20261225.txt`
 - Manifest：`manifest-maofan-ledfix-20261225.txt`
 - 系统版本：`ZWRT 25.12-SNAPSHOT r0-dcf957a0`
+
+> 原厂新机首刷需同时使用 `initramfs.itb`（TFTP 内存启动、验证和备份）与 `squashfs-sysupgrade.bin`（正式写入 mtd6/mtd7）；`initramfs.itb` 不用于日常升级。
 
 包含内容：
 
@@ -81,7 +86,7 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 
 ## 仓库说明
 
-- 仓库只保留一个发布固件及对应校验文件，二进制仅通过 GitHub Release 提供，不提交到 Git。
+- 仓库只保留一个发布固件包（含内存引导文件、正式固件与对应校验文件），二进制仅通过 GitHub Release 提供，不提交到 Git。
 - 仓库只跟踪 `README.md`、发布工作流与补丁文件；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等其他 Markdown 文件仅在本地保留与更新，不推送仓库。
 - 设备密码、私钥、个人配置不进入仓库与固件镜像。
 
