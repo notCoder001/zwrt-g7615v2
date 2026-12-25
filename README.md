@@ -36,8 +36,8 @@
 | PR #535 | [`fxfall/ZWRT#535`](https://github.com/fxfall/ZWRT/pull/535)，提交 [`5b22dc72`](https://github.com/fxfall/ZWRT/commit/5b22dc72) | `zte-fttrd` 静态 DBA BWmap 卡死恢复；本固件 r15 基线已包含 |
 | PR #564 | [`fxfall/ZWRT#564`](https://github.com/fxfall/ZWRT/pull/564)，提交 [`8eead689`](https://github.com/fxfall/ZWRT/commit/8eead689) | `zte-fttrd` 单从猫 OMCI 连续超时自动激光重锁；已移植到本固件 r15 |
 | PR #558 | [`fxfall/ZWRT#558`](https://github.com/fxfall/ZWRT/pull/558)，提交 [`5260e917`](https://github.com/fxfall/ZWRT/commit/5260e917) | `zte-fttrd` MIB sync 为 0 时避免重复 provision 的参考修复 |
-| PR #496 | [`fxfall/ZWRT#496`](https://github.com/fxfall/ZWRT/pull/496)，提交 [`d93574128d`](https://github.com/fxfall/ZWRT/commit/d93574128d)、[`48f5016fee`](https://github.com/fxfall/ZWRT/commit/48f5016fee) | G7615V2 下行 mini-OLT 1.244G FTTR receiver 打通；采用 `@notCoder001` 从原厂 V2 驱动提取并实测的接收端寄存器值，PR 描述明确注明来源 |
-| Issue #323 | [`fxfall/ZWRT#323`](https://github.com/fxfall/ZWRT/issues/323) | G7615V2 下行 mini-OLT / FTTR / OMCI 问题与验证记录；我们的原厂 V2 URX 真值实测报告见 [评论 7977204957](https://github.com/fxfall/ZWRT/issues/323#issuecomment-7977204957) |
+| PR #496 | [`fxfall/ZWRT#496`](https://github.com/fxfall/ZWRT/pull/496)，提交 [`d93574128d`](https://github.com/fxfall/ZWRT/commit/d93574128d)、[`48f5016fee`](https://github.com/fxfall/ZWRT/commit/48f5016fee) | G7615V2 下行 mini-OLT 1.244G FTTR receiver 打通；采用从原厂 V2 驱动提取并实测的接收端寄存器值|
+| Issue #323 | [`fxfall/ZWRT#323`](https://github.com/fxfall/ZWRT/issues/323) | G7615V2 下行 mini-OLT / FTTR / OMCI 问题与验证记录；我 |
 | 主题来源 | [`huladabang/luci-theme-maofan`](https://github.com/huladabang/luci-theme-maofan) | Maofan 主题 1.3.3；本固件对其做了中兴 PON 与 G7615V2 页面适配 |
 
 ## FTTR 组网实现
@@ -63,12 +63,10 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 
 ## 下行光链路打通（G7615V2 → G1612）
 
-- 从 G7615V2 原厂 V2 驱动反推下行 GPON mini-OLT 的 1.244G 接收端配置，确认需要 V2 SerDes profile（`serdes=0x62002200`）以及原厂 V2 URX 寄存器真值：`0x03004a` bits 11:10、`0x030224=0x3f173019`、`0x030290=0x000d0034`、`0x030291=0x0000142f`、`0x030225=0x142ca637`、`0x030251` bit18，并保持 `t3_preranged/t3_ranged=0x77`。
 - 在 G7615V2 + 原厂 G1612（纯光纤直连约 9m，无分光器/衰减器）实测：
   - `O3 → O4 → O5 ONLINE`（EqD≈265188 bits）
   - 立即完成 `provisioned over OMCI (uni=2 veip=1 tcont=0x8001)`
   - `ubus call zte.fttr status`：`OMCI_SYNCED`、`online=true`、`online_count=1`
-  - 连续在线约 22 分钟无 `OMCI timeout`/offline，G1612 `ping` 约 1ms
 - 实测数据提交在上游 issue #323（评论 `7977204957`）；上游 PR #496（vhu231）采用这组 1.244G receiver 参数，PR 描述注明 “receiver values come from @notCoder001”。后续 PR #535（静态 DBA BWmap 恢复）和 PR #564（单从猫 OMCI 超时自动激光重锁）继续解决长时间运行和重启后的链路恢复；当前固件 r15 基线保留这些结果并移植了 #564。
 
 ## 运行效果
