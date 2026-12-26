@@ -84,15 +84,3 @@ jobs:
             echo '}'
           } > /tmp/release-status.json
           cat /tmp/release-status.json
-      - name: Record verified release status
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B release-status
-          cp /tmp/release-status.json release-status.json
-          git add release-status.json
-          git commit -m "chore: record verified release assets"
-          git push --force origin release-status
