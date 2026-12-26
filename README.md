@@ -45,18 +45,29 @@
 | Issue #323 | [`fxfall/ZWRT#323`](https://github.com/fxfall/ZWRT/issues/323) | G7615V2 下行 mini-OLT / FTTR / OMCI 问题与验证记录；我 |
 | 主题来源 | [`huladabang/luci-theme-maofan`](https://github.com/huladabang/luci-theme-maofan) | Maofan 主题 1.3.3；本固件对其做了中兴 PON 与 G7615V2 页面适配 |
 
-## 源码仓库与复现
+## 源码与 dev2 同步
 
-当前固件的完整源码已固化在源码 fork [`notCoder001/ZWRT`](https://github.com/notCoder001/ZWRT)：
+当前固件的完整源码快照保存在本仓库（由 dev2 的 `/root/zwrt-notes` 同步推送）：
 
-- 分支：[`custom/g7615v2-maofan-ledfix-20261225`](https://github.com/notCoder001/ZWRT/tree/custom/g7615v2-maofan-ledfix-20261225)
-- 提交：`148eda99`（基于上游 `dcf957a0`）
-- Tag：[`local-20261225-maofan-ledfix`](https://github.com/notCoder001/ZWRT/tree/local-20261225-maofan-ledfix)
-- 构建配置：`configs/g7615v2-maofan-ledfix-20261225.config`
-- 构建元数据：`configs/g7615v2-maofan-ledfix-20261225.buildinfo`
-- 已核对：dev2 构建产物与 Release 中的 sysupgrade 和 initramfs SHA256 完全一致
+- 目录：`source-backup/g7615v2-maofan-ledfix-20261225/`
+- 基线：上游 `dcf957a0`
+- `local-changes.patch`：相对基线的 tracked 改动，已通过 `git apply --check` 验证
+- `untracked-files.tar.gz`：未跟踪源码、Maofan 主题、LED 服务与 patch 共 55 个文件
+- `config`：本次固件完整构建配置
+- `buildinfo`：sysupgrade 与 initramfs 的 SHA256
+- `untracked-files.txt`：未跟踪文件清单
 
-后续本地改动继续在 `custom/` 分支维护，不直接修改 `next`；`next` 仅作为上游镜像。`zwrt-g7615v2` 发布仓库继续只保留最终固件包与说明。
+从上游基线复现：
+
+```bash
+git clone https://github.com/fxfall/ZWRT.git
+git -C ZWRT checkout dcf957a0
+git -C ZWRT apply /path/to/local-changes.patch
+tar -xzf /path/to/untracked-files.tar.gz -C ZWRT
+cp /path/to/config ZWRT/.config
+```
+
+`notCoder001/ZWRT` fork 只在向 `fxfall/ZWRT` 提交 PR 时临时创建分支，不再存放本地固件的完整源码；日常源码快照和记录统一维护在本仓库。
 
 ## FTTR 组网实现
 
@@ -100,7 +111,7 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 ## 仓库说明
 
 - 仓库只保留一个发布固件包（含内存引导文件、正式固件与对应校验文件），二进制仅通过 GitHub Release 提供，不提交到 Git。
-- 仓库只跟踪 `README.md`、发布工作流与补丁文件；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等其他 Markdown 文件仅在本地保留与更新，不推送仓库。
+- 仓库只跟踪 `README.md`、发布工作流、补丁文件与 `source-backup/` 源码快照；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等其他 Markdown 文件仅在本地保留与更新，不推送仓库。
 - 设备密码、私钥、个人配置不进入仓库与固件镜像。
 
 ## 注意
