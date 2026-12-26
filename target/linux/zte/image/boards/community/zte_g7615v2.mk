@@ -33,7 +33,8 @@ define Device/zte_g7615v2
 	zte-wlan-caldata \
 	zte-fttrd \
 	luci-app-zte-fttr \
-	$(ZTE_WIFI_MESH_PACKAGES)
+	zte-meshd \
+	luci-app-zte-mesh
   SUPPORTED_DEVICES := zte,g7615v2 zte,zxhn-g7615v2
 endef
 TARGET_DEVICES += zte_g7615v2

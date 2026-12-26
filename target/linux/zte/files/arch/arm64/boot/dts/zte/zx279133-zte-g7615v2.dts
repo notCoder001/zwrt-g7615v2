@@ -65,7 +65,6 @@
 /dts-v1/;
 
 #include <dt-bindings/leds/common.h>
-#include <dt-bindings/pwm/pwm.h>
 #include <dt-bindings/input/input.h>
 #include "zx279133-xgpon-onu.dtsi"
 
@@ -111,13 +110,13 @@
 		led_power: led-power {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_POWER;
-			gpios = <&gpio1 13 GPIO_ACTIVE_LOW>;
+			gpios = <&gpio1 6 GPIO_ACTIVE_LOW>;
 			default-state = "on";
 		};
 
-		led-net {
+		led-internet {
 			color = <LED_COLOR_ID_GREEN>;
-			function = "net";
+			function = "internet";
 			gpios = <&gpio1 12 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
@@ -132,15 +131,14 @@
 		led-wlan {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_WLAN;
-			gpios = <&gpio1 6 GPIO_ACTIVE_LOW>;
-			linux,default-trigger = "phy0tpt";
+			gpios = <&gpio1 13 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 
 		led-wps {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_WPS;
-			gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+			gpios = <&gpio0 6 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 
@@ -196,17 +194,6 @@
 		};
 	};
 
-	pwmleds {
-		compatible = "pwm-leds";
-
-		led-pon {
-			color = <LED_COLOR_ID_GREEN>;
-			function = "pon";
-			pwms = <&pwm 3 1000000 PWM_POLARITY_INVERTED>;
-			max-brightness = <1>;
-			default-state = "off";
-		};
-	};
 
 	reserved-memory {
 		/*
