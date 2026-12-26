@@ -1,0 +1,15 @@
+--- a/src/ap/ieee802_11_he.c
++++ b/src/ap/ieee802_11_he.c
+@@ -134,6 +134,12 @@
+ 		  HE_MAX_MAC_CAPAB_SIZE);
+ 	os_memcpy(cap->he_phy_capab_info, mode->he_capab[opmode].phy_cap,
+ 		  HE_MAX_PHY_CAPAB_SIZE);
++
++	/* ZWRT: match G1612 advertised HE capabilities for SKY-AL00 test.
++	 * Clear TWT Responder (HE MAC byte 0 bit 2) and Full Bandwidth
++	 * UL MU-MIMO (HE PHY byte 2 bit 6) reported by mt76. */
++	cap->he_mac_capab_info[0] &= ~HE_MACCAP_TWT_RESPONDER;
++	cap->he_phy_capab_info[2] &= ~((u8) BIT(6));
+ 	os_memcpy(cap->optional, mode->he_capab[opmode].mcs, mcs_nss_size);
+ 	if (ppet_size)
+ 		os_memcpy(&cap->optional[mcs_nss_size],

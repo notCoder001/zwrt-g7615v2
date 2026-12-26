@@ -16,6 +16,7 @@
 #define FTTR_ONU_RANGING_SEC	10LL	/* G.984.3 TO1: ONU falls back to O3 after 10 s in O4 */
 #define FTTR_OMCI_RETRY_SEC	6LL	/* doubled after every attempt */
 #define FTTR_OMCI_MAX_TRIES	5U
+#define FTTR_REREG_TIMEOUTS	2U	/* OMCI runs in a row before relocking a lone slave */
 #define FTTR_OMCI_MAX_UNIS	8U
 #define FTTR_OLT_EQUIPMENT_ID	"ZWRT-FTTR"	/* OLT-G, tells a ZWRT slave who its master is */
 #define FTTR_FRAME_BITS		(19440U * 8U)	/* 125 us at 1.24416G upstream */
@@ -242,6 +243,7 @@ struct fttr_onu {
 	uint16_t omci_usq_tcont;	/* the T-CONT that queue feeds */
 	uint16_t omci_ds_queue;
 	uint8_t prov_tries;	/* attempts since the ONU entered O5 */
+	uint8_t omci_timeouts;	/* OMCI runs in a row that ended in a timeout, this O5 */
 };
 
 /* Downstream BOSA on the ZX279201 FTTR port, chosen by DT zte,fttr-bob */
@@ -287,6 +289,8 @@ struct fttr_cfg {
 	uint32_t max_mbps;
 	uint16_t iptv_vlan;
 	bool onu_optical_fix;	/* correct ANI-G levels of vendors known to send dBuW (default on) */
+	uint8_t t3_preranged;	/* Type 3 preamble before ranging */
+	uint8_t t3_ranged;	/* Type 3 preamble after ranging */
 };
 
 struct fttr_ctx {
@@ -304,6 +308,8 @@ struct fttr_ctx {
 	uint32_t idle_ticks;
 	uint32_t poll_tick;
 	bool dba_active;
+	uint8_t dba_fail_streak;	/* consecutive BWmap commit failures */
+	int64_t dba_recover_mono;	/* last DBA-only recovery attempt */
 	bool urx_2x;		/* 1.244G upstream received with 2x oversampling */
 	bool bip_watch_valid;
 	uint32_t bip_watch_prev;

@@ -356,6 +356,7 @@ static void omci_prov_send(struct fttr_ctx *ctx, struct fttr_onu *onu, bool rese
 		bool ok = onu->prov_phase == OMCI_PROV_CONFIG && !onu->prov_failed;
 
 		onu->prov_phase = OMCI_PROV_IDLE;
+		onu->omci_timeouts = 0U;
 		if (ok && onu->state == ONU_STATE_O5_OPERATION) {
 			onu->state = ONU_STATE_OMCI_SYNCED;
 			fprintf(stderr, "zte-fttrd: onu=%u SN=%s provisioned over OMCI (uni=%u veip=%d tcont=0x%x)\n",
@@ -566,6 +567,8 @@ bool omci_olt_provision_tick(struct fttr_ctx *ctx)
 		fprintf(stderr, "zte-fttrd: onu=%u SN=%s OMCI timeout in phase %u step %u\n",
 			o->onu_id, o->sn, o->prov_phase, o->prov_step);
 		o->prov_phase = OMCI_PROV_IDLE;
+		if (o->omci_timeouts < 255U)
+			o->omci_timeouts++;
 	}
 	return pending;
 }

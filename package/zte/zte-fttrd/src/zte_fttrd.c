@@ -122,6 +122,9 @@ static void load_uci_config(struct fttr_ctx *ctx)
 	ctx->cfg.iptv_vlan = 0;
 	/* Not in a config kept from an older release: on */
 	ctx->cfg.onu_optical_fix = true;
+	/* Issue #323 experiment: long Type 3 preamble before and after ranging. */
+	ctx->cfg.t3_preranged = 0x77U;
+	ctx->cfg.t3_ranged = 0x77U;
 
 	if (!u)
 		return;
@@ -147,6 +150,16 @@ static void load_uci_config(struct fttr_ctx *ctx)
 					ctx->cfg.iptv_vlan = (uint16_t)atoi(v);
 				if ((v = uci_lookup_option_string(u, s, "onu_optical_fix")))
 					ctx->cfg.onu_optical_fix = atoi(v) != 0;
+				if ((v = uci_lookup_option_string(u, s, "t3_preranged"))) {
+					unsigned long x = strtoul(v, NULL, 0);
+					if (x > 0 && x <= 0xff)
+						ctx->cfg.t3_preranged = (uint8_t)x;
+				}
+				if ((v = uci_lookup_option_string(u, s, "t3_ranged"))) {
+					unsigned long x = strtoul(v, NULL, 0);
+					if (x > 0 && x <= 0xff)
+						ctx->cfg.t3_ranged = (uint8_t)x;
+				}
 			} else if (strcmp(s->type, "onu") == 0) {
 				const char *sn = uci_lookup_option_string(u, s, "sn");
 				if (!sn || strlen(sn) < 8)
@@ -177,6 +190,8 @@ static void load_uci_config(struct fttr_ctx *ctx)
 		}
 	}
 	uci_free_context(u);
+	fprintf(stderr, "zte-fttrd: Type3 preamble preranged=0x%02x ranged=0x%02x\n",
+		ctx->cfg.t3_preranged, ctx->cfg.t3_ranged);
 }
 
 static int ubus_fttr_status(struct ubus_context *ctx, struct ubus_object *obj,

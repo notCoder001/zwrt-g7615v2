@@ -136,6 +136,10 @@ static int zx201_set_tcont_entry(struct fttr_ctx *ctx, uint16_t alloc_id,
 				 uint8_t onu_id, bool enable);
 
 static int zx201_dba_init_maps(struct fttr_ctx *ctx, uint32_t id);
+static void zx201_dba_try_recover(struct fttr_ctx *ctx);
+
+#define ZX201_DBA_RECOVER_AFTER	3U
+#define ZX201_DBA_RECOVER_GAP_SEC	30LL
 
 static int zx201_send_ploamd_checked(struct fttr_ctx *ctx, uint8_t onu_id,
 				     uint8_t msg_id, const uint8_t payload[10],
@@ -351,10 +355,23 @@ static int zx201_urx_apply_rate(struct fttr_ctx *ctx, uint32_t id)
 
 	ctx->urx_2x = !(rate & (1U << 25));
 	if (!ctx->urx_2x) {
-		fprintf(stderr, "zte-fttrd: upstream RX 1.244G native (serdes=0x%08x)\n",
+		uint32_t sel = 0, pon201 = 0;
+
+		fprintf(stderr, "zte-fttrd: upstream RX 1.244G native (serdes=0x%08x), stock V2 GPON URX\n",
 			rate);
-		if (zx201_write_checked(ctx, ZX201_REG_URX_WIN_CFG, 0x2f29ffffU, id, "wincfg") < 0 ||
-		    zx201_write_checked(ctx, ZX201_REG_URX_PONRST, 0x90228300U, id, "ponrst") < 0)
+		if (zx201_reg_read(ctx, ZX201_REG_GREG_XGPON_SEL, &sel) < 0)
+			return -EIO;
+		sel |= (1U << 11) | (1U << 10);
+		if (zx201_write_checked(ctx, ZX201_REG_GREG_XGPON_SEL, sel, id, "xgpon_sel") < 0 ||
+		    zx201_write_checked(ctx, ZX201_REG_URX_WIN_CFG, 0x3f173019U, id, "wincfg") < 0 ||
+		    zx201_write_checked(ctx, ZX201_REG_URX_OPT_RSTCFG, 0x000d0034U, id, "opt_rstcfg") < 0 ||
+		    zx201_write_checked(ctx, ZX201_REG_URX_BCDR_RSTCFG, 0x0000142fU, id, "bcdr_rstcfg") < 0 ||
+		    zx201_write_checked(ctx, ZX201_REG_URX_PONRST, 0x142ca637U, id, "ponrst") < 0)
+			return -EIO;
+		if (zx201_reg_read(ctx, ZX201_REG_URX_PON_201, &pon201) < 0)
+			return -EIO;
+		pon201 |= (1U << 18);
+		if (zx201_write_checked(ctx, ZX201_REG_URX_PON_201, pon201, id, "pon_201") < 0)
 			return -EIO;
 		return 0;
 	}
@@ -495,7 +512,7 @@ int zx201_olt_hw_init(struct fttr_ctx *ctx)
 	static const uint8_t overhead[10] = {
 		0x20, 0x00, 0x00, 0xaa, 0xab, 0x59, 0x83, 0x00, 0x00, 0x00
 	};
-	const uint8_t ext_burst[10] = { FTTR_T3_PRERANGED, FTTR_T3_RANGED };
+	const uint8_t ext_burst[10] = { ctx->cfg.t3_preranged, ctx->cfg.t3_ranged };
 
 	if (zx201_send_ploamd_checked(ctx, 0xffU, 0x01U, overhead, id) < 0 ||
 	    zx201_send_ploamd_checked(ctx, 0xffU, 0x14U, ext_burst, id) < 0)
@@ -510,6 +527,9 @@ int zx201_olt_hw_init(struct fttr_ctx *ctx)
 		goto fail_wedge;
 	}
 
+	ctx->dba_active = false;
+	ctx->dba_fail_streak = 0;
+	ctx->dba_recover_mono = 0;
 	ctx->hw_ready = true;
 	fprintf(stderr, "zte-fttrd: zx201 OLT init OK (chip_id=0x%08x link=0x%x)\n",
 		id_after, link_after);
@@ -842,6 +862,7 @@ static int zx201_dba_commit_bwmap(struct fttr_ctx *ctx,
 				  int count, uint16_t cycles)
 {
 	uint32_t cbas = 0;
+	const char *stage = "cpu_claim";
 	int rc = -EBUSY;
 
 	if (count <= 0)
@@ -853,21 +874,27 @@ static int zx201_dba_commit_bwmap(struct fttr_ctx *ctx,
 		goto release;
 
 	/* Factory Sub_WriteBwMap: the previous switch must be done (swovr = 0) ... */
+	stage = "swovr_clear";
 	if (!zx201_dba_wait(ctx, ZX201_REG_DBA_CBAC, 1U << 8, 0U))
 		goto release;
 
 	/* Read active map (0=mapA active -> write mapB 0x01; 1=mapB active -> write mapA 0x00) */
-	if (zx201_reg_read(ctx, ZX201_REG_DBA_CBAS, &cbas) < 0)
+	stage = "cbas_read";
+	if (zx201_reg_read(ctx, ZX201_REG_DBA_CBAS, &cbas) < 0) {
+		rc = -EIO;
 		goto release;
+	}
 	bool act_b = (cbas & (1U << 16)) != 0;
 	uint32_t target_mem = act_b ? 0x00U : 0x01U;
 	uint32_t act_cyc = act_b ? ZX201_REG_DBA_CYCMAPB_G : ZX201_REG_DBA_CYCMAPA_G;
 	uint32_t cyc_reg = act_b ? ZX201_REG_DBA_CYCMAPA_G : ZX201_REG_DBA_CYCMAPB_G;
 
 	/* ... and the active map must not be in the middle of a counted run */
+	stage = "active_cycle";
 	if (!zx201_dba_wait(ctx, act_cyc, 0x0fff0000U, 0U))
 		goto release;
 
+	stage = "write_bwmap";
 	for (int i = 0; i < count; i++) {
 		rc = zx201_ind_write2(ctx, ZX201_REG_DBA_BWMCMD,
 				      ZX201_REG_DBA_BWMST,
@@ -883,13 +910,20 @@ static int zx201_dba_commit_bwmap(struct fttr_ctx *ctx,
 	/* dba_cbac (0x030a44): BIT8=swovr (atomic map switch), BIT0=cbae (enable) */
 	(void)zx201_reg_write(ctx, ZX201_REG_DBA_CBAC, 0x00010101U);
 	ctx->dba_active = true;
+	ctx->dba_fail_streak = 0;
 	rc = 0;
 
 release:
 	/* Release BWmap bus back to hardware DTX (tdmdba_bwm_opt_done: 0x030aca=0) */
 	(void)zx201_reg_write(ctx, ZX201_REG_DBA_CPU_CTRL, 0x00000000U);
-	if (rc < 0)
-		fprintf(stderr, "zte-fttrd: BWmap commit failed (%d)\n", rc);
+	if (rc < 0) {
+		ctx->dba_active = false;
+		if (ctx->dba_fail_streak < 255U)
+			ctx->dba_fail_streak++;
+		fprintf(stderr, "zte-fttrd: BWmap commit failed (%d) stage=%s streak=%u\n",
+			rc, stage, ctx->dba_fail_streak);
+		zx201_dba_try_recover(ctx);
+	}
 	return rc;
 }
 
@@ -919,6 +953,30 @@ static int zx201_dba_init_maps(struct fttr_ctx *ctx, uint32_t id)
 	    zx201_write_checked(ctx, ZX201_REG_DBA_CPU_CTRL, 0U, id, "dba_force_off") < 0)
 		return -EIO;
 	return 0;
+}
+
+static void zx201_dba_try_recover(struct fttr_ctx *ctx)
+{
+	uint32_t id = 0;
+	int64_t now = fttr_mono_sec();
+
+	if (!ctx->hw_ready || ctx->dba_fail_streak < ZX201_DBA_RECOVER_AFTER)
+		return;
+	if (ctx->dba_recover_mono && now - ctx->dba_recover_mono < ZX201_DBA_RECOVER_GAP_SEC)
+		return;
+	ctx->dba_recover_mono = now;
+	ctx->dba_active = false;
+	fprintf(stderr, "zte-fttrd: BWmap stalled for %u commits, reinitializing DBA maps\n",
+		ctx->dba_fail_streak);
+	if (zx201_reg_read(ctx, ZX201_REG_CHIP_ID, &id) < 0) {
+		fprintf(stderr, "zte-fttrd: BWmap recovery: chip_id read failed\n");
+		return;
+	}
+	if (zx201_dba_init_maps(ctx, id) < 0) {
+		fprintf(stderr, "zte-fttrd: BWmap recovery: DBA map reinit failed\n");
+		return;
+	}
+	fprintf(stderr, "zte-fttrd: BWmap recovery: DBA map reinit OK\n");
 }
 
 static void zx201_dba_rebuild_steady_map(struct fttr_ctx *ctx)
@@ -1032,7 +1090,7 @@ static void zx201_send_ranging_time(struct fttr_ctx *ctx, const struct fttr_onu 
 
 static void zx201_send_burst_length(struct fttr_ctx *ctx, uint8_t onu_id, uint8_t t3)
 {
-	const uint8_t pl[10] = { FTTR_T3_PRERANGED, t3 };
+	const uint8_t pl[10] = { ctx->cfg.t3_preranged, t3 };
 
 	zx201_send_ploamd_repeat(ctx, onu_id, 0x14U, pl, 3);
 }
@@ -1073,10 +1131,10 @@ static uint32_t zx201_upstream_errors(struct fttr_ctx *ctx, uint32_t ms)
  */
 static bool zx201_tune_onu(struct fttr_ctx *ctx, struct fttr_onu *o)
 {
-	static const struct {
+	const struct {
 		uint8_t t3, adj;
 	} set[] = {
-		{ FTTR_T3_RANGED, FTTR_EQD_ADJ_2X },
+		{ ctx->cfg.t3_ranged, FTTR_EQD_ADJ_2X },
 		{ 0x40U, 1U }, { 0x38U, 1U }, { 0x40U, 0U }, { 0x60U, 2U },
 		{ 0x50U, 1U }, { 0x18U, 1U }, { 0x70U, 2U },
 	};
@@ -1446,7 +1504,7 @@ static bool zx201_drain_ploamu(struct fttr_ctx *ctx, bool *mask_changed,
 
 			/* 1. Extended_Burst_Length (0x14) and Ranging_Time (0x04) */
 			o->eqd_adj = ctx->urx_2x ? FTTR_EQD_ADJ_2X : 0U;
-			o->t3_ranged = FTTR_T3_RANGED;
+			o->t3_ranged = ctx->cfg.t3_ranged;
 			zx201_send_burst_length(ctx, o->onu_id, o->t3_ranged);
 			zx201_send_ranging_time(ctx, o);
 
@@ -1486,6 +1544,7 @@ static bool zx201_drain_ploamu(struct fttr_ctx *ctx, bool *mask_changed,
 			ctx->bip_watch_valid = false;
 			ctx->bip_clean_since_mono = mono_now;
 			o->prov_tries = 0;
+			o->omci_timeouts = 0U;
 			(void)omci_olt_provision_onu(ctx, o);
 			*mask_changed = true;
 			fprintf(stderr, "zte-fttrd: O4->O5 ONLINE onu=%u SN=%s EqD=%u bits (~%.1fm) omci_gem=%u data_gem=0x%x\n",
@@ -1538,7 +1597,7 @@ static uint8_t zx201_discovery_t3(const struct fttr_ctx *ctx, bool *mixed)
 			*mixed = true;
 		t3 = o->t3_ranged;
 	}
-	return t3 ? t3 : FTTR_T3_RANGED;
+	return t3 ? t3 : ctx->cfg.t3_ranged;
 }
 
 bool zx201_olt_poll_ploam_and_ranging(struct fttr_ctx *ctx)
@@ -1635,7 +1694,7 @@ bool zx201_olt_poll_ploam_and_ranging(struct fttr_ctx *ctx)
 		active = true;
 
 	/* 6. Age out silent ONUs using monotonic clock & sample live burst RSSI */
-	for (int i = 0; i < FTTR_MAX_ONUS; i++) {
+	for (int i = 0; i < FTTR_MAX_ONUS && !ctx->relight_pending; i++) {
 		struct fttr_onu *o = &ctx->onus[i];
 		if (!o->present || !o->online)
 			continue;
@@ -1648,6 +1707,19 @@ bool zx201_olt_poll_ploam_and_ranging(struct fttr_ctx *ctx)
 			continue;
 		}
 		active = true;
+		/* A lone slave whose OMCI runs keep timing out can be left
+		 * with its OMCI stack wedged in O5, even though its PON
+		 * ranging still answers. With no other slave online, bounce
+		 * the laser as a daemon restart does so both sides start
+		 * OMCI from scratch; zx201_relock() checks the single-ONU
+		 * case and backs off.
+		 */
+		if (o->state == ONU_STATE_O5_OPERATION && !o->prov_phase &&
+		    o->omci_timeouts >= FTTR_REREG_TIMEOUTS &&
+		    zx201_relock(ctx, o, mono_now, true)) {
+			mask_changed = true;
+			continue;
+		}
 		(void)zx201_reg_write(ctx, ZX201_REG_RSSI_TRIG,
 				      0xc100002bU | ((uint32_t)o->onu_id << 8));
 		usleep(1000);

@@ -1,0 +1,53 @@
+--- a/mt7915/init.c
++++ b/mt7915/init.c
+@@ -394,7 +394,9 @@
+ 	struct mt7915_dev *dev = phy->dev;
+ 
+ 	hw->queues = 4;
+-	hw->max_rx_aggregation_subframes = IEEE80211_MAX_AMPDU_BUF_HE;
++	hw->max_rx_aggregation_subframes =
++		mt7915_zte_woe_rx_ba_capped() ?
++		IEEE80211_MAX_AMPDU_BUF_HE / 2 : IEEE80211_MAX_AMPDU_BUF_HE;
+ 	hw->max_tx_aggregation_subframes = IEEE80211_MAX_AMPDU_BUF_HE;
+ 	hw->netdev_features = NETIF_F_RXCSUM;
+ 
+--- a/mt7915/zte_woe.c
++++ b/mt7915/zte_woe.c
+@@ -36,6 +36,16 @@
+ MODULE_PARM_DESC(zte_woe_en,
+ 		 "Enable ZTE ZX279132/ZX279133 0-CPU hardware WOE offload on MT7916 (default=1)");
+ 
++static bool zte_woe_rx_ba128 = true;
++module_param(zte_woe_rx_ba128, bool, 0444);
++MODULE_PARM_DESC(zte_woe_rx_ba128,
++		 "Cap mac80211 RX A-MPDU/BA window to 128 for WOE A/B test (default=1)");
++
++bool mt7915_zte_woe_rx_ba_capped(void)
++{
++	return zte_woe_en && zte_woe_rx_ba128;
++}
++
+ #define MT7915_ZTE_WOE_CPU_TXD_MAX_LEN	128U
+ #define MT7915_ZTE_WOE_BATCH_MAX	128U
+ #define MT7915_ZTE_WOE_PUNT_Q_MAX	1024U
+--- a/mt7915/zte_woe.h
++++ b/mt7915/zte_woe.h
+@@ -14,6 +14,7 @@
+ #ifdef CONFIG_MT7915_ZTE_WOE
+ 
+ bool mt7915_zte_woe_is_active(struct mt7915_dev *dev);
++bool mt7915_zte_woe_rx_ba_capped(void);
+ void mt7915_zte_woe_init(struct mt7915_dev *dev);
+ void mt7915_zte_woe_attach_queues(struct mt7915_dev *dev,
+ 				  struct mt7915_phy *phy2);
+@@ -73,6 +74,10 @@
+ 	(void)dev;
+ 	return false;
+ }
++static inline bool mt7915_zte_woe_rx_ba_capped(void)
++{
++	return false;
++}
+ static inline void mt7915_zte_woe_init(struct mt7915_dev *dev) { (void)dev; }
+ static inline void mt7915_zte_woe_attach_queues(struct mt7915_dev *dev,
+ 						struct mt7915_phy *phy2)
