@@ -37,13 +37,26 @@
 | --- | --- | --- |
 | 上游基线 | [`fxfall/ZWRT@dcf957a0`](https://github.com/fxfall/ZWRT/commit/dcf957a0) | 本固件基础版本 |
 | Issue #414 | [`fxfall/ZWRT#414`](https://github.com/fxfall/ZWRT/issues/414) | G7615V2 DTS 灯位与 PCB 不符：电源/无线互换、WPS 双批次引脚、光接入/光下联缺失 |
-| PR #583 | [`fxfall/ZWRT#583`](https://github.com/fxfall/ZWRT/pull/583)，提交 [`8738e6e7`](https://github.com/fxfall/ZWRT/pull/583/commits/8738e6e7) | 我们的面板 LED 修复提交（`g7615v2: fix panel LED mapping and add runtime status LED services`） |
+| PR #583 | [`fxfall/ZWRT#583`](https://github.com/fxfall/ZWRT/pull/583) | 面板 LED 修复提交（`g7615v2: fix panel LED mapping and add runtime status LED services`）；PR 已关闭，上游仅 cherry-pick [`a42384d7a5`](https://github.com/fxfall/ZWRT/commit/a42384d7a5) 的 ZX279201 MFD GPIO 方向位修复与 DTS `led-fttr`，完整 LED 映射和运行时 LED 服务保留在本地源码分支 |
 | PR #535 | [`fxfall/ZWRT#535`](https://github.com/fxfall/ZWRT/pull/535)，提交 [`5b22dc72`](https://github.com/fxfall/ZWRT/commit/5b22dc72) | `zte-fttrd` 静态 DBA BWmap 卡死恢复；本固件 r15 基线已包含 |
 | PR #564 | [`fxfall/ZWRT#564`](https://github.com/fxfall/ZWRT/pull/564)，提交 [`8eead689`](https://github.com/fxfall/ZWRT/commit/8eead689) | `zte-fttrd` 单从猫 OMCI 连续超时自动激光重锁；已移植到本固件 r15 |
 | PR #558 | [`fxfall/ZWRT#558`](https://github.com/fxfall/ZWRT/pull/558)，提交 [`5260e917`](https://github.com/fxfall/ZWRT/commit/5260e917) | `zte-fttrd` MIB sync 为 0 时避免重复 provision 的参考修复 |
 | PR #496 | [`fxfall/ZWRT#496`](https://github.com/fxfall/ZWRT/pull/496)，提交 [`d93574128d`](https://github.com/fxfall/ZWRT/commit/d93574128d)、[`48f5016fee`](https://github.com/fxfall/ZWRT/commit/48f5016fee) | G7615V2 下行 mini-OLT 1.244G FTTR receiver 打通；采用从原厂 V2 驱动提取并实测的接收端寄存器值|
 | Issue #323 | [`fxfall/ZWRT#323`](https://github.com/fxfall/ZWRT/issues/323) | G7615V2 下行 mini-OLT / FTTR / OMCI 问题与验证记录；我 |
 | 主题来源 | [`huladabang/luci-theme-maofan`](https://github.com/huladabang/luci-theme-maofan) | Maofan 主题 1.3.3；本固件对其做了中兴 PON 与 G7615V2 页面适配 |
+
+## 源码仓库与复现
+
+当前固件的完整源码已固化在源码 fork [`notCoder001/ZWRT`](https://github.com/notCoder001/ZWRT)：
+
+- 分支：[`custom/g7615v2-maofan-ledfix-20261225`](https://github.com/notCoder001/ZWRT/tree/custom/g7615v2-maofan-ledfix-20261225)
+- 提交：`148eda99`（基于上游 `dcf957a0`）
+- Tag：[`local-20261225-maofan-ledfix`](https://github.com/notCoder001/ZWRT/tree/local-20261225-maofan-ledfix)
+- 构建配置：`configs/g7615v2-maofan-ledfix-20261225.config`
+- 构建元数据：`configs/g7615v2-maofan-ledfix-20261225.buildinfo`
+- 已核对：dev2 构建产物与 Release 中的 sysupgrade 和 initramfs SHA256 完全一致
+
+后续本地改动继续在 `custom/` 分支维护，不直接修改 `next`；`next` 仅作为上游镜像。`zwrt-g7615v2` 发布仓库继续只保留最终固件包与说明。
 
 ## FTTR 组网实现
 
