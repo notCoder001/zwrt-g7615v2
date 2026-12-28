@@ -1,65 +1,98 @@
 #!/bin/sh
-# Drive the panel "无线" LED (green:wlan) in the usual ONT way:
-# - all radios down/disabled: off
-# - any radio up and idle: steady on
-# - WLAN traffic: blink
+# Drive the panel LEDs:
+# - green:wlan: radios down/disabled -> off; up and idle -> solid; traffic -> blink
+# - green:wps:  blink while the zmesh pairing window is active
 
-LED=/sys/class/leds/green:wlan
-[ -w "$LED/brightness" ] || exit 0
+WLAN_LED=/sys/class/leds/green:wlan
+WPS_LED=/sys/class/leds/green:wps
+MUTE_FLAG=/var/run/zte-leds-muted
+ZMESH_SOCK=/var/run/zmesh/zmeshd.sock
 
-cur_mode=""
+[ -w "$WLAN_LED/brightness" ] || exit 0
 
-led_set() {
-	[ "$cur_mode" = "$1" ] && return 0
-	case "$1" in
+wlan_mode=""
+wps_mode=""
+
+apply_led() {
+	local p="$1" m="$2"
+	case "$m" in
 	off)
-		echo none > "$LED/trigger" 2>/dev/null
-		echo 0 > "$LED/brightness" 2>/dev/null
+		echo none > "$p/trigger" 2>/dev/null
+		echo 0 > "$p/brightness" 2>/dev/null
 		;;
 	solid)
-		echo none > "$LED/trigger" 2>/dev/null
-		echo 1 > "$LED/brightness" 2>/dev/null
+		echo none > "$p/trigger" 2>/dev/null
+		echo 1 > "$p/brightness" 2>/dev/null
 		;;
 	blink)
-		echo timer > "$LED/trigger" 2>/dev/null
-		echo 100 > "$LED/delay_on" 2>/dev/null
-		echo 100 > "$LED/delay_off" 2>/dev/null
-		echo 1 > "$LED/brightness" 2>/dev/null
+		echo timer > "$p/trigger" 2>/dev/null
+		echo 100 > "$p/delay_on" 2>/dev/null
+		echo 100 > "$p/delay_off" 2>/dev/null
+		echo 1 > "$p/brightness" 2>/dev/null
+		;;
+	wps)
+		echo timer > "$p/trigger" 2>/dev/null
+		echo 220 > "$p/delay_on" 2>/dev/null
+		echo 220 > "$p/delay_off" 2>/dev/null
+		echo 1 > "$p/brightness" 2>/dev/null
 		;;
 	esac
-	cur_mode="$1"
+}
+
+wlan_led_set() {
+	[ "$wlan_mode" = "$1" ] && return 0
+	apply_led "$WLAN_LED" "$1"
+	wlan_mode="$1"
+}
+
+wps_led_set() {
+	[ -w "$WPS_LED/brightness" ] || return 0
+	[ "$wps_mode" = "$1" ] && return 0
+	apply_led "$WPS_LED" "$1"
+	wps_mode="$1"
 }
 
 wireless_enabled() {
+	local st
 	st="$(ubus call network.wireless status 2>/dev/null)"
 	[ -n "$st" ] || return 1
-	for radio in radio0 radio1; do
-		up="$(printf '%s' "$st" | jsonfilter -e "@.$radio.up" 2>/dev/null)"
-		[ "$up" = "true" ] && return 0
-	done
-	return 1
+	printf '%s\n' "$st" | grep -Eq '"up":[[:space:]]*true'
 }
 
 wlan_bytes() {
-	total=0
-	for dev in phy0-ap0 phy1-ap0; do
+	local total=0 d dir p n
+	for d in /sys/class/net/*; do
+		[ -e "$d/phy80211" ] || continue
 		for dir in tx_bytes rx_bytes; do
-			path="/sys/class/net/$dev/statistics/$dir"
-			if [ -r "$path" ]; then
-				n="$(cat "$path" 2>/dev/null)"
-				[ -n "$n" ] && total=$((total + n))
-			fi
+			p="$d/statistics/$dir"
+			[ -r "$p" ] || continue
+			n="$(cat "$p" 2>/dev/null)"
+			[ -n "$n" ] && total=$((total + n))
 		done
 	done
 	echo "$total"
 }
 
+wps_pairing() {
+	local out rem
+	[ -S "$ZMESH_SOCK" ] && [ -x /usr/bin/zmesh-ctl ] || return 1
+	out="$(/usr/bin/zmesh-ctl --sock "$ZMESH_SOCK" status 2>/dev/null)"
+	[ -n "$out" ] || return 1
+	rem="$(printf '%s' "$out" | jsonfilter -e '@.result.pair_remaining' 2>/dev/null)"
+	case "$rem" in ''|*[!0-9]*) return 1 ;; esac
+	[ "$rem" -gt 0 ]
+}
+
 cleanup() {
-	echo none > "$LED/trigger" 2>/dev/null
-	if [ ! -e /var/run/zte-leds-muted ] && wireless_enabled; then
-		echo 1 > "$LED/brightness" 2>/dev/null
+	echo none > "$WLAN_LED/trigger" 2>/dev/null
+	if [ ! -e "$MUTE_FLAG" ] && wireless_enabled; then
+		echo 1 > "$WLAN_LED/brightness" 2>/dev/null
 	else
-		echo 0 > "$LED/brightness" 2>/dev/null
+		echo 0 > "$WLAN_LED/brightness" 2>/dev/null
+	fi
+	if [ -w "$WPS_LED/brightness" ]; then
+		echo none > "$WPS_LED/trigger" 2>/dev/null
+		echo 0 > "$WPS_LED/brightness" 2>/dev/null
 	fi
 }
 trap cleanup EXIT INT TERM
@@ -68,20 +101,27 @@ prev="$(wlan_bytes)"
 idle=1
 
 while true; do
-	if [ -e /var/run/zte-leds-muted ] || ! wireless_enabled; then
-		led_set off
+	if [ -e "$MUTE_FLAG" ] || ! wireless_enabled; then
+		wlan_led_set off
 		prev="$(wlan_bytes)"
 		idle=1
 	else
 		now="$(wlan_bytes)"
 		if [ "$now" != "$prev" ]; then
-			led_set blink
+			wlan_led_set blink
 			idle=0
 		else
 			idle=$((idle + 1))
-			[ "$idle" -ge 2 ] && led_set solid
+			[ "$idle" -ge 2 ] && wlan_led_set solid
 		fi
 		prev="$now"
+	fi
+	if [ -e "$MUTE_FLAG" ]; then
+		wps_led_set off
+	elif wps_pairing; then
+		wps_led_set wps
+	else
+		wps_led_set off
 	fi
 	sleep 1
 done
