@@ -1,25 +1,12 @@
 # ZWRT G7615V2 定制固件
 
-本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`c5764c3e` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前开发与构建的是 `maofan-ledfix-20261228`：使用光纤回传纳管原厂 G1612，整合面板 LED 修复、Maofan 主题，并切换到上游 `zmesh` 组网栈。
+本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`c5764c3e` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前开发与构建的是 `20261228`：整合面板 LED 修复、Maofan 主题，并切换到上游 `zmesh` 组网栈。
 
 ## 当前固件构建（20261228）
 
-- 构建配置：`configs/g7615v2-maofan-ledfix-20261228.config`
-- 构建元数据：`configs/g7615v2-maofan-ledfix-20261228.buildinfo`
-- 上游基线：`c5764c3e848919c5e3c1ffaf8b5f1630f5f5dc76`
-- 构建源码：`d011a108`；固件内版本戳：`ZWRT 25.12-SNAPSHOT r0-2fa50ea1`
-- 固件文件：`zwrt-zte-zx279133-zte_g7615v2-squashfs-sysupgrade.bin`
-  - 大小：18,903,315 字节
-  - SHA256：`e8330194bd429ef556fb4d4aa8e5968954aa35451674dbc2445d6871885f23f6`
-- 内存引导文件：`zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`
-  - 大小：18,032,384 字节
-  - SHA256：`30f5c96ee7cb2bd4aeca622d3d77e343f1d8d6c343deca99414d4310d8466497`
-- Manifest：`zwrt-zte-zx279133-zte_g7615v2.manifest`
+> 当前 20261228 构建尚未创建 GitHub Release；已有 Release 为上一版 `v2026.12.25-g7615v2-maofan-ledfix`。
 
-> 原厂新机首刷需同时使用 `initramfs.itb`（TFTP 内存启动、验证和备份）与 `squashfs-sysupgrade.bin`（正式写入 mtd6/mtd7）；`initramfs.itb` 不用于日常升级。
-> 当前 20261228 构建尚未创建 GitHub Release；已有 Release 为上一版 `v2026.12.25-g7615v2-maofan-ledfix`（见“历史版本”）。
-
-包含内容：
+当前固件包含内容：
 
 - **上游基线更新**：`zte-fttrd 1.0.0-r35`（静态 DBA BWmap 恢复、单从猫 OMCI 连续超时自动激光重锁等已随上游基线合入）、`luci-app-zte-fttr 1.0.0-r13`
 - **G7615V2 面板 LED**：
@@ -30,7 +17,6 @@
 - **Mesh 栈切换到上游 zmesh**：`zmeshd 1.1.0-r30`、`zmesh-ctl`、`zmeshd-ir`、`luci-app-zmesh 1.1.0-r25`、`luci-i18n-zmesh-zh-cn`；启用 `CONFIG_ZMESH_BUILD_FULL`、`CONFIG_ZMESH_ENABLE_DLOPEN`、`CONFIG_ZMESH_ZTE_ROOMPON`。旧 `zte-meshd` / `luci-app-zte-mesh` 不再安装（源码仍留在树中，未删除）
 - **Maofan 主题/应用 1.3.3**：`luci-theme-maofan`、`luci-app-maofan`、`maofan-data`、`maofan-stun 1.3.1`；默认主题为 Maofan（`99-zx279133-theme` 完成旧 Design/Bootstrap 迁移），固件不再包含 Bootstrap/Design 主题；`snapshot.uc` 客户端信息同步兼容 `zmesh`（读取 `luci.zmesh get_dashboard` 拓扑与 `zmesh.client` 备注）
 - **Prism**：`luci-app-prism 2.0.0-r26`，编译包仅保留上游默认模板，不包含个人订阅配置；不再内置 `mihomo-zte` 内核（配置中已关闭，Prism 首次使用需从 GitHub 下载内核）
-- **驱动/补丁**：`kmod-leds-pwm` 启用；hostapd `931-zwrt-mask-he-twt-fullbw-ul-mu-test.patch`；WOE 与 RX BA 256 保持上游默认能力（`201-zte-mt7915-woe-rx-ba-cap.patch` 与测试用 `files/etc/modules.d/mt7915e` 已移除）
 - **包裁剪**：移除 `tcpdump` / `libpcap` / `libstdcpp` / `openssl-util` / `luci-theme-design` / `mihomo-zte` / `luci-app-zte-oc` / `luci-app-zte-ops` / `luci-app-zte-ip6-mtu` / `zte-loopd` / `zte-iptv-epg-shanghai` 等未使用项
 
 已知差异/注意：
@@ -70,18 +56,6 @@
 | Issue #323 | [`fxfall/ZWRT#323`](https://github.com/fxfall/ZWRT/issues/323) | G7615V2 下行 mini-OLT / FTTR / OMCI 问题与验证记录 |
 | 主题来源 | [`huladabang/luci-theme-maofan`](https://github.com/huladabang/luci-theme-maofan) | Maofan 主题 1.3.3；本固件对其做了中兴 PON 与 G7615V2 页面适配 |
 
-## 开发仓库与分支
-
-`notCoder001/zwrt-g7615v2` 是完整开发仓库，跟踪完整源码、`README.md`、配置与发布工作流；构建产物、`.config`、签名私钥等本地生成内容不进入 Git：
-
-- 远端 `origin`：`notCoder001/zwrt-g7615v2`；`upstream`：`fxfall/ZWRT`
-- `main`：当前 20261228 开发线（基线 `c5764c3e`）
-- `backup/pre-baseline-20261228`：上一版 20261225 固件源码（基线 `dcf957a0`）
-- 当前构建配置/元数据：`configs/g7615v2-maofan-ledfix-20261228.config` / `configs/g7615v2-maofan-ledfix-20261228.buildinfo`
-- `.config` 与 20261228 构建配置一致；构建产物 SHA256 已与 buildinfo 核对一致
-- `.github/workflows/release.yml` 已更新为 20261228 的 tag、资产名与发布说明
-
-日常开发直接同步本仓库 `main`；`notCoder001/ZWRT` fork 只在向 `fxfall/ZWRT` 提交 PR 时创建临时分支使用。
 
 ## FTTR 组网实现
 
