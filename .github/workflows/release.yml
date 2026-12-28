@@ -44,7 +44,7 @@ jobs:
           - Mesh：由旧 `zte-meshd`/`luci-app-zte-mesh` 切换到上游 `zmesh`（`zmeshd 1.1.0-r30`、`zmesh-ctl`、`zmeshd-ir`、`luci-app-zmesh 1.1.0-r25`），启用 FULL/DLOPEN/ZTE ROOMPON 构建选项。
           - FTTR/OMCI：`zte-fttrd 1.0.0-r35`，包含静态 DBA BWmap 恢复与单从猫 OMCI 连续超时自动激光重锁。
           - Maofan 主题 1.3.3：默认主题设为 Maofan，移除 Bootstrap/Design；`snapshot.uc` 兼容 `zmesh`（`luci.zmesh get_dashboard` 与 `zmesh.client` 备注），连接数改为实时连接。
-          - 其他：`luci-app-prism 2.0.0-r26`（不内置 mihomo 内核）；WOE on + RX BA 256（`files/etc/modules.d/mt7915e` 已纳入 Git）；包含 mt76 WOE RX BA 与 hostapd HE 能力掩码补丁；裁剪未使用软件包。
+          - 其他：`luci-app-prism 2.0.0-r26`（不内置 mihomo 内核）；WOE 与 RX BA 256 保持上游默认能力；包含 hostapd HE 能力掩码补丁；裁剪未使用软件包。
 
           ## 上游提交与参考
 

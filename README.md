@@ -30,7 +30,7 @@
 - **Mesh 栈切换到上游 zmesh**：`zmeshd 1.1.0-r30`、`zmesh-ctl`、`zmeshd-ir`、`luci-app-zmesh 1.1.0-r25`、`luci-i18n-zmesh-zh-cn`；启用 `CONFIG_ZMESH_BUILD_FULL`、`CONFIG_ZMESH_ENABLE_DLOPEN`、`CONFIG_ZMESH_ZTE_ROOMPON`。旧 `zte-meshd` / `luci-app-zte-mesh` 不再安装（源码仍留在树中，未删除）
 - **Maofan 主题/应用 1.3.3**：`luci-theme-maofan`、`luci-app-maofan`、`maofan-data`、`maofan-stun 1.3.1`；默认主题为 Maofan（`99-zx279133-theme` 完成旧 Design/Bootstrap 迁移），固件不再包含 Bootstrap/Design 主题；`snapshot.uc` 客户端信息同步兼容 `zmesh`（读取 `luci.zmesh get_dashboard` 拓扑与 `zmesh.client` 备注）
 - **Prism**：`luci-app-prism 2.0.0-r26`，编译包仅保留上游默认模板，不包含个人订阅配置；不再内置 `mihomo-zte` 内核（配置中已关闭，Prism 首次使用需从 GitHub 下载内核）
-- **WOE/补丁**：`kmod-leds-pwm` 启用；mt76 `201-zte-mt7915-woe-rx-ba-cap.patch`、hostapd `931-zwrt-mask-he-twt-fullbw-ul-mu-test.patch`；`files/etc/modules.d/mt7915e` 已纳入 Git 跟踪，设置 `mt7915e zte_woe_en=1 zte_woe_rx_ba128=0`（WOE on + RX BA 256）
+- **驱动/补丁**：`kmod-leds-pwm` 启用；hostapd `931-zwrt-mask-he-twt-fullbw-ul-mu-test.patch`；WOE 与 RX BA 256 保持上游默认能力（`201-zte-mt7915-woe-rx-ba-cap.patch` 与测试用 `files/etc/modules.d/mt7915e` 已移除）
 - **包裁剪**：移除 `tcpdump` / `libpcap` / `libstdcpp` / `openssl-util` / `luci-theme-design` / `mihomo-zte` / `luci-app-zte-oc` / `luci-app-zte-ops` / `luci-app-zte-ip6-mtu` / `zte-loopd` / `zte-iptv-epg-shanghai` 等未使用项
 
 已知差异/注意：
@@ -72,7 +72,7 @@
 
 ## 开发仓库与分支
 
-`notCoder001/zwrt-g7615v2` 是完整开发仓库，跟踪完整源码、`README.md`、配置、`files/etc/modules.d/mt7915e` 与发布工作流；构建产物、`.config`、签名私钥等本地生成内容不进入 Git：
+`notCoder001/zwrt-g7615v2` 是完整开发仓库，跟踪完整源码、`README.md`、配置与发布工作流；构建产物、`.config`、签名私钥等本地生成内容不进入 Git：
 
 - 远端 `origin`：`notCoder001/zwrt-g7615v2`；`upstream`：`fxfall/ZWRT`
 - `main`：当前 20261228 开发线（基线 `c5764c3e`）
@@ -125,7 +125,6 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 ## 仓库说明
 
 - 仓库仅通过 GitHub Release 提供二进制资产，不提交固件二进制到 Git；仓库跟踪完整源码、`README.md`、`configs/` 与发布工作流；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等仅本地保留。
-- `files/etc/modules.d/mt7915e` 通过 `.gitignore` 例外规则纳入版本控制，克隆仓库即可复现 WOE 运行参数。
 - 设备密码、私钥、个人配置不进入仓库与固件镜像。
 
 ## 注意
