@@ -661,7 +661,7 @@ if (type(ct_cache?.conn_by_ip) == 'object') {
 if (features?.offload)
 	features.offload.hw_flows = has_hw_offload_flows;
 
-// ZWRT zte-meshd: keep terminal remarks and FTTR/agent client wireless info in sync
+// ZWRT mesh client sync: legacy zte-meshd first, upstream zmesh as fallback
 let mesh_clients = {};
 cfg.foreach('zte_mesh', 'client_alias', (s) => {
 	let m = lc(trim('' + (s.mac ?? '')));
@@ -669,9 +669,38 @@ cfg.foreach('zte_mesh', 'client_alias', (s) => {
 	if (m && length(al))
 		mesh_clients[m] = { alias: al };
 });
+cfg.foreach('zmesh', 'client', (s) => {
+	let m = lc(trim('' + (s.mac ?? '')));
+	let al = trim('' + (s.alias ?? ''));
+	if (m && length(al)) {
+		let e = mesh_clients[m] ?? {};
+		e.alias = al;
+		mesh_clients[m] = e;
+	}
+});
 let mesh_status = parse(command('ubus call zte.mesh status 2>/dev/null'));
 let mesh_local_id = mesh_status?.local_node_id ?? '';
-for (let node in (mesh_status?.nodes ?? [])) {
+let mesh_nodes = mesh_status?.nodes;
+if (type(mesh_nodes) != 'array') {
+	let zmesh_status = parse(command('ubus call luci.zmesh get_dashboard \'{}\' 2>/dev/null'));
+	let znodes = zmesh_status?.nodes;
+	if (type(znodes) == 'array') {
+		mesh_local_id = lc(trim('' + (zmesh_status?.local_node_id ?? '')));
+		mesh_nodes = [];
+		for (let zn in znodes) {
+			push(mesh_nodes, {
+				node_id: zn.node_id || zn.al_mac || '',
+				alias: zn.alias || zn.hostname || zn.model || zn.node_id || 'mesh',
+				hostname: zn.hostname,
+				model: zn.model,
+				clients: zn.clients
+			});
+		}
+	} else {
+		mesh_nodes = [];
+	}
+}
+for (let node in mesh_nodes) {
 	let nname = node.alias || node.hostname || node.model || node.node_id || 'mesh';
 	let nid = node.node_id || '';
 	for (let mc in (node.clients ?? [])) {

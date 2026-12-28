@@ -1,6 +1,7 @@
 #!/bin/sh
-# Enable the G7615V2 wireless LED runtime service. PON/LOS/FTTR/NET LEDs are
+# Enable the G7615V2 panel LED runtime service. PON/LOS/FTTR/NET LEDs are
 # handled by upstream pwm-leds/zte-pond and zte-fttrd; power/WLAN mapping keeps
-# the local swapped-GPIO fix and zte-wlan-led handles radio on/off/traffic.
+# the local swapped-GPIO fix and zte-wlan-led handles radio on/off/traffic and
+# the WPS pairing blink (green:wps).
 /etc/init.d/zte-wlan-led enable
 exit 0
