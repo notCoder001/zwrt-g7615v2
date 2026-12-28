@@ -13,12 +13,7 @@
 /logs
 /feeds
 /feeds.conf
-/files/*
-!/files/etc/
-/files/etc/*
-!/files/etc/modules.d/
-/files/etc/modules.d/*
-!/files/etc/modules.d/mt7915e
+/files
 /target/linux/feeds
 /overlay
 /package/feeds
