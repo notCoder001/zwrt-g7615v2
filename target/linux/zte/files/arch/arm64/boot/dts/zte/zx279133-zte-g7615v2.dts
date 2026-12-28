@@ -53,7 +53,7 @@
  *                with bob_ux3326.bin on I2C1 p0-8/p0-9 & reset ZX279201 GPIO 6)
  *                and VoIP POTS (tdm.ko / voip_codec.ko / dsp_dev.ko).
  *              * Front-panel LEDs & buttons: 11 active-low GPIO LEDs
- *                (upstream reference mapping: power=gpio1.13, wps=gpio0.5,
+ *                (upstream reference mapping: power=gpio1.13, wps=gpio0.6 (local fix; upstream uses gpio0.5),
  *                usb=gpio0.13, wlan=gpio1.6, phone=gpio1.10, los=gpio1.11,
  *                net=gpio1.12, lan1..4=gpio4.2..5; this unit uses the swapped
  *                power/wlan BOM: power=gpio1.6, wlan=gpio1.13), PON registration LED on PWM3 (p0-13,
@@ -139,7 +139,8 @@
 		led-wps {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_WPS;
-			gpios = <&gpio0 5 GPIO_ACTIVE_LOW>;
+			/* Local G7615V2 fix: WPS LED is on GPIO0.6 (upstream uses GPIO0.5). */
+			gpios = <&gpio0 6 GPIO_ACTIVE_LOW>;
 			default-state = "off";
 		};
 
