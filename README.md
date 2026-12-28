@@ -15,8 +15,8 @@
   - `zte-wlan-led` 服务：`green:wlan` 随无线开关/状态/流量亮灭闪；`green:wps` 在 `zmesh` 配对窗口开启期间快闪（按钮或网页开启均生效）；`98-zte-status-led` 负责启用
   - PON/LOS/宽带灯由上游 `zte-pon-tools` 驱动（`green:pon` / `red:los` / `green:net`），光下联灯 `green:fttr` 由 `zte-fttrd` 驱动（ZX279201 GPIO1，低电平点亮），PWM 灯 `led-pon` 由 `kmod-leds-pwm` 支持
 - **Mesh 栈切换到上游 zmesh**：`zmeshd 1.1.0-r30`、`zmesh-ctl`、`zmeshd-ir`、`luci-app-zmesh 1.1.0-r25`、`luci-i18n-zmesh-zh-cn`；启用 `CONFIG_ZMESH_BUILD_FULL`、`CONFIG_ZMESH_ENABLE_DLOPEN`、`CONFIG_ZMESH_ZTE_ROOMPON`。旧 `zte-meshd` / `luci-app-zte-mesh` 不再安装（源码仍留在树中，未删除）
-- **Maofan 主题/应用 1.3.3**：`luci-theme-maofan`、`luci-app-maofan`、`maofan-data`、`maofan-stun 1.3.1`；默认主题为 Maofan（`99-zx279133-theme` 完成旧 Design/Bootstrap 迁移），固件不再包含 Bootstrap/Design 主题；`snapshot.uc` 客户端信息同步兼容 `zmesh`（读取 `luci.zmesh get_dashboard` 拓扑与 `zmesh.client` 备注）
-- **Prism**：`luci-app-prism 2.0.0-r26`，编译包仅保留上游默认模板，不包含个人订阅配置；不再内置 `mihomo-zte` 内核（配置中已关闭，Prism 首次使用需从 GitHub 下载内核）
+- **Maofan 主题/应用 1.3.3**：`luci-theme-maofan`、`luci-app-maofan`、`maofan-data`、`maofan-stun 1.3.1`；默认主题为 Maofan，固件不再包含 Bootstrap/Design 主题；`snapshot.uc` 客户端信息同步兼容 `zmesh`（读取 `luci.zmesh get_dashboard` 拓扑与 `zmesh.client` 备注）
+- **Prism**：`luci-app-prism 2.0.0-r26`，编译包仅保留上游默认模板，不包含个人订阅配置；不再内置 `mihomo-zte` 内核
 - **包裁剪**：移除 `tcpdump` / `libpcap` / `libstdcpp` / `openssl-util` / `luci-theme-design` / `mihomo-zte` / `luci-app-zte-oc` / `luci-app-zte-ops` / `luci-app-zte-ip6-mtu` / `zte-loopd` / `zte-iptv-epg-shanghai` 等未使用项
 
 已知差异/注意：
