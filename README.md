@@ -23,15 +23,13 @@
 
 - 电源/无线互换映射对所有 `g7615v2` 生效，仅对应本机 BOM；其他未互换批次会相反
 - 旧 `package/zte/zte-meshd` 与 `package/zte/luci-app-zte-mesh` 源码仍保留在树中供参考，但未被固件构建选中
-- `package/fxfall/mihomo-zte` 包定义仍保留在树中，当前构建配置未启用
 
 ## 历史版本（20261225 / 备份分支）
 
-上一份固件源码保存在分支 `backup/pre-baseline-20261228`（远端 `origin` 同名分支）：
+上一份固件源码保存在分支 `backup/pre-baseline-20261228`（远端 `origin` 同名分支），当前指向 `d1816d7c`（即 20261225 发布源码）：
 
 - `03317793`：上游 `dcf957a0` 基线快照
 - `d1816d7c`：叠加本地 `maofan-ledfix-20261225` 修复（旧版 LED 服务、`zte-meshd` + `luci-app-zte-mesh`、Maofan 主题、20261225 配置）
-- `dc9a7010`：额外的 `mihomo-zte` 内核打包提交（发布后追加；精确对应已发布 20261225 固件的源码为 `d1816d7c`）
 
 已发布版本：
 
