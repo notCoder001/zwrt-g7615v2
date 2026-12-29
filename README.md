@@ -1,10 +1,9 @@
 # ZWRT G7615V2 定制固件
 
-本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前唯一发布并运行的是下面这个固件包：使用光纤回传纳管原厂 G1612，并整合面板 LED 修复、Maofan 主题与 OMCI 自动恢复修复。
+本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前唯一发布并运行的是下面这个固件包：使用光纤回传纳管原厂G1612，并整合面板 LED 修复、Maofan 主题与 OMCI 自动恢复修复。
 
-其中 G7615V2 下行光链路（ZX279201 mini-OLT → 原厂 G1612）的打通数据由本项目实测并提交到上游：我们从原厂 V2 驱动反推出 1.244G receiver / stock V2 URX 寄存器真值，在 G7615V2 + 原厂 G1612 上完成 OMCI 上线验证，参数已被上游 PR #496 采用并注明来源 `@notCoder001`。
 
-## 最终固件包
+## 固件包
 
 **`v1.0`**（旧版 legacy mesh 固件线；历史发布标识为 `maofan-ledfix-20261225`）
 
@@ -26,10 +25,9 @@
 - 已验证稳定基线，`zte-fttrd` 使用 `1.0.0-r15`（包含静态 DBA BWmap 恢复与 stock V2 URX）；保留旧 `zte-meshd 3.0.0-r18` + `luci-app-zte-mesh 3.0.0-r11`
 - 单从猫 **OMCI 自动 relock** 修复：O5 后 OMCI 连续超时 2 次时触发激光重锁（最多 3 次，带指数退避），无需手动重启 `zte-fttrd` 或给从猫断电（对应上游 PR #564 / 提交 `8eead689`）
 - **G7615V2 面板 LED 修复**：电源/无线灯 GPIO 互换修复、`绿色:internet` 宽带灯、`绿色:fttr` 光下联灯（ZX279201 GPIO1，低电平点亮）、ZX279201 MFD GPIO 方向位修复；新增 `zte-pon-led`（光纤接入）、`zte-internet-led`（宽带）、`zte-wlan-led`（无线）运行时服务；WPS 配对灯由 `zte-meshd` 在按键/配对时驱动；复用旧 `green:pon` 配置自动迁移到 `green:internet`
-- **Maofan 主题 1.3.3 适配**：PON 状态卡片兼容中兴 `pon` / `pon.1098`；修复 `pon.uc` 数据接口读取与 `snapshot.uc` 从猫客户端识别（通过 `zte.mesh status` 与 `client_alias` 补全频段/信号/备注）；看板连接数卡片改为“实时连接”，去掉 `/ 81,920` 与进度条；登录页壁纸默认“内置纯流体渐变”；移除 Bootstrap、BootstrapDark、BootstrapLight 三套自带主题；固件默认主题设为 Maofan；升级后自动刷新 LuCI 静态资源版本，避免浏览器缓存旧脚本
-- `luci-app-prism 2.0.0-r20`（编译包仅保留上游默认模板，不包含个人订阅配置）
-- `zte_woe_en=1`（WOE on + RX BA 256，上游默认能力）
-- 旧 Mesh 页面与 FTTR 合并显示修复（`g7615v2-mesh-ui-fix.patch`）
+- **Maofan 主题 1.3.3 适配**：PON 状态卡片兼容中兴 `pon` / `pon.1098`；修复 `pon.uc` 数据接口读取与 `snapshot.uc` 从猫客户端识别（通过 `zte.mesh status` 与 `client_alias` 补全频段/信号/备注）；看板连接数卡片改为“实时连接”；登录页壁纸默认“内置纯流体渐变”；移除 Bootstrap、BootstrapDark、BootstrapLight 三套自带主题；固件默认主题设为 Maofan
+- `luci-app-prism 2.0.0-r20`
+- 旧 Mesh 页面与 FTTR 合并显示修复
 
 ## 上游提交与参考
 
@@ -45,17 +43,6 @@
 | Issue #323 | [`fxfall/ZWRT#323`](https://github.com/fxfall/ZWRT/issues/323) | G7615V2 下行 mini-OLT / FTTR / OMCI 问题与验证记录；我 |
 | 主题来源 | [`huladabang/luci-theme-maofan`](https://github.com/huladabang/luci-theme-maofan) | Maofan 主题 1.3.3；本固件对其做了中兴 PON 与 G7615V2 页面适配 |
 
-## 开发仓库与 dev2 同步
-
-`notCoder001/zwrt-g7615v2` 是完整开发仓库，老固件线使用 `v1.0` 分支（`v2.0` 为 zmesh 主线），Git 跟踪的文件和目录与 dev2 的 `/root/zwrt-build/ZWRT` 保持一致：
-
-- 完整源码基于上游 `dcf957a0`，并包含本项目的全部本地定制改动
-- 构建配置：`configs/g7615v2-v1.0.config`
-- 构建元数据：`configs/g7615v2-v1.0.buildinfo`
-- 已核对：dev2 构建产物与 Release 中的 sysupgrade 和 initramfs SHA256 完全一致
-- 构建产物、`.config`、签名私钥等本地生成内容不进入 Git
-
-日常开发直接同步到本仓库 `v1.0` 分支；`notCoder001/ZWRT` fork 只在向 `fxfall/ZWRT` 提交 PR 时创建临时分支使用。
 
 ## FTTR 组网实现
 
@@ -74,9 +61,8 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
           ├── 5G：ch48 / 160MHz（HE160 / 11ax）
 ```
 
-- 主猫只走下行光纤纳管 G1612，主猫与从猫之间通过 `fttr0` 桥接；
 - `zte-fttrd` 使用 r15 基线，保留 `urx_profile=native`、`dba_mode=static`；ONU 完成 `O3 → O4 → O5 ONLINE` 后由 OMCI 完成 provision（`uni=2 veip=1 tcont=0x8001`），进入 `OMCI_SYNCED`。
-- 保留旧 `zte-meshd` + `luci-app-zte-mesh`，将 1905 视图与 FTTR OMCI 视图按 SN/MAC 合并为同一个 G1612 节点；1905 负责 WiFi、信道与漫游同步，`backhaul_mode='wired'` 仅表示允许有线/光纤回程。
+- 保留旧 `zte-meshd` + `luci-app-zte-mesh`，将 1905 视图与 FTTR OMCI 视图按 SN/MAC 合并为同一个点；1905 负责 WiFi、信道与漫游同步，`backhaul_mode='wired'` 仅表示允许有线/光纤回程。
 
 ## 下行光链路打通（G7615V2 → G1612）
 
@@ -84,7 +70,6 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
   - `O3 → O4 → O5 ONLINE`（EqD≈265188 bits）
   - 立即完成 `provisioned over OMCI (uni=2 veip=1 tcont=0x8001)`
   - `ubus call zte.fttr status`：`OMCI_SYNCED`、`online=true`、`online_count=1`
-- 实测数据提交在上游 issue #323（评论 `7977204957`）；上游 PR #496（vhu231）采用这组 1.244G receiver 参数，PR 描述注明 “receiver values come from @notCoder001”。后续 PR #535（静态 DBA BWmap 恢复）和 PR #564（单从猫 OMCI 超时自动激光重锁）继续解决长时间运行和重启后的链路恢复；当前固件 r15 基线保留这些结果并移植了 #564。
 
 ## 运行效果
 
@@ -95,13 +80,6 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 | 主猫 5G | 5G 160MHz，协商 2400M |
 | 从猫 5G | `BandWidth=160MHz`、`Channel=48`、`Standard=ax`、`11axMode=1` |
 | 面板 LED | 电源、无线、光纤接入、宽带、光下联、WPS 配对逻辑均已按硬件路径验证 |
-
-## 仓库说明
-
-- 仓库只保留一个发布固件包（含内存引导文件、正式固件与对应校验文件），二进制仅通过 GitHub Release 提供，不提交到 Git。
-- 构建完成后执行 `scripts/rename-firmware.sh v1.0`，会输出 `zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin` 与 `zwrt-zte_g7615v2-initramfs-v1.0.itb`，并在 `release-assets/` 生成发布用资产。
-- 仓库是完整开发仓库，跟踪完整源码、`README.md` 与发布工作流；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等其他 Markdown 文件仅在本地保留与更新，不推送仓库。
-- 设备密码、私钥、个人配置不进入仓库与固件镜像。
 
 ## 注意
 

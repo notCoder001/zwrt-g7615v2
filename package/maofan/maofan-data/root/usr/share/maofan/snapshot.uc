@@ -678,13 +678,15 @@ for (let node in (mesh_status?.nodes ?? [])) {
 		let mm = lc(trim('' + (mc.mac ?? '')));
 		if (!mm || mc.blocked)
 			continue;
-		let br = uc(trim('' + (mc.band ?? '')));
+		let br = lc(trim('' + (mc.band ?? '')));
 		let mband = null;
-		if (br == '2.4G' || br == '2G')
+		if (br == 'mlo' || index(br, 'mlo') >= 0)
+			mband = 'MLO';
+		else if (match(br, /^2\.?4\s*g/))
 			mband = '2.4 GHz';
-		else if (br == '5G')
+		else if (match(br, /^5\s*g/))
 			mband = '5 GHz';
-		else if (br == '6G')
+		else if (match(br, /^6\s*g/))
 			mband = '6 GHz';
 		let e = mesh_clients[mm] ?? {};
 		e.alias = trim('' + (mc.alias ?? '')) || e.alias || null;
@@ -696,62 +698,88 @@ for (let node in (mesh_status?.nodes ?? [])) {
 		e.signal = mc.signal ?? null;
 		e.node = nname;
 		e.node_id = nid;
+		e.mesh_online = true;
 		mesh_clients[mm] = e;
 	}
 }
 
-// Build verified online clients list:
-// 1) All currently associated Wi-Fi stations (iwinfo assoclist) are guaranteed online
-// 2) zte-meshd reported Wi-Fi clients (including FTTR slave nodes) are guaranteed online
-// 3) Active IPv4 neighbors (REACHABLE/DELAY/PROBE/PERMANENT) or active non-router IPv6
-// 4) Idle IPv4 STALE neighbors only if not previously known as Wi-Fi (or actively passing traffic)
-// Pure IPv6 STALE entries (lingering fe80::) are excluded so disconnected devices move to offline immediately.
+// Build verified online clients list.
+// When zte-meshd is available, use its nodes[].clients as the single source of
+// truth so the homepage online-device count matches the Mesh page. Local Wi-Fi
+// and neighbor data only enrich IP/name/band details for those mesh clients.
+// Without an active mesh service, fall back to local wireless + neighbor data.
 let online_map = {};
-for (let mac, mc in mesh_clients) {
-	if (!mc.conn_type || mc.conn_type == 'wired') {
-		if (!mc.node_id || mc.node_id == mesh_local_id)
+let mesh_enabled_cfg = (cfg.get('zte_mesh', 'global', 'enabled') ?? '1') == '1';
+let mesh_trusted = mesh_enabled_cfg && type(mesh_status?.nodes) == 'array' && length(mesh_status.nodes) > 0;
+if (mesh_trusted) {
+	for (let mac, mc in mesh_clients) {
+		if (!mc.mesh_online)
 			continue;
+		let n = neigh_clients[mac];
+		if (!n) {
+			n = {
+				mac,
+				name: names[mac]?.name ?? mac,
+				ip: mc.ip ?? null,
+				ipv6: null,
+				device: lan?.l3_device ?? 'br-lan',
+				state: 'REACHABLE'
+			};
+		} else {
+			if (!n.ip && mc.ip)
+				n.ip = mc.ip;
+			if (mc.conn_type == 'wifi')
+				n.state = 'REACHABLE';
+		}
+		online_map[mac] = n;
 	}
-	let n = neigh_clients[mac];
-	if (!n && mc.conn_type == 'wifi') {
-		n = {
+} else {
+	for (let mac, mc in mesh_clients) {
+		if (!mc.conn_type || mc.conn_type == 'wired') {
+			if (!mc.node_id || mc.node_id == mesh_local_id)
+				continue;
+		}
+		let n = neigh_clients[mac];
+		if (!n && mc.conn_type == 'wifi') {
+			n = {
+				mac,
+				name: names[mac]?.name ?? mac,
+				ip: mc.ip,
+				ipv6: null,
+				device: lan?.l3_device ?? 'br-lan',
+				state: 'REACHABLE'
+			};
+		}
+		if (n) {
+			if (!n.ip && mc.ip)
+				n.ip = mc.ip;
+			if (mc.conn_type == 'wifi')
+				n.state = 'REACHABLE';
+			online_map[mac] = n;
+		}
+	}
+	for (let mac in keys(wireless)) {
+		let n = neigh_clients[mac];
+		online_map[mac] = n ?? {
 			mac,
 			name: names[mac]?.name ?? mac,
-			ip: mc.ip,
+			ip: null,
 			ipv6: null,
 			device: lan?.l3_device ?? 'br-lan',
 			state: 'REACHABLE'
 		};
+		if (online_map[mac].state == 'STALE')
+			online_map[mac].state = 'REACHABLE';
 	}
-	if (n) {
-		if (!n.ip && mc.ip)
-			n.ip = mc.ip;
-		if (mc.conn_type == 'wifi')
-			n.state = 'REACHABLE';
-		online_map[mac] = n;
-	}
-}
-for (let mac in keys(wireless)) {
-	let n = neigh_clients[mac];
-	online_map[mac] = n ?? {
-		mac,
-		name: names[mac]?.name ?? mac,
-		ip: null,
-		ipv6: null,
-		device: lan?.l3_device ?? 'br-lan',
-		state: 'REACHABLE'
-	};
-	if (online_map[mac].state == 'STALE')
-		online_map[mac].state = 'REACHABLE';
-}
-for (let mac, n in neigh_clients) {
-	if (online_map[mac])
-		continue;
-	let known_acc = known_map[mac]?.access ?? '';
-	let was_wifi = index(known_acc, 'Wi-Fi') >= 0;
-	let active_conns = (n.ip ? (conn_by_ip[n.ip] ?? 0) : 0);
-	if (n._v4_active || n._v6_active || (n._v4_stale && (!was_wifi || active_conns > 0))) {
-		online_map[mac] = n;
+	for (let mac, n in neigh_clients) {
+		if (online_map[mac])
+			continue;
+		let known_acc = known_map[mac]?.access ?? '';
+		let was_wifi = index(known_acc, 'Wi-Fi') >= 0;
+		let active_conns = (n.ip ? (conn_by_ip[n.ip] ?? 0) : 0);
+		if (n._v4_active || n._v6_active || (n._v4_stale && (!was_wifi || active_conns > 0))) {
+			online_map[mac] = n;
+		}
 	}
 }
 
@@ -773,7 +801,7 @@ for (let mac, client in online_map) {
 	let orig_name = names[mac]?.name ?? dhcp_leases_map[mac]?.hostname ?? static_hosts[mac]?.name ?? mac;
 	let display_name = cust?.name ?? mc?.alias ?? orig_name;
 	let w = wireless[mac] ?? null;
-	if (!w && mc && mc.conn_type == 'wifi' && mc.band) {
+	if (!w && mc && mc.conn_type == 'wifi') {
 		w = {
 			device: 'mesh:' + (mc.node_id || 'node'),
 			ssid: mc.ssid ?? null,
@@ -787,6 +815,15 @@ for (let mac, client in online_map) {
 			rx_rate: null,
 			tx_rate: null
 		};
+	}
+	let access_text = format_custom_access(cust?.access);
+	if (!access_text) {
+		if (w)
+			access_text = length(w.band) ? ('Wi-Fi · ' + w.band) : 'Wi-Fi';
+		else if (mc && (mc.conn_type == 'wired' || mc.conn_type == 'lan'))
+			access_text = '有线';
+		else
+			access_text = '有线／待识别';
 	}
 	let lease = dhcp_leases_map[mac] ?? null;
 	let ccount = 0;
@@ -826,7 +863,7 @@ for (let mac, client in online_map) {
 		state: client.state,
 		online: true,
 		last_seen: now,
-		access: format_custom_access(cust?.access) ?? (w ? ('Wi-Fi · ' + w.band) : '有线／待识别'),
+		access: access_text,
 		signal: w?.signal ?? null,
 		wireless: w,
 		dhcp_expires: lease?.expires ?? null,
@@ -1861,7 +1898,7 @@ let response = {
 	nat,
 	nat_running: fs.access('/tmp/maofan-nat.lock'),
 	update: {
-		enabled: (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0',
+		enabled: (cfg.get('maofan', 'main', 'update_check') ?? '0') != '0',
 		url: trim(cfg.get('maofan', 'main', 'update_url') ?? '') || 'https://mao.fan/openwrt/theme/latest.json'
 	},
 	settings: {
@@ -1870,7 +1907,7 @@ let response = {
 		temp_layout: lc(trim('' + (cfg.get('maofan', 'main', 'temp_layout') ?? 'grid'))) == 'stack' ? 'stack' : 'grid',
 		brand_title: trim('' + (cfg.get('maofan', 'main', 'brand_title') ?? '')),
 		wallpaper_mode: lc(trim('' + (cfg.get('maofan', 'main', 'wallpaper_mode') ?? 'gradient'))) || 'gradient',
-		update_check: (cfg.get('maofan', 'main', 'update_check') ?? '1') != '0',
+		update_check: (cfg.get('maofan', 'main', 'update_check') ?? '0') != '0',
 		interfaces: map(
 			filter(wan_info.dump_list ?? [], item => item?.interface && item.interface != 'loopback'),
 			item => ({

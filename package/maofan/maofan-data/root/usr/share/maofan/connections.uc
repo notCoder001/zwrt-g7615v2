@@ -87,6 +87,21 @@ cfg.foreach('maofan', 'device', (s) => {
 	}
 });
 
+// Load mesh client remarks as additional display-name source
+let mesh_alias = {};
+cfg.foreach('zte_mesh', 'client_alias', (s) => {
+	let m = type(s.mac) == 'string' ? lc(trim(s.mac)) : '';
+	let al = type(s.alias) == 'string' ? trim(s.alias) : '';
+	if (length(m) && length(al))
+		mesh_alias[m] = al;
+});
+cfg.foreach('zmesh', 'client', (s) => {
+	let m = type(s.mac) == 'string' ? lc(trim(s.mac)) : '';
+	let al = type(s.alias) == 'string' ? trim(s.alias) : '';
+	if (length(m) && length(al))
+		mesh_alias[m] = al;
+});
+
 let canon_cache = {};
 let disp_cache = {};
 function fast_canon(raw) {
@@ -202,34 +217,104 @@ for (let p in (lan?.['ipv6-prefix-assignment'] ?? []))
 	if (p?.['local-address']?.address) router_ips[fast_canon(p['local-address'].address)] = true;
 router_ips[fast_canon('127.0.0.1')] = true;
 router_ips[fast_canon('::1')] = true;
+// Include router WAN/PPPoE/local interface addresses reported by the kernel
+// so router-originated flows are attributed to "路由器自身" instead of remote.
+for (let line in split(command('ip -o addr show 2>/dev/null'), '\n')) {
+	let m = match(line, /\binet6?\s+([0-9a-fA-F:.]+)\//);
+	if (m) {
+		let ra = m[1];
+		if (ra != '127.0.0.1' && ra != '::1')
+			router_ips[fast_canon(ra)] = true;
+	}
+}
 
 let ip_map = {};
 let verified_client_macs = {};
-
-// 1) DHCP leases are guaranteed LAN clients
+let hints = call('luci-rpc', 'getHostHints');
 let leases = call('luci-rpc', 'getDHCPLeases');
+let static_hosts = {};
+cfg.foreach('dhcp', 'host', (s) => {
+	let macs = type(s.mac) == 'array' ? s.mac : (type(s.mac) == 'string' ? split(trim(s.mac), /\s+/) : []);
+	for (let m in macs) {
+		let lmac = lc(trim(m));
+		if (!length(lmac))
+			continue;
+		static_hosts[lmac] = {
+			ip: (type(s.ip) == 'string' && length(trim(s.ip))) ? trim(s.ip) : null,
+			name: (type(s.name) == 'string' && length(trim(s.name))) ? trim(s.name) : null
+		};
+	}
+});
+let lease_by_mac = {};
 for (let lease in (leases?.dhcp_leases ?? [])) {
-	if (!lease?.ipaddr || !lease?.macaddr)
+	if (!lease?.macaddr)
 		continue;
 	let lmac = lc(lease.macaddr);
+	if (!lease_by_mac[lmac])
+		lease_by_mac[lmac] = lease;
+}
+function resolve_client_name(mac) {
+	let lmac = lc(mac);
+	let cust = custom_by_mac[lmac];
+	if (cust?.name)
+		return cust.name;
+	let al = mesh_alias[lmac];
+	if (length(al))
+		return al;
+	let hint = hints[lmac] ?? hints[uc(lmac)];
+	let hn = (type(hint?.name) == 'string') ? trim(hint.name) : '';
+	if (length(hn) && hn != lmac)
+		return hn;
+	let lease = lease_by_mac[lmac];
+	let lhn = (type(lease?.hostname) == 'string') ? trim(lease.hostname) : '';
+	if (length(lhn))
+		return lhn;
+	let sh = static_hosts[lmac];
+	let shn = (type(sh?.name) == 'string') ? trim(sh.name) : '';
+	if (length(shn))
+		return shn;
+	return '';
+}
+function client_display_name(mac) {
+	let lmac = lc(mac);
+	return resolve_client_name(lmac) || lmac;
+}
+function add_client_ip(raw_ip, lmac, icon) {
+	let k = fast_canon(raw_ip);
+	if (!length(k) || router_ips[k])
+		return;
+	let name = client_display_name(lmac);
+	let ic = custom_by_mac[lmac]?.icon ?? icon ?? null;
+	let cur = ip_map[k];
+	if (!cur) {
+		ip_map[k] = { ip: fast_disp(raw_ip), mac: lmac, name: name, icon: ic, is_client: true };
+	} else if (!cur.mac || cur.mac == lmac) {
+		cur.mac = lmac;
+		cur.name = name;
+		cur.icon = ic;
+		cur.is_client = true;
+	}
+}
+
+// 1) DHCP leases and static DHCP hosts are guaranteed LAN clients
+for (let lmac in keys(lease_by_mac)) {
 	if (router_macs[lmac])
 		continue;
 	verified_client_macs[lmac] = true;
-	let cust = custom_by_mac[lmac];
-	let k = fast_canon(lease.ipaddr);
-	if (length(k) && !router_ips[k]) {
-		ip_map[k] = {
-			ip: lease.ipaddr,
-			mac: lmac,
-			name: cust?.name ?? lease.hostname ?? lmac,
-			icon: cust?.icon ?? null,
-			is_client: true
-		};
+	let lease = lease_by_mac[lmac];
+	if (lease?.ipaddr)
+		add_client_ip(lease.ipaddr, lmac);
+}
+for (let lmac in keys(static_hosts)) {
+	if (router_macs[lmac])
+		continue;
+	if (static_hosts[lmac]?.ip) {
+		verified_client_macs[lmac] = true;
+		add_client_ip(static_hosts[lmac].ip, lmac);
 	}
 }
 
 // 2) Active LAN neighbor table entries are verified LAN clients
-let hints = call('luci-rpc', 'getHostHints');
 for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 	if (!length(line))
 		continue;
@@ -251,12 +336,7 @@ for (let line in split(command('ip neigh show 2>/dev/null'), '\n')) {
 	if (router_macs[lmac])
 		continue;
 	verified_client_macs[lmac] = true;
-	let k = fast_canon(ip);
-	if (length(k) && !router_ips[k] && !ip_map[k]) {
-		let cust = custom_by_mac[lmac];
-		let hint_name = hints[lmac]?.name ?? hints[uc(lmac)]?.name ?? null;
-		ip_map[k] = { ip: fast_disp(ip), mac: lmac, name: cust?.name ?? hint_name ?? lmac, icon: cust?.icon ?? null, is_client: true };
-	}
+	add_client_ip(ip, lmac);
 }
 
 // 3) Enrich from luci-rpc host hints (only mark as client when MAC is verified on LAN or IP is in LAN subnet)
@@ -264,29 +344,14 @@ for (let mac, v in hints) {
 	let lmac = lc(mac);
 	if (router_macs[lmac])
 		continue;
-	let cust = custom_by_mac[lmac];
-	let label = cust?.name ?? v?.name ?? lmac;
-	let ic = cust?.icon ?? null;
+	let is_verified = !!verified_client_macs[lmac];
 	for (let ip in (v?.ipaddrs ?? [])) {
-		let k = fast_canon(ip);
-		if (!length(k) || router_ips[k])
-			continue;
-		let is_lan = verified_client_macs[lmac] || is_in_lan_subnet(ip);
-		if (!ip_map[k]) {
-			if (is_lan)
-				ip_map[k] = { ip: fast_disp(ip), mac: lmac, name: label, icon: ic, is_client: true };
-		} else if (!ip_map[k].name || ip_map[k].name == lmac) {
-			ip_map[k].name = label;
-		}
+		if (is_verified || is_in_lan_subnet(ip))
+			add_client_ip(ip, lmac);
 	}
 	for (let ip6 in (v?.ip6addrs ?? [])) {
-		let k = fast_canon(ip6);
-		if (!length(k) || router_ips[k])
-			continue;
-		if (!ip_map[k] && verified_client_macs[lmac]) {
-			let disp6 = (length(ip6) != 39 && index(ip6, '%') < 0) ? lc(ip6) : fast_disp(ip6);
-			ip_map[k] = { ip: disp6, mac: lmac, name: label, icon: ic, is_client: true };
-		}
+		if (is_verified)
+			add_client_ip(ip6, lmac);
 	}
 }
 
@@ -626,7 +691,7 @@ if (ct_file != null) {
 
 		matched++;
 
-		if (want_graph) {
+		if (want_graph && !is_remote) {
 			let rx_bps = 0, tx_bps = 0;
 			if (rate_ready && fkey) {
 				let r = compute_single_flow_rate(fkey, rx_bytes, tx_bytes, prev_flows, prev_truncated, dt);
@@ -718,13 +783,8 @@ sort(local_devs, (a, b) => {
 	return b.count - a.count;
 });
 sort(remote_devs, (a, b) => b.count - a.count);
-let devices_total = length(local_devs) + length(remote_devs);
+let devices_total = summary.client_count;
 let devices_ranked = local_devs;
-for (let rd in remote_devs) {
-	if (length(devices_ranked) >= 24)
-		break;
-	push(devices_ranked, rd);
-}
 
 if (want_list) {
 	sort(entries, (a, b) => {

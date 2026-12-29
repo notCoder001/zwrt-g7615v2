@@ -1,0 +1,5 @@
+#!/bin/sh
+# Disable the Maofan online version-update prompt by default.
+uci -q set maofan.main.update_check='0'
+uci -q commit maofan
+exit 0
