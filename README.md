@@ -5,18 +5,18 @@
 
 ## 固件包
 
-**`v1.0`**（旧版 legacy mesh 固件线；历史发布标识为 `maofan-ledfix-20261225`）
+**`v1.0`**（旧版 legacy mesh 固件线）
 
-- Release：[`v2026.12.25-g7615v2-maofan-ledfix`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.25-g7615v2-maofan-ledfix)
-- 固件文件：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin`（历史已发布资产名为 `zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`）
+- Release：[`v1.0.0`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v1.0.0)
+- 固件文件：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin`
 - 固件大小：19,958,035 字节
-- 固件 SHA256：`a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`
-- 内存引导文件：`zwrt-zte_g7615v2-initramfs-v1.0.itb`（历史已发布资产名为 `zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`）
-- 内存引导大小：19,039,880 字节
-- 内存引导 SHA256：`5731dec46b234916b00f1236206958348690d2ba3f130bcdce2c6c22fba2b15a`
+- 固件 SHA256：`181a06326d4818c9e7c035e0b90633915001fe98e6d2fd4723c009b995830632`
+- 内存引导文件：`zwrt-zte_g7615v2-initramfs-v1.0.itb`
+- 内存引导大小：19,040,636 字节
+- 内存引导 SHA256：`d1ebab94e79cf5a8535c71fded76b96be7cd7565e231e28d94dbf947afe4c9e0`
 - 校验文件：`sha256sums-v1.0.txt`
 - Manifest：`manifest-v1.0.txt`
-- 系统版本：`ZWRT 25.12-SNAPSHOT r0-dcf957a0`
+- 系统版本：`ZWRT 25.12-SNAPSHOT r0-28d7d168`
 
 > 原厂新机首刷需同时使用 `initramfs.itb`（TFTP 内存启动、验证和备份）与 `squashfs-sysupgrade.bin`（正式写入 mtd6/mtd7）；`initramfs.itb` 不用于日常升级。
 
@@ -28,6 +28,7 @@
 - **Maofan 主题 1.3.3 适配**：PON 状态卡片兼容中兴 `pon` / `pon.1098`；修复 `pon.uc` 数据接口读取与 `snapshot.uc` 从猫客户端识别（通过 `zte.mesh status` 与 `client_alias` 补全频段/信号/备注）；看板连接数卡片改为“实时连接”；登录页壁纸默认“内置纯流体渐变”；移除 Bootstrap、BootstrapDark、BootstrapLight 三套自带主题；固件默认主题设为 Maofan
 - `luci-app-prism 2.0.0-r20`
 - 旧 Mesh 页面与 FTTR 合并显示修复
+- 其他修复：屏蔽版本更新提示；连接监控/首页在线设备统一按 mesh 状态统计并显示备注名，修复 Wi-Fi 设备接入方式误显示为有线；关系图不再把公网 IP 列为局域网终端
 
 ## 上游提交与参考
 
