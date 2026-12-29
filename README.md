@@ -4,8 +4,8 @@
 
 ## 当前固件构建（v2.0）
 
-- 构建配置：`configs/g7615v2-maofan-ledfix-v2.0.config`
-- 构建元数据：`configs/g7615v2-maofan-ledfix-v2.0.buildinfo`
+- 构建配置：`configs/g7615v2-v2.0.config`
+- 构建元数据：`configs/g7615v2-v2.0.buildinfo`
 - 发布命名：构建完成后执行 `scripts/rename-firmware.sh v2.0`，生成 `zwrt-zte_g7615v2-squashfs-sysupgrade-v2.0.bin`、`zwrt-zte_g7615v2-initramfs-v2.0.itb` 及 `release-assets/`
 
 > 当前 v2.0 构建尚未创建 GitHub Release；已有 Release 为上一版 `v2026.12.25-g7615v2-maofan-ledfix`。
@@ -42,7 +42,7 @@
 - Release：[`v2026.12.25-g7615v2-maofan-ledfix`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.25-g7615v2-maofan-ledfix)
 - 固件（历史发布文件名）：`zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`，19,958,035 字节，SHA256 `a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`；新命名：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin`
 - 内存引导：`zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`，19,039,880 字节，SHA256 `5731dec46b234916b00f1236206958348690d2ba3f130bcdce2c6c22fba2b15a`；新命名：`zwrt-zte_g7615v2-initramfs-v1.0.itb`
-- 配置/元数据：`configs/g7615v2-maofan-ledfix-v1.0.config`、`configs/g7615v2-maofan-ledfix-v1.0.buildinfo`
+- 配置/元数据：`configs/g7615v2-v1.0.config`、`configs/g7615v2-v1.0.buildinfo`
 - 系统版本：`ZWRT 25.12-SNAPSHOT r0-dcf957a0`
 
 ## 上游提交与参考
