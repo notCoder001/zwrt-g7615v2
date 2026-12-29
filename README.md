@@ -50,8 +50,8 @@
 `notCoder001/zwrt-g7615v2` 是完整开发仓库，老固件线使用 `v1.0` 分支（`v2.0` 为 zmesh 主线），Git 跟踪的文件和目录与 dev2 的 `/root/zwrt-build/ZWRT` 保持一致：
 
 - 完整源码基于上游 `dcf957a0`，并包含本项目的全部本地定制改动
-- 构建配置：`configs/g7615v2-maofan-ledfix-v1.0.config`
-- 构建元数据：`configs/g7615v2-maofan-ledfix-v1.0.buildinfo`
+- 构建配置：`configs/g7615v2-v1.0.config`
+- 构建元数据：`configs/g7615v2-v1.0.buildinfo`
 - 已核对：dev2 构建产物与 Release 中的 sysupgrade 和 initramfs SHA256 完全一致
 - 构建产物、`.config`、签名私钥等本地生成内容不进入 Git
 
