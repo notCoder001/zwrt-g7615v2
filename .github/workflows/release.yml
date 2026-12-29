@@ -65,7 +65,7 @@ jobs:
             fi
           done
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md
+            gh release create "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md --target v1.0
           gh release edit "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md
           gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
             if [ -n "$name" ] && [ "$name" != "$BIN" ] && [ "$name" != "$ITB" ] && [ "$name" != "$SUMS" ] && [ "$name" != "$MANIFEST" ]; then
