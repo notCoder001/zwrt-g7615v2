@@ -61,13 +61,8 @@ jobs:
           - 原厂新机首刷需同时使用内存引导镜像与 sysupgrade 固件；从猫仅走光纤，勿同时插 LAN 网线；刷机前请备份主猫配置。
           - 详细排查记录保留在 dev2 本地 `/root/zwrt-notes/`，不随仓库推送。
           EOF
-          gh release list --json tagName --jq '.[].tagName' | while read -r tag; do
-            if [ -n "$tag" ] && [ "$tag" != "$TAG" ]; then
-              gh release delete "$tag" --yes --cleanup-tag
-            fi
-          done
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md
+            gh release create "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md --target v2.0
           gh release edit "$TAG" --title "$TITLE" --notes-file RELEASE_NOTES.md
           gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
             if [ -n "$name" ] && [ "$name" != "$BIN" ] && [ "$name" != "$ITB" ] && [ "$name" != "$SUMS" ] && [ "$name" != "$MANIFEST" ]; then
