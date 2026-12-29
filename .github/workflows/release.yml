@@ -42,7 +42,14 @@ jobs:
 
           - 面板 LED：电源/无线 GPIO 互换修复，宽带灯改为 `green:internet`，新增光下联灯 `green:fttr`（ZX279201 GPIO1，低电平点亮），修复 ZX279201 MFD GPIO 方向位；新增 `zte-pon-led` 光纤接入灯、`zte-internet-led` 宽带灯、`zte-wlan-led` 无线灯运行时服务；WPS 配对灯由 `zte-meshd` 驱动。
           - FTTR/OMCI：`zte-fttrd 1.0.0-r15` 稳定基线，含静态 DBA BWmap 恢复；移植单从猫 OMCI 连续超时自动激光重锁（最多 3 次、指数退避），无需手动重启服务或从猫断电。
-          - Maofan 主题：兼容中兴 `pon`/`pon.1098` PON 状态卡片；修复数据接口与从猫客户端识别；连接数改为实时连接并去掉 `/ 81,920`；默认登录页壁纸改为内置纯流体渐变；移除 Bootstrap/BootstrapDark/BootstrapLight，Maofan 设为固件默认主题。
+          - Maofan 主题：兼容中兴 `pon`/`pon.1098` PON 状态卡片；修复数据接口与从猫客户端识别；连接数改为实时连接并去掉 `/ 81,920`；默认登录页壁纸改为内置纯流体渐变；移除 Bootstrap/BootstrapDark/BootstrapLight，Maofan 设为固件默认主题；隐藏登录页底部版权署名。
+          - 主题设备显示修复：
+            - 首页在线设备与 Mesh 组网“在线终端”统一使用 `zte.mesh status` 数据源，设备数量一致；本地无线/邻居表仅补充 IP、名称、频段与信号
+            - 设备备注名解析统一：Maofan 设备备注 > Mesh 客户端别名 > 主机名 > DHCP 租约名 > 静态绑定名 > MAC
+            - 修复 Wi-Fi 设备接入方式误显示为“有线”：兼容 MLO 及 2.4G/5G/6G 不同 band 格式，无线客户端正确显示 `Wi-Fi · 频段` / `Wi-Fi · MLO`
+            - 实时连接监控“全部终端”只统计局域网客户端，不再把公网/未知远端端点计为设备；设备芯片与连接列表显示备注名
+            - 关系图左侧仅显示局域网设备与“路由器自身”，不再出现公网 IP；WAN/PPPoE/接口公网地址流量归入“路由器自身”
+            - 默认关闭版本更新提示（`update_check=0`、`update_url=''`，首次启动用 uci-defaults 强制关闭）
           - 其他：`luci-app-prism 2.0.0-r20`、WOE on + RX BA 256（上游默认能力）、旧 Mesh 页面与 FTTR 节点合并显示修复。
 
           ## 上游提交与参考
