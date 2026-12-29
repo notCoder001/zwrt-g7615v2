@@ -1,10 +1,14 @@
 # ZWRT G7615V2 定制固件
 
-本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`c5764c3e` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前开发与构建的是 `20261228`：整合面板 LED 修复、Maofan 主题，并切换到上游 `zmesh` 组网栈。
+本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`c5764c3e` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前开发与构建的是 `v2.0`：整合面板 LED 修复、Maofan 主题，并切换到上游 `zmesh` 组网栈。
 
-## 当前固件构建（20261228）
+## 当前固件构建（v2.0）
 
-> 当前 20261228 构建尚未创建 GitHub Release；已有 Release 为上一版 `v2026.12.25-g7615v2-maofan-ledfix`。
+- 构建配置：`configs/g7615v2-maofan-ledfix-v2.0.config`
+- 构建元数据：`configs/g7615v2-maofan-ledfix-v2.0.buildinfo`
+- 发布命名：构建完成后执行 `scripts/rename-firmware.sh v2.0`，生成 `zwrt-zte_g7615v2-squashfs-sysupgrade-v2.0.bin`、`zwrt-zte_g7615v2-initramfs-v2.0.itb` 及 `release-assets/`
+
+> 当前 v2.0 构建尚未创建 GitHub Release；已有 Release 为上一版 `v2026.12.25-g7615v2-maofan-ledfix`。
 
 当前固件包含内容：
 
@@ -24,27 +28,29 @@
 - 电源/无线互换映射对所有 `g7615v2` 生效，仅对应本机 BOM；其他未互换批次会相反
 - 旧 `package/zte/zte-meshd` 与 `package/zte/luci-app-zte-mesh` 源码仍保留在树中供参考，但未被固件构建选中
 
-## 历史版本（20261225 / 备份分支）
+## 历史版本（v1.0 / 20261225）
 
-上一份固件源码保存在分支 `backup/pre-baseline-20261228`（远端 `origin` 同名分支），当前指向 `d1816d7c`（即 20261225 发布源码）：
+上一份固件源码保存在分支 `v1.0`（远端 `origin/v1.0`）：
 
 - `03317793`：上游 `dcf957a0` 基线快照
 - `d1816d7c`：叠加本地 `maofan-ledfix-20261225` 修复（旧版 LED 服务、`zte-meshd` + `luci-app-zte-mesh`、Maofan 主题、20261225 配置）
+- `71896666`：移除 WOE 测试补丁
+- `ca54f7b4`：配置与发布资产改用 v1.0 命名
 
 已发布版本：
 
 - Release：[`v2026.12.25-g7615v2-maofan-ledfix`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.25-g7615v2-maofan-ledfix)
-- 固件：`zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`，19,958,035 字节，SHA256 `a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`
-- 内存引导：`zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`，19,039,880 字节，SHA256 `5731dec46b234916b00f1236206958348690d2ba3f130bcdce2c6c22fba2b15a`
-- 配置/元数据：`configs/g7615v2-maofan-ledfix-20261225.config`、`configs/g7615v2-maofan-ledfix-20261225.buildinfo`
+- 固件（历史发布文件名）：`zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`，19,958,035 字节，SHA256 `a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`；新命名：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin`
+- 内存引导：`zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`，19,039,880 字节，SHA256 `5731dec46b234916b00f1236206958348690d2ba3f130bcdce2c6c22fba2b15a`；新命名：`zwrt-zte_g7615v2-initramfs-v1.0.itb`
+- 配置/元数据：`configs/g7615v2-maofan-ledfix-v1.0.config`、`configs/g7615v2-maofan-ledfix-v1.0.buildinfo`
 - 系统版本：`ZWRT 25.12-SNAPSHOT r0-dcf957a0`
 
 ## 上游提交与参考
 
 | 项目 | 链接 / 提交 | 说明 |
 | --- | --- | --- |
-| 上游基线 | [`fxfall/ZWRT@c5764c3e`](https://github.com/fxfall/ZWRT/commit/c5764c3e) | 当前 20261228 固件基础版本 |
-| 上一版基线 | [`fxfall/ZWRT@dcf957a0`](https://github.com/fxfall/ZWRT/commit/dcf957a0) | 20261225 固件基础版本（backup 分支） |
+| 上游基线 | [`fxfall/ZWRT@c5764c3e`](https://github.com/fxfall/ZWRT/commit/c5764c3e) | 当前 v2.0 固件基础版本 |
+| 上一版基线 | [`fxfall/ZWRT@dcf957a0`](https://github.com/fxfall/ZWRT/commit/dcf957a0) | v1.0 固件基础版本 |
 | Issue #414 | [`fxfall/ZWRT#414`](https://github.com/fxfall/ZWRT/issues/414) | G7615V2 DTS 灯位与 PCB 不符：电源/无线互换、WPS 双批次引脚、光接入/光下联缺失 |
 | PR #583 | [`fxfall/ZWRT#583`](https://github.com/fxfall/ZWRT/pull/583) | 面板 LED 修复提交；PR 已关闭，上游 cherry-pick `a42384d7a5` 的 ZX279201 MFD GPIO 方向位修复与 DTS `led-fttr`；本地保留 power/wlan 互换、WPS GPIO0.6 修复与 `zte-wlan-led` 服务 |
 | PR #535 | [`fxfall/ZWRT#535`](https://github.com/fxfall/ZWRT/pull/535)，提交 `5b22dc72` | `zte-fttrd` 静态 DBA BWmap 恢复；当前 `zte-fttrd 1.0.0-r35` 已包含 |
