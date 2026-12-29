@@ -6,17 +6,17 @@
 
 ## 最终固件包
 
-**`maofan-ledfix-20261225`**
+**`v1.0`**（旧版 legacy mesh 固件线；历史发布标识为 `maofan-ledfix-20261225`）
 
 - Release：[`v2026.12.25-g7615v2-maofan-ledfix`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v2026.12.25-g7615v2-maofan-ledfix)
-- 固件文件：`zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`
+- 固件文件：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin`（历史已发布资产名为 `zwrt-g7615v2-legacy-mesh-woeon-t3r77-v2serdes-maofan-ledfix-20261225-squashfs-sysupgrade.bin`）
 - 固件大小：19,958,035 字节
 - 固件 SHA256：`a538577e9149ff021c0d547976a513706a627dfc1d357165fb0bec21599570c3`
-- 内存引导文件：`zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`
+- 内存引导文件：`zwrt-zte_g7615v2-initramfs-v1.0.itb`（历史已发布资产名为 `zwrt-zte-zx279133-zte_g7615v2-initramfs.itb`）
 - 内存引导大小：19,039,880 字节
 - 内存引导 SHA256：`5731dec46b234916b00f1236206958348690d2ba3f130bcdce2c6c22fba2b15a`
-- 校验文件：`sha256sums-maofan-ledfix-20261225.txt`
-- Manifest：`manifest-maofan-ledfix-20261225.txt`
+- 校验文件：`sha256sums-v1.0.txt`
+- Manifest：`manifest-v1.0.txt`
 - 系统版本：`ZWRT 25.12-SNAPSHOT r0-dcf957a0`
 
 > 原厂新机首刷需同时使用 `initramfs.itb`（TFTP 内存启动、验证和备份）与 `squashfs-sysupgrade.bin`（正式写入 mtd6/mtd7）；`initramfs.itb` 不用于日常升级。
@@ -28,7 +28,7 @@
 - **G7615V2 面板 LED 修复**：电源/无线灯 GPIO 互换修复、`绿色:internet` 宽带灯、`绿色:fttr` 光下联灯（ZX279201 GPIO1，低电平点亮）、ZX279201 MFD GPIO 方向位修复；新增 `zte-pon-led`（光纤接入）、`zte-internet-led`（宽带）、`zte-wlan-led`（无线）运行时服务；WPS 配对灯由 `zte-meshd` 在按键/配对时驱动；复用旧 `green:pon` 配置自动迁移到 `green:internet`
 - **Maofan 主题 1.3.3 适配**：PON 状态卡片兼容中兴 `pon` / `pon.1098`；修复 `pon.uc` 数据接口读取与 `snapshot.uc` 从猫客户端识别（通过 `zte.mesh status` 与 `client_alias` 补全频段/信号/备注）；看板连接数卡片改为“实时连接”，去掉 `/ 81,920` 与进度条；登录页壁纸默认“内置纯流体渐变”；移除 Bootstrap、BootstrapDark、BootstrapLight 三套自带主题；固件默认主题设为 Maofan；升级后自动刷新 LuCI 静态资源版本，避免浏览器缓存旧脚本
 - `luci-app-prism 2.0.0-r20`（编译包仅保留上游默认模板，不包含个人订阅配置）
-- `zte_woe_en=1`（WOE on + RX BA 256）
+- `zte_woe_en=1`（WOE on + RX BA 256，上游默认能力）
 - 旧 Mesh 页面与 FTTR 合并显示修复（`g7615v2-mesh-ui-fix.patch`）
 
 ## 上游提交与参考
@@ -47,15 +47,15 @@
 
 ## 开发仓库与 dev2 同步
 
-`notCoder001/zwrt-g7615v2` 现在是完整开发仓库，只有 `main` 一个分支，Git 跟踪的文件和目录与 dev2 的 `/root/zwrt-build/ZWRT` 保持一致：
+`notCoder001/zwrt-g7615v2` 是完整开发仓库，老固件线使用 `v1.0` 分支（`v2.0` 为 zmesh 主线），Git 跟踪的文件和目录与 dev2 的 `/root/zwrt-build/ZWRT` 保持一致：
 
 - 完整源码基于上游 `dcf957a0`，并包含本项目的全部本地定制改动
-- 构建配置：`configs/g7615v2-maofan-ledfix-20261225.config`
-- 构建元数据：`configs/g7615v2-maofan-ledfix-20261225.buildinfo`
+- 构建配置：`configs/g7615v2-maofan-ledfix-v1.0.config`
+- 构建元数据：`configs/g7615v2-maofan-ledfix-v1.0.buildinfo`
 - 已核对：dev2 构建产物与 Release 中的 sysupgrade 和 initramfs SHA256 完全一致
 - 构建产物、`.config`、签名私钥等本地生成内容不进入 Git
 
-日常开发直接同步到本仓库 `main`；`notCoder001/ZWRT` fork 只在向 `fxfall/ZWRT` 提交 PR 时创建临时分支使用。
+日常开发直接同步到本仓库 `v1.0` 分支；`notCoder001/ZWRT` fork 只在向 `fxfall/ZWRT` 提交 PR 时创建临时分支使用。
 
 ## FTTR 组网实现
 
@@ -99,6 +99,7 @@ ZTE G7615V2（主猫 / 下行 mini-OLT）
 ## 仓库说明
 
 - 仓库只保留一个发布固件包（含内存引导文件、正式固件与对应校验文件），二进制仅通过 GitHub Release 提供，不提交到 Git。
+- 构建完成后执行 `scripts/rename-firmware.sh v1.0`，会输出 `zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin` 与 `zwrt-zte_g7615v2-initramfs-v1.0.itb`，并在 `release-assets/` 生成发布用资产。
 - 仓库是完整开发仓库，跟踪完整源码、`README.md` 与发布工作流；`PROGRESS.md`、`RELEASE_NOTES.md`、构建与排查记录等其他 Markdown 文件仅在本地保留与更新，不推送仓库。
 - 设备密码、私钥、个人配置不进入仓库与固件镜像。
 
