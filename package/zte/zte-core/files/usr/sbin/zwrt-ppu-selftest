@@ -1,0 +1,763 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# ZWRT Unified NNP Bare-Metal NPU Onboard Self-Test (`nnp`)
+# Verifies `/dev/nnp`, `/sys/kernel/debug/nnp/*`, BMU
+# watermark (>= 7968 & steady-state delta == 0), `nnp-ctl`, 7-package split
+# ELFs, PON/L2BR/FTTR/WOE/USB/SEC/peripheral and hardware flowtable share.
+
+set -u
+
+MODE="all"
+LIVE_TRAFFIC=0
+TOGGLE_TEST=0
+JSON_OUT=0
+EXPLICIT_MODE=0
+BMU_MIN_FREE="${ZWRT_SELFTEST_BMU_MIN:-7968}"
+FT_HW_SCAN_MAX="${ZWRT_SELFTEST_FT_SCAN_MAX:-4096}"
+ENCAPLIMIT_BAD=""
+FT_JSON='{"available":false}'
+
+usage() {
+	cat <<'EOF'
+Usage: zwrt-ppu-selftest [OPTIONS]
+
+ZWRT NNP NPU Self-Test (supports ZX279133 & ZX279132)
+
+Options:
+  --all           Run full hardware, BMU, debugfs and flowtable checks (default)
+  --quick         Read-only fast inspection (no live ping or SQM reload)
+  --live-traffic  Generate brief gateway ping traffic to verify BMU return-to-0
+  --toggle-test   Exercise SQM policy reload if sqm-npu is enabled
+  --json          Emit single-line machine-readable JSON report
+  -h, --help      Show this help message
+EOF
+}
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--all)
+		MODE="all"
+		LIVE_TRAFFIC=1
+		TOGGLE_TEST=1
+		EXPLICIT_MODE=1
+		;;
+	--quick)
+		MODE="quick"
+		LIVE_TRAFFIC=0
+		TOGGLE_TEST=0
+		EXPLICIT_MODE=1
+		;;
+	--live-traffic)
+		LIVE_TRAFFIC=1
+		EXPLICIT_MODE=1
+		;;
+	--toggle-test)
+		TOGGLE_TEST=1
+		EXPLICIT_MODE=1
+		;;
+	--json)
+		JSON_OUT=1
+		;;
+	-h|--help)
+		usage
+		exit 0
+		;;
+	*)
+		echo "Unknown option: $1" >&2
+		usage >&2
+		exit 2
+		;;
+	esac
+	shift
+done
+
+if [ "$EXPLICIT_MODE" -eq 0 ]; then
+	if [ "$JSON_OUT" -eq 0 ]; then
+		MODE="all"
+		LIVE_TRAFFIC=1
+		TOGGLE_TEST=1
+	else
+		MODE="quick"
+	fi
+fi
+
+PASS_CNT=0
+FAIL_CNT=0
+SKIP_CNT=0
+JSON_ITEMS=""
+
+json_escape() {
+	printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr '\n\r\t' '   '
+}
+
+record_result() {
+	_dom="$1"
+	_st="$2"
+	_msg="$3"
+	case "$_st" in
+	PASS) PASS_CNT=$((PASS_CNT + 1)) ;;
+	FAIL) FAIL_CNT=$((FAIL_CNT + 1)) ;;
+	SKIP) SKIP_CNT=$((SKIP_CNT + 1)) ;;
+	esac
+	if [ "$JSON_OUT" -eq 0 ]; then
+		printf '[%-4s] %-28s %s\n' "$_st" "$_dom" "$_msg"
+	fi
+	_edom=$(json_escape "$_dom")
+	_emsg=$(json_escape "$_msg")
+	_item="{\"domain\":\"$_edom\",\"status\":\"$_st\",\"detail\":\"$_emsg\"}"
+	if [ -z "$JSON_ITEMS" ]; then
+		JSON_ITEMS="$_item"
+	else
+		JSON_ITEMS="$JSON_ITEMS,$_item"
+	fi
+}
+
+kv_get() {
+	printf '%s\n' "$1" | awk -v k="$2" '{
+		for (i = 1; i <= NF; i++) {
+			if (index($i, k "=") == 1) {
+				print substr($i, length(k) + 2)
+				exit
+			}
+		}
+	}'
+}
+
+is_uint() {
+	case "${1:-}" in
+	''|*[!0-9]*) return 1 ;;
+	*) return 0 ;;
+	esac
+}
+
+DBG="/sys/kernel/debug"
+if [ -d "$DBG" ] && ! grep -q " $DBG " /proc/mounts 2>/dev/null; then
+	mount -t debugfs debugfs "$DBG" 2>/dev/null || true
+fi
+V2DBG="$DBG/nnp"
+V2DEV="/dev/nnp"
+
+# Auto-detect hardware & ZWRT NNP profile
+BOARD_NAME="unknown"
+[ -r /tmp/sysinfo/board_name ] && BOARD_NAME=$(cat /tmp/sysinfo/board_name 2>/dev/null)
+MODEL_STR="unknown"
+[ -r /proc/device-tree/model ] && MODEL_STR=$(tr -d '\0' </proc/device-tree/model 2>/dev/null)
+DISTRO_VER="ZWRT"
+if [ -r /etc/os-release ]; then
+	_pn=$(sed -n 's/^PRETTY_NAME="\([^"]*\)"/\1/p' /etc/os-release 2>/dev/null | head -n 1)
+	[ -n "$_pn" ] && DISTRO_VER="$_pn"
+fi
+
+DT_ROOT="/sys/firmware/devicetree/base"
+[ -d "$DT_ROOT" ] || DT_ROOT="/proc/device-tree"
+
+SOC_TYPE="zx279133"
+if grep -qi "zx279132" /proc/device-tree/compatible 2>/dev/null; then
+	SOC_TYPE="zx279132"
+fi
+
+PORT_ARCH="direct-onu"
+if [ -d /sys/module/zx279133_rtl8372n ] || grep -q "rtl8372" /proc/device-tree/compatible 2>/dev/null || \
+   echo "$BOARD_NAME" | grep -Eq "sr1010"; then
+	PORT_ARCH="dsa-rtl8372n"
+elif [ -e "$DT_ROOT/soc/ethernet@19000000/zte,companion-port" ] || \
+     [ -e "$DT_ROOT/soc/nppt@19000000/zte,companion-port" ] || \
+     find "$DT_ROOT" -maxdepth 4 -name 'zte,companion-port' 2>/dev/null | grep -q .; then
+	PORT_ARCH="zx201-companion"
+fi
+
+WIFI_CLASS="0-woe"
+if [ -e "$DT_ROOT/soc/ethernet@19000000/zte,woe-ext-desc-32b" ] || \
+   [ -e "$DT_ROOT/soc/nppt@19000000/zte,woe-ext-desc-32b" ] || \
+   find "$DT_ROOT" -maxdepth 4 -name 'zte,woe-ext-desc-32b' 2>/dev/null | grep -q .; then
+	WIFI_CLASS="ath12k-qcn9224"
+elif lsmod 2>/dev/null | grep -Eq "^(mt7915e|mt7996e) "; then
+	WIFI_CLASS="mt76-woe"
+elif [ -r "$V2DBG/woe" ] && ! grep -q "ops=none" "$V2DBG/woe" 2>/dev/null; then
+	WIFI_CLASS="v2-woe"
+fi
+
+HAS_PON=0
+if [ -d /sys/class/net/pon ] || [ -c /dev/zte-pon ]; then
+	HAS_PON=1
+elif [ -r "$V2DBG/pon_status" ] && grep -q "pon_hw=1" "$V2DBG/pon_status" 2>/dev/null; then
+	HAS_PON=1
+elif [ -r "$V2DBG/status" ] && grep -Eq "pon:.*present=1" "$V2DBG/status" 2>/dev/null; then
+	HAS_PON=1
+fi
+
+HAS_USB=0
+if [ -r "$V2DBG/usb" ] && ! grep -q "ops=none" "$V2DBG/usb" 2>/dev/null; then
+	HAS_USB=1
+fi
+
+HAS_SEC=0
+if [ -c /dev/zx279133-sec ] || grep -qi "zx279133" /proc/crypto 2>/dev/null; then
+	HAS_SEC=1
+fi
+
+HAS_PERIPH=0
+if [ -c /dev/peripheral ]; then
+	HAS_PERIPH=1
+fi
+
+if [ "$JSON_OUT" -eq 0 ]; then
+	echo "========================================================================"
+	echo " $DISTRO_VER NNP Bare-Metal NPU Onboard Self-Test ($MODE)"
+	echo " Board: $BOARD_NAME ($MODEL_STR)"
+	echo " Profile: soc=$SOC_TYPE arch=$PORT_ARCH wifi=$WIFI_CLASS pon=$HAS_PON usb=$HAS_USB sec=$HAS_SEC periph=$HAS_PERIPH"
+	echo "========================================================================"
+fi
+
+DMESG_BUF=$(dmesg 2>/dev/null || true)
+
+V2_NODES="status hw_snapshot probe_hw_diag me_stats ft_stats ext_hooks pon_status pon_hw_regs qos sqm tm flows l2br fttr_fdb wanid woe usb"
+
+# 1. NNP core module, /dev/nnp, 17 debugfs nodes & nnp-ctl
+test_1_v2_core_cdev() {
+	if [ ! -d /sys/module/nnp ] && ! lsmod 2>/dev/null | grep -q "^nnp "; then
+		record_result "1.nnp-core-cdev" "FAIL" "nnp kernel module not loaded"
+		return
+	fi
+	if [ ! -c "$V2DEV" ]; then
+		record_result "1.nnp-core-cdev" "FAIL" "$V2DEV char device missing"
+		return
+	fi
+	if [ ! -d "$V2DBG" ]; then
+		record_result "1.nnp-core-cdev" "FAIL" "$V2DBG debugfs directory missing"
+		return
+	fi
+
+	_missing=""
+	_present=0
+	for _n in $V2_NODES; do
+		if [ -r "$V2DBG/$_n" ]; then
+			_present=$((_present + 1))
+		else
+			_missing="$_missing $_n"
+		fi
+	done
+	if [ -n "$_missing" ]; then
+		record_result "1.nnp-core-cdev" "FAIL" "missing debugfs nodes:$_missing"
+		return
+	fi
+
+	_st=$(cat "$V2DBG/status" 2>/dev/null || true)
+	_fw=$(kv_get "$_st" fw_loaded)
+	_hw=$(kv_get "$_st" hw_ready)
+	_chip=$(kv_get "$_st" chip)
+	_endpc=$(kv_get "$_st" end_pc)
+	_feat=$(kv_get "$_st" feat)
+
+	_ctl_note="nnp-ctl=absent"
+	_ctl_bin=""
+	if [ -x /usr/sbin/nnp-ctl ]; then
+		_ctl_bin="/usr/sbin/nnp-ctl"
+	elif command -v nnp-ctl >/dev/null 2>&1; then
+		_ctl_bin=$(command -v nnp-ctl)
+	fi
+	if [ -n "$_ctl_bin" ]; then
+		if "$_ctl_bin" status --status-file "$V2DBG/status" >/dev/null 2>&1 && \
+		   "$_ctl_bin" hw-snapshot --snapshot-file "$V2DBG/hw_snapshot" >/dev/null 2>&1; then
+			_ctl_note="nnp-ctl=ok"
+		else
+			record_result "1.nnp-core-cdev" "FAIL" "nnp-ctl failed reading $V2DBG/{status,hw_snapshot}"
+			return
+		fi
+	fi
+
+	if [ "${_fw:-0}" != "1" ] || [ "${_hw:-0}" != "1" ]; then
+		record_result "1.nnp-core-cdev" "FAIL" "NNP not ready (fw_loaded=${_fw:-?} hw_ready=${_hw:-?} chip=${_chip:-?})"
+		return
+	fi
+	record_result "1.nnp-core-cdev" "PASS" "nnp + $V2DEV + ${_present}/17 debugfs nodes ok (chip=${_chip:-?} end_pc=${_endpc:-?} feat=${_feat:-?} $_ctl_note)"
+}
+
+# 2. V2 Wi-Fi WOE offload hooks
+test_2_v2_wifi_woe() {
+	if [ ! -r "$V2DBG/woe" ]; then
+		record_result "2.v2-wifi-woe" "FAIL" "$V2DBG/woe unreadable"
+		return
+	fi
+	_w=$(cat "$V2DBG/woe" 2>/dev/null || true)
+	_ops=$(kv_get "$_w" ops)
+	_en=$(kv_get "$_w" enabled)
+	_stas=$(kv_get "$_w" hw_stas)
+	_st_woe=$(kv_get "$(cat "$V2DBG/status" 2>/dev/null || true)" woe)
+
+	if [ "$WIFI_CLASS" = "0-woe" ]; then
+		record_result "2.v2-wifi-woe" "PASS" "0-woe board idle clean (ops=${_ops:-none} enabled=${_en:-0} hw_stas=${_stas:-0})"
+		return
+	fi
+	record_result "2.v2-wifi-woe" "PASS" "wifi=$WIFI_CLASS ops=${_ops:-none} enabled=${_en:-0} hw_stas=${_stas:-0} fw_woe=${_st_woe:-0}"
+}
+
+encaplimit_offenders() {
+	command -v uci >/dev/null 2>&1 || return 0
+	uci -q show network 2>/dev/null | awk -F'=' '
+		function val(s) {
+			gsub(/^'\''|'\''$/, "", s)
+			return s
+		}
+		{
+			k = $1
+			v = val($2)
+			n = split(k, p, ".")
+			if (n == 2 && v == "interface") {
+				sec[p[2]] = 1
+			} else if (n == 3) {
+				opt[p[2] "." p[3]] = v
+			}
+		}
+		END {
+			for (s in sec) {
+				pr = opt[s ".proto"]
+				if (pr == "dslite" || pr == "map" || pr == "ipip6") {
+					ev = opt[s ".encaplimit"]
+					if (ev ~ /^[0-9]+$/)
+						printf "%s.encaplimit=%s ", s, ev
+				} else if (pr == "dhcpv6") {
+					for (i = 1; i <= 2; i++) {
+						k = (i == 1) ? "encaplimit_dslite" : "encaplimit_map"
+						ev = opt[s "." k]
+						if (ev ~ /^[0-9]+$/)
+							printf "%s.%s=%s ", s, k, ev
+					}
+				}
+			}
+		}
+	' | sed 's/ $//'
+}
+
+# 3. WAN port topology & 4in6 encaplimit check
+test_3_v2_wanid_acl() {
+	ENCAPLIMIT_BAD=$(encaplimit_offenders)
+	if [ ! -r "$V2DBG/wanid" ]; then
+		record_result "3.v2-wanid-encaplimit" "FAIL" "$V2DBG/wanid unreadable"
+		return
+	fi
+	_wd=$(cat "$V2DBG/wanid" 2>/dev/null || true)
+	_wen=$(kv_get "$_wd" wan_enable)
+	_wmask=$(kv_get "$_wd" wan_mask)
+	_wpon=$(kv_get "$_wd" has_pon)
+	_wcnt=$(kv_get "$_wd" count)
+	_st=$(cat "$V2DBG/status" 2>/dev/null || true)
+	_ppp=$(kv_get "$_st" ppp)
+	_acl=$(kv_get "$_st" acl)
+
+	if [ -n "$ENCAPLIMIT_BAD" ]; then
+		record_result "3.v2-wanid-encaplimit" "FAIL" "4in6 encaplimit numeric ($ENCAPLIMIT_BAD); set ignore (wan_mask=${_wmask:-?})"
+		return
+	fi
+	record_result "3.v2-wanid-encaplimit" "PASS" "wan_enable=${_wen:-0} wan_mask=${_wmask:-0x0} has_pon=${_wpon:-0} count=${_wcnt:-0} ppp=${_ppp:-0} acl=${_acl:-0} encaplimit=ok"
+}
+
+read_bmu_free() {
+	_bf=""
+	if [ -r "$V2DBG/tm" ]; then
+		_bf=$(kv_get "$(cat "$V2DBG/tm" 2>/dev/null || true)" bmu_free)
+	fi
+	if ! is_uint "$_bf" && [ -r "$V2DBG/hw_snapshot" ]; then
+		_bf=$(kv_get "$(cat "$V2DBG/hw_snapshot" 2>/dev/null || true)" bmu_free)
+	fi
+	if ! is_uint "$_bf" && [ -r "$V2DBG/me_stats" ]; then
+		_bf=$(sed -n 's/.*"bmu_free_buffers":\([0-9][0-9]*\).*/\1/p' "$V2DBG/me_stats" 2>/dev/null | head -n 1)
+	fi
+	printf '%s' "$_bf"
+}
+
+read_bmu_total() {
+	_bt=""
+	if [ -r "$V2DBG/tm" ]; then
+		_bt=$(kv_get "$(cat "$V2DBG/tm" 2>/dev/null || true)" bmu_total)
+	fi
+	if ! is_uint "$_bt" && [ -r "$V2DBG/me_stats" ]; then
+		_bt=$(sed -n 's/.*"bmu_capacity":\([0-9][0-9]*\).*/\1/p' "$V2DBG/me_stats" 2>/dev/null | head -n 1)
+	fi
+	printf '%s' "$_bt"
+}
+
+bmu_sample_steady() {
+	_s1=$(read_bmu_free)
+	sleep 1
+	_s2=$(read_bmu_free)
+	if ! is_uint "$_s1" || ! is_uint "$_s2"; then
+		printf 'err 0 0'
+		return 1
+	fi
+	_d=$((_s2 - _s1))
+	if [ "$_d" -ne 0 ]; then
+		sleep 1
+		_s1="$_s2"
+		_s2=$(read_bmu_free)
+		is_uint "$_s2" || { printf 'err 0 0'; return 1; }
+		_d=$((_s2 - _s1))
+	fi
+	printf '%s %s %s' "$_s2" "$_d" "$_s1"
+	[ "$_d" -eq 0 ]
+}
+
+# 4. BMU pool watermark (>= 7968 & steady-state delta == 0), TM, flows & probe diag
+test_4_v2_bmu_tm_flows() {
+	if [ ! -r "$V2DBG/tm" ] || [ ! -r "$V2DBG/flows" ] || [ ! -r "$V2DBG/hw_snapshot" ]; then
+		record_result "4.v2-bmu-tm-flows" "FAIL" "$V2DBG/{tm,flows,hw_snapshot} missing"
+		return
+	fi
+
+	_b0=$(read_bmu_free)
+	_btot=$(read_bmu_total)
+	if ! is_uint "$_b0"; then
+		record_result "4.v2-bmu-tm-flows" "FAIL" "unable to parse bmu_free from $V2DBG/{tm,hw_snapshot,me_stats}"
+		return
+	fi
+
+	_ping_note=""
+	if [ "$LIVE_TRAFFIC" -eq 1 ]; then
+		_gw=$(ip route 2>/dev/null | awk '/^default/ {print $3; exit}')
+		if [ -n "$_gw" ]; then
+			ping -c 3 -W 1 "$_gw" >/dev/null 2>&1 || true
+			_ping_note=" gw_ping=$_gw"
+		fi
+	fi
+
+	_steady=$(bmu_sample_steady || true)
+	_bf=$(printf '%s' "$_steady" | awk '{print $1}')
+	_delta=$(printf '%s' "$_steady" | awk '{print $2}')
+
+	_snap=$(cat "$V2DBG/hw_snapshot" 2>/dev/null || true)
+	_snap_delta=$(kv_get "$_snap" bmu_free_delta)
+	_fl=$(cat "$V2DBG/flows" 2>/dev/null || true)
+	_fl_act=$(kv_get "$_fl" total_active)
+	if ! is_uint "$_fl_act"; then
+		_fl_za=$(kv_get "$_fl" zcam_active)
+		_fl_da=$(kv_get "$_fl" ddr_active)
+		is_uint "$_fl_za" || _fl_za=0
+		is_uint "$_fl_da" || _fl_da=0
+		_fl_act=$((_fl_za + _fl_da))
+	fi
+	_fl_quo=$(kv_get "$_fl" quota)
+	if [ "$(kv_get "$_fl" ddr_en)" = "1" ] && [ -r "$V2DBG/ft_stats" ]; then
+		_fl_ddr_max=$(kv_get "$(cat "$V2DBG/ft_stats" 2>/dev/null || true)" ddr_max)
+		is_uint "$_fl_ddr_max" && [ "$_fl_ddr_max" -gt 0 ] && _fl_quo="$_fl_ddr_max"
+	elif [ -z "$_fl_quo" ] && [ -r "$V2DBG/ft_stats" ]; then
+		_fl_quo=$(kv_get "$(cat "$V2DBG/ft_stats" 2>/dev/null || true)" ddr_max)
+	fi
+	_diag=$(head -n 1 "$V2DBG/probe_hw_diag" 2>/dev/null || true)
+	_me_idle=$(sed -n 's/.*"me_not_idle_mask":"\([^"]*\)".*/\1/p' "$V2DBG/me_stats" 2>/dev/null | head -n 1)
+
+	if ! is_uint "$_bf"; then
+		record_result "4.v2-bmu-tm-flows" "FAIL" "BMU sample failed"
+		return
+	fi
+	if [ "$_bf" -lt "$BMU_MIN_FREE" ]; then
+		record_result "4.v2-bmu-tm-flows" "FAIL" "bmu_free=$_bf < min=$BMU_MIN_FREE (total=${_btot:-?} delta=$_delta)"
+		return
+	fi
+	if [ "$_delta" -ne 0 ]; then
+		record_result "4.v2-bmu-tm-flows" "FAIL" "BMU steady-state delta=$_delta != 0 (bmu_free=$_bf total=${_btot:-?})"
+		return
+	fi
+	record_result "4.v2-bmu-tm-flows" "PASS" "bmu_free=$_bf/${_btot:-?} (>=${BMU_MIN_FREE}) delta=0 snap_delta=${_snap_delta:-0} flows=${_fl_act:-0}/${_fl_quo:-?} me_mask=${_me_idle:-?} diag=${_diag%% *}$_ping_note"
+}
+
+# 5. PON / OMCI / SerDes hardware status
+test_5_v2_pon_omci() {
+	if [ "$HAS_PON" -eq 0 ]; then
+		record_result "5.v2-pon-omci-serdes" "SKIP" "non-PON board ($BOARD_NAME)"
+		return
+	fi
+	if [ ! -r "$V2DBG/pon_status" ] || [ ! -r "$V2DBG/pon_hw_regs" ]; then
+		record_result "5.v2-pon-omci-serdes" "FAIL" "$V2DBG/{pon_status,pon_hw_regs} missing on PON board"
+		return
+	fi
+	_ps=$(cat "$V2DBG/pon_status" 2>/dev/null || true)
+	_pr=$(cat "$V2DBG/pon_hw_regs" 2>/dev/null || true)
+	_mode=$(kv_get "$_ps" mode)
+	_st=$(kv_get "$_ps" onu_state)
+	_svc=$(kv_get "$_ps" service_ready)
+	_orx=$(kv_get "$_ps" omci_rx)
+	_otx=$(kv_get "$_ps" omci_tx)
+	_top00=$(kv_get "$_pr" pon_top_00)
+	_s00=$(kv_get "$_pr" serdes_00)
+	_pon_dev="absent"
+	[ -c /dev/zte-pon ] && _pon_dev="present"
+
+	if printf '%s\n' "$DMESG_BUF" | grep -Eqi "omci.*(fifo.*overflow|tx.*stall|fatal)"; then
+		record_result "5.v2-pon-omci-serdes" "FAIL" "OMCI FIFO/stall errors in dmesg (state=${_st:-?} omci=${_orx:-0}/${_otx:-0})"
+		return
+	fi
+	record_result "5.v2-pon-omci-serdes" "PASS" "zte-pon=$_pon_dev mode=${_mode:-?} state=${_st:-?} svc=${_svc:-0} omci_rx/tx=${_orx:-0}/${_otx:-0} top00=${_top00:-?} serdes00=${_s00:-?}"
+}
+
+# 6. L2 bridge FDB, FTTR FDB & switch/GE port topology
+test_6_v2_l2br_fttr() {
+	if [ ! -r "$V2DBG/l2br" ] || [ ! -r "$V2DBG/fttr_fdb" ]; then
+		record_result "6.v2-l2br-fttr-ports" "FAIL" "$V2DBG/{l2br,fttr_fdb} unreadable"
+		return
+	fi
+	_l2=$(cat "$V2DBG/l2br" 2>/dev/null || true)
+	_ft=$(cat "$V2DBG/fttr_fdb" 2>/dev/null || true)
+	_fdb=$(kv_get "$_l2" l2_fdb_installed)
+	_ev=$(kv_get "$_l2" fdb_lru_evictions)
+	_fn=$(kv_get "$_l2" fttr_nodes)
+	_ftn=$(kv_get "$_ft" fttr_nodes_installed)
+
+	_arch_note="arch=$PORT_ARCH"
+	if [ "$PORT_ARCH" = "dsa-rtl8372n" ]; then
+		if [ -d /sys/module/zx279133_rtl8372n ] || ls /sys/class/net/*/phys_switch_id >/dev/null 2>&1; then
+			_arch_note="dsa-rtl8372n=ok"
+		else
+			record_result "6.v2-l2br-fttr-ports" "FAIL" "DSA switch driver not active on $BOARD_NAME"
+			return
+		fi
+	fi
+	record_result "6.v2-l2br-fttr-ports" "PASS" "$_arch_note l2_fdb=${_fdb:-0} lru_evict=${_ev:-0} fttr_nodes=${_fn:-${_ftn:-0}}"
+}
+
+# 7. QoS/SQM debugfs & 7-package split ELFs
+test_7_v2_sqm_userland() {
+	if [ ! -r "$V2DBG/qos" ] || [ ! -r "$V2DBG/sqm" ]; then
+		record_result "7.v2-sqm-qos-userland" "FAIL" "$V2DBG/{qos,sqm} unreadable"
+		return
+	fi
+	_qs=$(cat "$V2DBG/qos" 2>/dev/null || true)
+	_sq=$(cat "$V2DBG/sqm" 2>/dev/null || true)
+	_qf=$(kv_get "$_qs" flags)
+	_qsh=$(kv_get "$_qs" shapers)
+	_qsc=$(kv_get "$_qs" scheds)
+	_qpl=$(kv_get "$_qs" plcr_meters)
+	_dscp=$(kv_get "$_sq" sqm_dscp_configured)
+
+	if [ -L /usr/sbin/zte-client-limits ]; then
+		record_result "7.v2-sqm-qos-userland" "FAIL" "/usr/sbin/zte-client-limits must be standalone ELF, not symlink"
+		return
+	fi
+
+	_miss=""
+	for _bin in /usr/sbin/sqm-npu-ctl /usr/sbin/sqm-npu-autorate /usr/sbin/npu-qos \
+		    /usr/sbin/zte-client-limits /usr/sbin/zte-wan-ports /usr/sbin/zte-core; do
+		[ -x "$_bin" ] || _miss="$_miss $(basename "$_bin")"
+	done
+	if [ -n "$_miss" ]; then
+		record_result "7.v2-sqm-qos-userland" "FAIL" "missing split ELFs:$_miss"
+		return
+	fi
+
+	_reload_note=""
+	if [ "$TOGGLE_TEST" -eq 1 ] && [ -x /etc/init.d/sqm-npu ]; then
+		if [ "$(uci -q get sqm-npu.wan.enabled 2>/dev/null || echo 0)" = "1" ]; then
+			if /etc/init.d/sqm-npu reload >/dev/null 2>&1; then
+				_reload_note=" sqm_reload=ok"
+			else
+				record_result "7.v2-sqm-qos-userland" "FAIL" "/etc/init.d/sqm-npu reload failed"
+				return
+			fi
+		fi
+	fi
+
+	record_result "7.v2-sqm-qos-userland" "PASS" "6 ELFs ok qos(flags=${_qf:-0x0} shapers=${_qsh:-0} scheds=${_qsc:-0} plcr=${_qpl:-0}) sqm(dscp=${_dscp:-0})$_reload_note"
+}
+
+# 8. Controlled PPU extension hooks & TUN/tap path
+test_8_v2_ext_hooks_tun() {
+	if [ ! -r "$V2DBG/ext_hooks" ]; then
+		record_result "8.v2-ext-hooks-tun" "FAIL" "$V2DBG/ext_hooks unreadable"
+		return
+	fi
+	_eh=$(cat "$V2DBG/ext_hooks" 2>/dev/null || true)
+	_rdy=$(kv_get "$_eh" ready)
+	_pool=$(kv_get "$_eh" pool)
+	_tot=$(kv_get "$_eh" total_slots)
+	_free=$(kv_get "$_eh" free_slots)
+	_act=$(kv_get "$_eh" active)
+	_st=$(cat "$V2DBG/status" 2>/dev/null || true)
+	_tap=$(kv_get "$_st" tap)
+	_vxl=$(kv_get "$_st" vxlan)
+	_fip=$(kv_get "$_st" fakeip)
+
+	if [ "${_rdy:-0}" != "1" ]; then
+		record_result "8.v2-ext-hooks-tun" "FAIL" "ext_hooks pool not ready (ready=${_rdy:-0} pool=${_pool:-?})"
+		return
+	fi
+	record_result "8.v2-ext-hooks-tun" "PASS" "ext_hooks ready=1 pool=${_pool:-?} slots=${_free:-?}/${_tot:-?} active=${_act:-0} tap=${_tap:-0} vxlan=${_vxl:-0} fakeip=${_fip:-0}"
+}
+
+# 9. USB NPU hook, BTTL SEC (/dev/zx279133-sec) & /dev/peripheral
+test_9_v2_usb_sec_periph() {
+	if [ ! -r "$V2DBG/usb" ]; then
+		record_result "9.v2-usb-sec-periph" "FAIL" "$V2DBG/usb unreadable"
+		return
+	fi
+	_u=$(cat "$V2DBG/usb" 2>/dev/null || true)
+	_uops=$(kv_get "$_u" ops)
+	_sec_dev="absent"
+	[ -c /dev/zx279133-sec ] && _sec_dev="present"
+	_sec_algs=$(grep -ci "zx279133" /proc/crypto 2>/dev/null || echo 0)
+	_periph="absent"
+	[ -c /dev/peripheral ] && _periph="present"
+
+	record_result "9.v2-usb-sec-periph" "PASS" "usb_ops=${_uops:-none} sec_dev=$_sec_dev sec_algs=$_sec_algs peripheral=$_periph"
+}
+
+# 10. V2 hardware flowtable (`ft_stats`) & netfilter flowtable HW share
+test_10_v2_flowtable_hw() {
+	if [ ! -r "$V2DBG/ft_stats" ]; then
+		record_result "10.flowtable-hw-share" "FAIL" "$V2DBG/ft_stats unreadable"
+		return
+	fi
+	_ft=$(cat "$V2DBG/ft_stats" 2>/dev/null || true)
+	_ft_en=$(kv_get "$_ft" enabled)
+	_v4=$(kv_get "$_ft" active_v4)
+	_v6e=$(kv_get "$_ft" active_v6_exact)
+	_v6n=$(kv_get "$_ft" active_v6_napt66)
+	_zcam=$(kv_get "$_ft" zcam_total)
+	_cuck=$(kv_get "$_ft" cuckoo)
+	_coll=$(kv_get "$_ft" coll)
+	_iv4=$(kv_get "$_ft" installed_v4)
+	_iv6=$(kv_get "$_ft" installed_v6)
+	_del=$(kv_get "$_ft" deleted)
+	_rej=$(kv_get "$_ft" rej)
+
+	is_uint "$_iv4" || _iv4=0
+	is_uint "$_iv6" || _iv6=0
+	is_uint "$_del" || _del=0
+	is_uint "$_rej" || _rej=0
+	is_uint "$_cuck" || _cuck=0
+	_f_sub=$((_iv4 + _iv6))
+	_f_ref="$_rej"
+	_f_ret="$_del"
+
+	if [ ! -r /proc/net/nf_flowtable_summary ]; then
+		FT_JSON=$(printf '{"available":false,"fnoffload":{"control":"%s","submitted":%d,"refused":%d,"retired":%d,"uncertain":0,"tun4in6":0,"ikey":"v2","ddr":"cuckoo=%d","zcam":"%s","full_zcam":0,"rc":"0"}}' \
+			"$(json_escape "$V2DBG/ft_stats")" "$_f_sub" "$_f_ref" "$_f_ret" "$_cuck" "$(json_escape "${_zcam:-0/0}")")
+		record_result "10.flowtable-hw-share" "PASS" "ft_stats enabled=${_ft_en:-0} v4=${_v4:-0} v6=${_v6e:-0}+${_v6n:-0} zcam=${_zcam:-0/0} cuckoo=$_cuck rej=$_rej (nf_flowtable_summary absent)"
+		return
+	fi
+
+	_sum=$(cat /proc/net/nf_flowtable_summary 2>/dev/null || true)
+	_st=$(kv_get "$_sum" status)
+	_conn=$(kv_get "$_sum" connections)
+	_hw=$(kv_get "$_sum" hw)
+	_sw=$(kv_get "$_sum" sw)
+	_pct=$(kv_get "$_sum" hw_pct)
+	is_uint "$_conn" || _conn=0
+	is_uint "$_hw" || _hw=0
+	is_uint "$_sw" || _sw=0
+	if ! is_uint "$_pct"; then
+		if [ "$_conn" -gt 0 ]; then
+			_pct=$((_hw * 100 / _conn))
+		else
+			_pct=0
+		fi
+	fi
+
+	_scan=0
+	_scan_note="skipped"
+	_d_inst=0; _d_retry=0; _d_uns=0; _d_quar=0; _d_rem=0; _d_unt=0; _d_dis=0
+	_reasons=""
+	if [ -r /proc/net/nf_flowtable_hw ]; then
+		if [ "$_conn" -le "$FT_HW_SCAN_MAX" ]; then
+			_scan=1
+			_parsed=$(awk '
+				BEGIN { inst=0; retry=0; uns=0; quar=0; rem=0; unt=0; dis=0 }
+				{
+					st=""; rs=""
+					for (i = 1; i <= NF; i++) {
+						if (index($i, "hw_state=") == 1) st = substr($i, 10)
+						else if (index($i, "state=") == 1) st = substr($i, 7)
+					}
+					if (match($0, /reason="[^"]*"/)) {
+						rs = substr($0, RSTART + 8, RLENGTH - 9)
+					} else if (match($0, /reason=[^ ]+/)) {
+						rs = substr($0, RSTART + 7, RLENGTH - 7)
+					}
+					if (st == "installed") inst++
+					else if (st == "retry") retry++
+					else if (st == "unsupported") uns++
+					else if (st == "quarantined") quar++
+					else if (st == "removed") rem++
+					else if (st == "untried") unt++
+					else if (st == "disabled") dis++
+					if (rs != "" && rs != "none" && rs != "ok") rcnt[rs]++
+				}
+				END {
+					printf "COUNTS %d %d %d %d %d %d %d\n", inst, retry, uns, quar, rem, unt, dis
+					for (r in rcnt) printf "REASON\t%d\t%s\n", rcnt[r], r
+				}
+			' /proc/net/nf_flowtable_hw 2>/dev/null || true)
+			_cnts=$(printf '%s\n' "$_parsed" | awk '/^COUNTS / {print $2,$3,$4,$5,$6,$7,$8; exit}')
+			if [ -n "$_cnts" ]; then
+				set -- $_cnts
+				_d_inst="${1:-0}"; _d_retry="${2:-0}"; _d_uns="${3:-0}"
+				_d_quar="${4:-0}"; _d_rem="${5:-0}"; _d_unt="${6:-0}"; _d_dis="${7:-0}"
+			fi
+			_reasons=$(printf '%s\n' "$_parsed" | awk -F'\t' '/^REASON\t/ {print $2 "\t" $3}' | sort -rn | head -n 5)
+		else
+			_scan_note="skipped(connections=$_conn>max=$FT_HW_SCAN_MAX)"
+		fi
+	fi
+
+	_rj=""
+	_rt=""
+	if [ -n "$_reasons" ]; then
+		_rj=$(printf '%s\n' "$_reasons" | while IFS="$(printf '\t')" read -r _n _r; do
+			printf '{"count":%d,"reason":"%s"},' "$_n" "$(json_escape "$_r")"
+		done)
+		_rj="${_rj%,}"
+		_rt=$(printf '%s\n' "$_reasons" | awk -F'\t' '{ printf "%s%s x%s", sep, $2, $1; sep = "; " }')
+	fi
+
+	FT_JSON=$(printf '{"available":true,"status":"%s","connections":%d,"hw":%d,"sw":%d,"hw_pct":%d,"dirs_scanned":%s,"scan_max":%d,"dirs":{"installed":%d,"retry":%d,"unsupported":%d,"quarantined":%d,"removed":%d,"untried":%d,"disabled":%d},"fnoffload":{"control":"%s","submitted":%d,"refused":%d,"retired":%d,"uncertain":0,"tun4in6":0,"ikey":"v2","ddr":"cuckoo=%d,coll=%s","zcam":"%s","full_zcam":0,"rc":"0"},"reasons":[%s]}' \
+		"$(json_escape "${_st:-unknown}")" "$_conn" "$_hw" "$_sw" "$_pct" \
+		"$([ "$_scan" -eq 1 ] && echo true || echo false)" "$FT_HW_SCAN_MAX" \
+		"$_d_inst" "$_d_retry" "$_d_uns" "$_d_quar" "$_d_rem" "$_d_unt" "$_d_dis" \
+		"$(json_escape "$V2DBG/ft_stats")" "$_f_sub" "$_f_ref" "$_f_ret" \
+		"$_cuck" "$(json_escape "${_coll:-0}")" "$(json_escape "${_zcam:-0/0}")" "$_rj")
+
+	if [ "$_scan" -eq 1 ]; then
+		_dtext="dirs: installed=$_d_inst retry=$_d_retry unsupported=$_d_uns quarantined=$_d_quar"
+	else
+		_dtext="dirs: $_scan_note"
+	fi
+	_detail="hw/connections=$_hw/$_conn (${_pct}%) $_dtext; ft_stats: en=${_ft_en:-0} submitted=$_f_sub refused=$_f_ref zcam=${_zcam:-0/0} cuckoo=$_cuck"
+	[ -n "$_rt" ] && _detail="$_detail; reasons: $_rt"
+
+	if [ "$_d_quar" -gt 0 ]; then
+		record_result "10.flowtable-hw-share" "FAIL" "$_detail"
+	elif [ "$_st" = "warming" ] || [ "$_conn" -eq 0 ]; then
+		record_result "10.flowtable-hw-share" "SKIP" "no flowtable connections sampled yet (status=${_st:-?}); $_detail"
+	elif [ "$_hw" -eq 0 ]; then
+		if [ "$_scan" -eq 1 ] && [ "$_d_uns" -gt 0 ] && [ "$_d_retry" -eq 0 ] && [ "$_d_unt" -eq 0 ]; then
+			record_result "10.flowtable-hw-share" "SKIP" "only unsupported/software flows active; $_detail"
+		else
+			record_result "10.flowtable-hw-share" "SKIP" "no hardware-offloaded flows sampled yet; $_detail"
+		fi
+	else
+		record_result "10.flowtable-hw-share" "PASS" "$_detail"
+	fi
+}
+
+test_1_v2_core_cdev
+test_2_v2_wifi_woe
+test_3_v2_wanid_acl
+test_4_v2_bmu_tm_flows
+test_5_v2_pon_omci
+test_6_v2_l2br_fttr
+test_7_v2_sqm_userland
+test_8_v2_ext_hooks_tun
+test_9_v2_usb_sec_periph
+test_10_v2_flowtable_hw
+
+TOTAL=$((PASS_CNT + FAIL_CNT + SKIP_CNT))
+if [ "$JSON_OUT" -eq 1 ]; then
+	printf '{"distro":"%s","board":"%s","soc":"%s","arch":"%s","wifi":"%s","mode":"%s","pass":%d,"fail":%d,"skip":%d,"total":%d,"results":[%s],"flowtable":%s,"encaplimit":"%s"}\n' \
+		"$(json_escape "$DISTRO_VER")" "$(json_escape "$BOARD_NAME")" "$SOC_TYPE" "$PORT_ARCH" "$WIFI_CLASS" "$MODE" \
+		"$PASS_CNT" "$FAIL_CNT" "$SKIP_CNT" "$TOTAL" "$JSON_ITEMS" "$FT_JSON" "$(json_escape "$ENCAPLIMIT_BAD")"
+else
+	echo "------------------------------------------------------------------------"
+	printf ' SUMMARY: PASS=%d  FAIL=%d  SKIP=%d  TOTAL=%d\n' "$PASS_CNT" "$FAIL_CNT" "$SKIP_CNT" "$TOTAL"
+	echo "========================================================================"
+fi
+
+[ "$FAIL_CNT" -eq 0 ]

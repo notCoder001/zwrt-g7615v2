@@ -1,0 +1,3376 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-zmesh 1.0\n"
+"PO-Revision-Date: 2026-12-17 18:10+0800\n"
+"Last-Translator: ZMesh Contributors\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Mesh Network"
+msgstr "Mesh 组网"
+
+msgid "Network Topology"
+msgstr "网络拓扑"
+
+msgid "Wireless & Mesh"
+msgstr "无线与组网"
+
+msgid "Changes here apply to this device only. To change the Wi-Fi name or password for the whole Mesh, use Wireless & Mesh."
+msgstr "此处的修改只对本机生效。要修改整个 Mesh 的 Wi-Fi 名称或密码，请前往「Mesh 组网 → 无线与组网」。"
+
+msgid "Open Wireless & Mesh"
+msgstr "打开无线与组网"
+
+msgid "Nodes"
+msgstr "节点管理"
+
+msgid "Stock FTTR Slaves"
+msgstr "原厂从光猫"
+
+msgid "event 44 is not in the list zmesh.roompon.master_cap, so the slave would drop its answer. Set the list to the default events (0-23, 30-36, 46, one entry each) plus 44, then let the slave register again (reboot it)"
+msgstr "zmesh.roompon 的 master_cap 列表里没有事件 44，从光猫会丢弃应答。请把该列表设为默认事件（0-23、30-36、46，每个一项）再加上 44，然后让从光猫重新登记（重启从光猫）"
+
+msgid "timeout: a G1615 answers only the fields 6 7 9 18 19 20 23 24 33, and only if it registered again after 44 was added to master_cap"
+msgstr "超时：G1615 只应答字段 6、7、9、18、19、20、23、24、33，并且要在 master_cap 加上 44 之后重新登记过"
+
+msgid "Advanced Settings"
+msgstr "高级设置"
+
+msgid "Wi-Fi Alliance EasyMesh (R1–R3+)"
+msgstr "Wi-Fi Alliance EasyMesh (R1–R3+)"
+
+msgid "ZTE OEM Mesh"
+msgstr "ZTE 中兴原厂 Mesh"
+
+msgid "TP-Link EasyMesh / TPDS"
+msgstr "TP-Link 易展 (TPDS)"
+
+msgid "ZMesh L2 Raw Transport (zml2)"
+msgstr "ZMesh 二层透传模块 (zml2)"
+
+msgid "ZMesh-Ext v1 (zmesh-agent)"
+msgstr "ZMesh-Ext v1 扩展协议 (zmesh-agent)"
+
+msgid "Declarative Device Profiles (JSON)"
+msgstr "声明式机型 Profile 库 (JSON)"
+
+msgid "OpenWrt / Linux Wi-Fi Node"
+msgstr "OpenWrt / Linux 无线节点"
+
+msgid "Local nl80211 / mac80211 / mtwifi / qcawifi wireless driver integration with multi-band & Wi-Fi 7 MLO sync and roam.d hooks"
+msgstr "支持有线与无线回程、多频段与 Wi-Fi 7 MLO 同步、独立参数配置及 roam.d 漫游加速钩子"
+
+msgid "prplMesh EasyMesh R2 Stack"
+msgstr "prplMesh EasyMesh R2 生态栈"
+
+msgid "Optional standalone OpenWrt EasyMesh R2 stack (zmesh-prplmesh); not required for pure OEM/zmeshd-ir deployments"
+msgstr "可选标准 OpenWrt EasyMesh R2 协议栈（zmesh-prplmesh）；纯原厂协议组网时无需安装"
+
+msgid "Third-Party Wired AP / Router"
+msgstr "其他第三方有线 AP / 路由器"
+
+msgid "Wired AP topology discovery via LLDP / ARP / FDB; configure matching Wi-Fi SSID & passphrase on the peer router UI"
+msgstr "支持通过 LLDP / ARP / FDB 识别有线 AP 拓扑与状态；需在设备原厂界面配置相同 Wi-Fi 名称与密码"
+
+msgid "Mesh Network Overview"
+msgstr "Mesh 网络概览"
+
+msgid "Wired Controller"
+msgstr "有线主路由"
+
+msgid "Controller"
+msgstr "主路由"
+
+msgid "Agent"
+msgstr "子节点"
+
+msgid "Unconfigured"
+msgstr "未配置"
+
+msgid "Hybrid Mode"
+msgstr "混合模式"
+
+msgid "ZTE Mesh Compatible"
+msgstr "中兴 Mesh 兼容"
+
+msgid "Standard EasyMesh"
+msgstr "标准 EasyMesh"
+
+msgid "usteer / DAWN Sync"
+msgstr "usteer / DAWN 协同"
+
+msgid "TP-Link Mesh+"
+msgstr "TP-Link 易展"
+
+msgid "Third-party Wired AP"
+msgstr "第三方有线 AP"
+
+msgid "ZTE Mesh"
+msgstr "中兴 Mesh"
+
+msgid "Wired AC"
+msgstr "有线主控"
+
+msgid "Wired Backhaul"
+msgstr "有线回程"
+
+msgid "MWDS Wireless"
+msgstr "MWDS 无线回程"
+
+msgid "WDS Wireless"
+msgstr "WDS 无线回程"
+
+msgid "802.11s Wireless Backhaul"
+msgstr "802.11s 无线回程"
+
+msgid "Node Isolated"
+msgstr "节点已隔离"
+
+msgid "Node Offline"
+msgstr "节点离线"
+
+msgid "Pending Passphrase Resync"
+msgstr "待重同步新密码"
+
+msgid "via"
+msgstr "经由"
+
+msgid "Wired"
+msgstr "有线"
+
+msgid "LAN"
+msgstr "局域网"
+
+msgid "[AC Controller]"
+msgstr "[主控AC]"
+
+msgid "[Controller]"
+msgstr "[主路由]"
+
+msgid "[Offline]"
+msgstr "[离线]"
+
+msgid "Waiting for node to reconnect..."
+msgstr "等待节点重连..."
+
+msgid "Main Wi-Fi passphrase changed · Press Mesh button to resync"
+msgstr "主Wi-Fi已改密 · 请按Mesh键重同步"
+
+msgid "Standalone AC · LAN clients: %d"
+msgstr "独立 AC · 局域网终端 %d 台"
+
+msgid "Standalone AC Mode (local Wi-Fi independent)"
+msgstr "纯主控下发模式 (本机无线独立)"
+
+msgid "Wireless %d · LAN %d"
+msgstr "无线 %d 台 · 局域网 %d 台"
+
+msgid "Wireless %d · Wired %d"
+msgstr "无线 %d 台 · 有线 %d 台"
+
+msgid "Associated clients: %d"
+msgstr "已连接终端：%d 台"
+
+msgid "Online"
+msgstr "在线"
+
+msgid "Offline"
+msgstr "离线"
+
+msgid "Client Device"
+msgstr "终端设备"
+
+msgid "+%d more clients (click to view all)"
+msgstr "+ %d 台终端（点击查看全部）"
+
+msgid "Linked"
+msgstr "已连"
+
+msgid "No Link"
+msgstr "未插"
+
+msgid "Uplink"
+msgstr "上联"
+
+msgid "Port"
+msgstr "网口"
+
+msgid "Link rate"
+msgstr "协商速率"
+
+msgid "Unplugged"
+msgstr "未插网线"
+
+msgid "· PHY max"
+msgstr "· 物理上限"
+
+msgid "Wired ·"
+msgstr "有线 ·"
+
+msgid "LAN · via"
+msgstr "局域网 · 经"
+
+msgid "Guest"
+msgstr "访客"
+
+msgid "Pin Node:"
+msgstr "锁节点:"
+
+msgid "Pin 2.4G"
+msgstr "锁2.4G"
+
+msgid "Pin 5G"
+msgstr "锁5G"
+
+msgid "Wi-Fi blocked"
+msgstr "已禁止 Wi-Fi"
+
+msgid "Wi-Fi blocked, but still connected"
+msgstr "已禁止 Wi-Fi，但仍连接着"
+
+msgid "Client Alias"
+msgstr "终端备注名称"
+
+msgid "e.g. Living Room TV / My Phone (leave empty to restore hostname)"
+msgstr "例如：客厅电视 / 我的手机（留空恢复主机名）"
+
+msgid "Bind Access Point (Pin Node)"
+msgstr "绑定接入点（锁定节点）"
+
+msgid "Unbound (Allow free roaming)"
+msgstr "不绑定（允许自由漫游）"
+
+msgid "Band Preference"
+msgstr "频段偏好"
+
+msgid "Auto Select"
+msgstr "自动选择"
+
+msgid "Prefer / Pin 5G"
+msgstr "优先 / 锁定 5G"
+
+msgid "Prefer / Pin 2.4G"
+msgstr "优先 / 锁定 2.4G"
+
+msgid "802.11v Roaming Steering Target"
+msgstr "802.11v 漫游引导目标节点"
+
+msgid "Operation execution failed"
+msgstr "操作执行失败"
+
+msgid "Client"
+msgstr "已向终端"
+
+msgid "has been sent an 802.11v roaming steering request"
+msgstr "发送 802.11v 漫游切换引导"
+
+msgid "Please check the input field format"
+msgstr "请检查输入字段格式"
+
+msgid "Steer to Selected Node"
+msgstr "引导漫游至所选节点"
+
+msgid "Client AP binding removed"
+msgstr "已解除终端接入点绑定"
+
+msgid "Apply AP Binding"
+msgstr "应用接入点绑定"
+
+msgid "Triggered client"
+msgstr "已触发终端"
+
+msgid "to re-associate with the optimal node"
+msgstr "重新关联优选节点"
+
+msgid "Kick & Reconnect"
+msgstr "踢下线重连"
+
+msgid "Unblocked client"
+msgstr "已解除终端"
+
+msgid "from the mesh-wide Wi-Fi blacklist"
+msgstr "的全网 Wi-Fi 封禁"
+
+msgid "Added client"
+msgstr "已将终端"
+
+msgid "to the mesh-wide Wi-Fi blacklist (wired access is not blocked)"
+msgstr "加入全网 Wi-Fi 黑名单（不影响网线上网）"
+
+msgid "Unblock Wi-Fi Access"
+msgstr "解除 Wi-Fi 封禁"
+
+msgid "Block Wi-Fi Access"
+msgstr "禁止连接 Wi-Fi"
+
+msgid "This client comes in through a LAN port (by cable, or behind an access point outside the mesh), so the Wi-Fi blacklist cannot stop it. To keep it off the Internet, block its MAC address with a rule for the whole device in Network → ZTE SQM, or with a firewall traffic rule from lan to wan. Neither stops traffic inside the same LAN."
+msgstr "该终端从网口接入（网线直连，或接在 Mesh 以外的 AP 下），Wi-Fi 黑名单拦不住它。要禁止它上网，请在「网络 → ZTE 智能 SQM」的时段管控策略中按 MAC 添加整机阻断规则，或在防火墙通信规则中按 MAC 拒绝 lan 到 wan。两者都不拦截同一局域网内的互访。"
+
+msgid "These nodes cannot keep a blocked client out:"
+msgstr "以下节点无法阻止被禁止的终端接入："
+
+msgid "Client alias saved"
+msgstr "终端备注名称已保存"
+
+msgid "Save Remark"
+msgstr "保存备注"
+
+msgid "Client Connection & Roaming Control —"
+msgstr "终端连接与漫游管控 —"
+
+msgid "| Current Node:"
+msgstr "| 当前节点："
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Action failed"
+msgstr "操作失败"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Confirm Action"
+msgstr "操作确认"
+
+msgid "Default Height"
+msgstr "默认高度"
+
+msgid "Collapse Height"
+msgstr "收起高度"
+
+msgid "Expand View"
+msgstr "展开全图"
+
+msgid "Default:"
+msgstr "默认："
+
+msgid "(leave empty to restore default)"
+msgstr "（留空恢复默认）"
+
+msgid "Save Alias"
+msgstr "保存别名"
+
+msgid "Saving..."
+msgstr "保存中..."
+
+msgid "Failed to save node alias"
+msgstr "保存节点别名失败"
+
+msgid "Node alias updated and synced to node settings and overview"
+msgstr "节点别名已更新并同步至节点配置与首页"
+
+msgid "Save failed:"
+msgstr "保存失败:"
+
+msgid "Device LED: On"
+msgstr "机身灯: 开启"
+
+msgid "Device LED: Off (Night)"
+msgstr "机身灯: 夜间已关"
+
+msgid "Airtime"
+msgstr "空口占用"
+
+msgid "Custom Alias"
+msgstr "自定义别名"
+
+msgid "Failed to toggle LED"
+msgstr "指示灯切换失败"
+
+msgid "Dispatched to ["
+msgstr "已向 ["
+
+msgid "]"
+msgstr "] 下发"
+
+msgid "LED On"
+msgstr "开灯"
+
+msgid "Night LED Off"
+msgstr "夜间关灯"
+
+msgid "command"
+msgstr "指令"
+
+msgid "Restore LED On"
+msgstr "恢复开灯"
+
+msgid "Toggle LED"
+msgstr "切换机身灯"
+
+msgid "Vendor Model:"
+msgstr "原厂型号:"
+
+msgid "| Protocol:"
+msgstr "| 协议栈:"
+
+msgid "| Firmware:"
+msgstr "| 固件:"
+
+msgid "| Management IP:"
+msgstr "| 管理地址:"
+
+msgid "Physical Port Status & Link Rate"
+msgstr "物理网口状态与协商速率"
+
+msgid "IEEE 1905.1 Report"
+msgstr "IEEE 1905.1 上报"
+
+msgid "Wired Direct"
+msgstr "有线直连"
+
+msgid "Wired Access"
+msgstr "有线接入"
+
+msgid "Shared Port (rate/medium unknown)"
+msgstr "共享口 (速率/介质未知)"
+
+msgid "Manage"
+msgstr "管控"
+
+msgid "Client Name"
+msgstr "终端名称"
+
+msgid "Band / Ethernet Port"
+msgstr "频段 / 网口"
+
+msgid "Signal Strength"
+msgstr "信号强度"
+
+msgid "Link Rate"
+msgstr "协商速率"
+
+msgid "Action"
+msgstr "操作"
+
+msgid "No clients currently associated with this node"
+msgstr "当前节点暂无关联终端"
+
+msgid "Confirm removing node ["
+msgstr "确认删除节点 ["
+
+msgid "] and its pairing whitelist/alias records? Note: Removing it will clear its button-free renewal entry and disconnect its wireless backhaul."
+msgstr "] 及其配对白名单/别名记录？\n提示：删除后将移出免按键续约名单并断开其无线回程关联。"
+
+msgid "Confirm removing offline node ["
+msgstr "确认删除离线节点 ["
+
+msgid "] and its pairing whitelist/alias records?"
+msgstr "] 及其配对白名单/别名记录？"
+
+msgid "Confirm Node Removal"
+msgstr "确认删除节点"
+
+msgid "Delete Node"
+msgstr "删除节点"
+
+msgid "Removed node:"
+msgstr "已删除节点："
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Stock firmware on this model disables its standalone Web UI once joined; settings are managed by the controller"
+msgstr "该型号入网后原厂固件默认关闭独立 Web 页面，参数由主路由统一管理"
+
+msgid "Standalone Web UI Unavailable"
+msgstr "独立后台不可访问"
+
+msgid "Open Node Web UI ("
+msgstr "访问该节点后台 ("
+
+msgid "Node Details —"
+msgstr "节点详情 —"
+
+msgid "Unable to open pairing window"
+msgstr "无法开启配对窗口"
+
+msgid "Agent pairing window opened (120s). Press the WPS / Mesh button on the controller, or start pairing from the controller Web UI."
+msgstr "已开启子节点配对窗口（120 秒）。请按下主路由的 WPS / Mesh 按键，或在主路由页面开启配对。"
+
+msgid "Pairing window opened (120s): press the Mesh or WPS button on the agent node, or connect it directly to a LAN port via Ethernet."
+msgstr "已开启配对窗口（120 秒）：请按下子节点机身的易展、Mesh 或 WPS 按键，或直接用网线接入 LAN 口。"
+
+msgid "Searching for upstream controller ("
+msgstr "正在搜索上级主路由（剩余 "
+
+msgid "s remaining)"
+msgstr "秒）"
+
+msgid "Searching for a controller on the LAN. Once paired, this device will switch to DHCP client mode (automatically reverts if unreachable within 60s)."
+msgstr "正在搜索局域网内的主路由，配对完成后本机将自动切换为 DHCP 客户端接入主网（若 60 秒内未联通则自动恢复原配置）。"
+
+msgid "Close Pairing Window Early"
+msgstr "提前关闭配对窗口"
+
+msgid "Device pairing window active ("
+msgstr "设备配对窗口已开启（剩余 "
+
+msgid "Neighbor Discovery Ready"
+msgstr "邻居发现已就绪"
+
+msgid "Close Pairing Window"
+msgstr "关闭配对窗口"
+
+msgid "1. Discover Candidate Node"
+msgstr "1. 发现待配对节点"
+
+msgid "2. Dispatch Wireless & Backhaul Config"
+msgstr "2. 下发无线与回程配置"
+
+msgid "3. Agent Online & Topology Synced"
+msgstr "3. 子节点上线并同步拓扑"
+
+msgid "TP-Link Mesh+ Node"
+msgstr "TP-Link 易展节点"
+
+msgid "Briefly press the Mesh button on the device, or reset it and connect via Ethernet to a controller LAN port."
+msgstr "短按机身“易展”按键，或重置设备后直接用网线接入主路由 LAN 口。"
+
+msgid "Third-party Wired AP / Router"
+msgstr "第三方有线 AP / 路由器"
+
+msgid "Set the device to Wired AP mode with the same Wi-Fi SSID and passphrase, then click “Adopt to Topology” in the discovered list below."
+msgstr "将设备设为有线 AP 模式并配置相同 Wi-Fi 名称与密码，随后在下方已发现列表中点击“纳入拓扑”。"
+
+msgid "ZTE Mesh Node"
+msgstr "中兴 Mesh 节点"
+
+msgid "Power on and connect via Ethernet to a LAN port, or hold the Mesh / WPS button for ~2s to pair."
+msgstr "通电后用网线接入 LAN 口，或长按机身 Mesh / WPS 键约 2 秒进行配对。"
+
+msgid "ZMesh / OpenWrt Node"
+msgstr "ZMesh / OpenWrt 节点"
+
+msgid "Connect to a controller LAN port via Ethernet for automatic onboarding, or hold the WPS button for ~2s to pair wirelessly."
+msgstr "用网线连接主路由 LAN 口自动接入，或按住机身 WPS 键约 2 秒完成无线配对。"
+
+msgid "All ("
+msgstr "全部 ("
+
+msgid "Wired / LAN ("
+msgstr "有线 / 局域网 ("
+
+msgid "Guest · IoT ("
+msgstr "访客 · IoT ("
+
+msgid "Shared Port Access"
+msgstr "共享口接入"
+
+msgid "Signal"
+msgstr "信号"
+
+msgid "Mesh-wide online clients and real-time 2.4G / 5G / Wired distribution"
+msgstr "全网在线终端与 2.4G / 5G / 有线实时分布"
+
+msgid "Three-layer attribution using controller/agent wireless association tables, TP-Link Mesh+ / ZTE 1905 reports, and non-uplink port FDB; supports custom aliases, 802.11v roaming steering, and mesh-wide Wi-Fi blocking"
+msgstr "基于主从无线关联表、TP-Link 易展 / 中兴 1905 上报与非上联网口 FDB 三层精确归属；支持备注命名、802.11v 漫游引导与全网 Wi-Fi 封禁"
+
+msgid "Attached Node"
+msgstr "所属节点"
+
+msgid "Band / Physical Port"
+msgstr "接入频段 / 物理网口"
+
+msgid "Signal / Link Rate"
+msgstr "信号 / 协商速率"
+
+msgid "No clients match the current filter"
+msgstr "当前筛选分类下暂无终端"
+
+msgid "No online clients across the mesh"
+msgstr "全网暂无在线关联终端"
+
+msgid "Mesh is currently disabled (background daemon stopped, using no system resources). To enable Mesh networking and wireless sync, go to Quick Setup, check “Enable Mesh”, and save."
+msgstr "Mesh 插件当前处于关闭状态（后台进程已停止，不占用系统资源）。如需启用 Mesh 组网与无线同步，请前往「快速设置」勾选「启用 Mesh」总开关并保存。"
+
+msgid "Go to Enable Mesh"
+msgstr "前往开启 Mesh"
+
+msgid "Conflicting Gateway / Miswired LAN Port Alert ["
+msgstr "冲突网关 / LAN 口误插告警 ["
+
+msgid "Conflicting gateway detected:"
+msgstr "检测到冲突网关"
+
+msgid "Multi-controller conflict alert: Another controller ("
+msgstr "多主控冲突告警：检测到另一台主控（"
+
+msgid ") also has pairing active. This device is locked as controller and will not demote; to adopt the other device as an agent, unbind or reset it first."
+msgstr "）也在发起配对。本机已锁定主控不会降级；如需纳管对方为子节点，请先解绑或重置对方。"
+
+msgid "Guest Wi-Fi timer active; auto-off in ~"
+msgstr "访客 Wi-Fi 限时开启中，预计剩余 "
+
+msgid "min."
+msgstr "分钟后自动关闭。"
+
+msgid "This device is in Managed Agent mode; Wi-Fi and roaming policies are synced by controller ("
+msgstr "本机当前为受管子节点模式，无线配置与漫游策略由主路由（"
+
+msgid "). Hold the physical WPS button for ≥8s or click the button on the right to unbind and restore 192.168.1.1."
+msgstr "）统一下发。长按机身 WPS 键 ≥8 秒或点击右侧按钮可解绑并恢复 192.168.1.1。"
+
+msgid "Mesh is not yet active on this device (silent by default to prevent accidental binding). For a primary gateway without a physical WPS button, click “Start as Controller & Pair”, then press the Mesh / WPS button on the vendor agent; to join as an agent, click “Join Controller as Agent”."
+msgstr "当前设备尚未激活 Mesh（默认静默防误绑）：无物理 WPS 键的主网关可直接点“作为母路由开启并配对”，再去按原厂子路由的易展 / Mesh / WPS 键；若本机当子路由则点“作为子路由接入”。"
+
+msgid "Start as Controller & Pair (120s)"
+msgstr "作为母路由开启并配对 (120s)"
+
+msgid "Join Controller as Agent (120s)"
+msgstr "作为子路由接入母路由 (120s)"
+
+msgid "Unbind & Restore Standalone Router"
+msgstr "解绑恢复独立路由"
+
+msgid "Confirm unbinding from the current Mesh cluster and restoring the standalone 192.168.1.1 router and DHCP configuration?"
+msgstr "确认解绑脱离当前 Mesh 集群，并还原绑定前的 192.168.1.1 独立路由与 DHCP 配置？"
+
+msgid "Confirm Unbind"
+msgstr "确认解绑"
+
+msgid "Unbind initiated; device is reverting to standalone router IP (default 192.168.1.1)"
+msgstr "已触发解绑还原，设备正切回独立路由 IP (默认 192.168.1.1)"
+
+msgid "Open Controller Web UI"
+msgstr "跳转母路由管理页"
+
+msgid "Note: Current wpad lacks full 802.11s/SAE support; wired, WDS, or EasyMesh backhaul will be preferred."
+msgstr "提示：当前 wpad 未包含完整的 802.11s/SAE 支持，系统将优先使用有线、WDS 或 EasyMesh 回程。"
+
+msgid "Topology Mode:"
+msgstr "组网模式："
+
+msgid "· Supports wired/wireless backhaul and button pairing for compatible nodes"
+msgstr "· 支持有线/无线回程及兼容节点按键配对"
+
+msgid "Turned off LEDs on capable nodes"
+msgstr "已关闭支持控制的节点指示灯"
+
+msgid "Turned on LEDs on capable nodes"
+msgstr "已开启节点指示灯"
+
+msgid "All LEDs On"
+msgstr "全部开灯"
+
+msgid "All LEDs Off"
+msgstr "全部关灯"
+
+msgid "Configuration sync dispatched to online agents"
+msgstr "已向在线子节点下发配置同步"
+
+msgid "Sync Config"
+msgstr "同步配置"
+
+msgid "Start Pairing (120s)"
+msgstr "开启配对 (120s)"
+
+msgid "Status / Role"
+msgstr "状态 / 角色"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Starting"
+msgstr "启动中"
+
+msgid "Disabled"
+msgstr "已关闭"
+
+msgid "Primary Wi-Fi (SSID)"
+msgstr "主 Wi-Fi (SSID)"
+
+msgid "Online Nodes"
+msgstr "在线节点"
+
+msgid "units"
+msgstr "台"
+
+msgid "Online Clients"
+msgstr "在线终端"
+
+msgid "· Wired"
+msgstr "· 有线"
+
+msgid "Shows each node link type and rate; click any node to inspect ports, LEDs, and connected clients"
+msgstr "展示各节点连接方式与链路速率，点击任意节点可查看网口状态、指示灯与已连接终端"
+
+msgid "IEEE 1905.1 Ready"
+msgstr "IEEE 1905.1 已就绪"
+
+msgid "LLDP Neighbor Discovery"
+msgstr "LLDP 邻居发现"
+
+msgid "Hardware Offload Enabled"
+msgstr "硬件加速已启用"
+
+msgid "Software Forwarding"
+msgstr "软件转发"
+
+msgid "Discovered Unpaired Devices"
+msgstr "已发现的未配对设备"
+
+msgid "Routers or wired APs detected on the LAN not yet in the Mesh; pair compatible devices by button, or click “Adopt to Topology” to display as a wired AP"
+msgstr "局域网内检测到但尚未加入 Mesh 的路由器或有线 AP；兼容设备可按键配对接入，或点击“纳入拓扑”作为有线 AP 展示"
+
+msgid "Vendor"
+msgstr "厂商"
+
+msgid "Discovery / Port"
+msgstr "发现方式 / 端口"
+
+msgid "Device Model"
+msgstr "设备型号"
+
+msgid "MAC Address"
+msgstr "MAC 地址"
+
+msgid "Management IP"
+msgstr "管理 IP"
+
+msgid "LAN Port Wiring Conflict"
+msgstr "LAN 口接线冲突"
+
+msgid "Wired Discovery"
+msgstr "有线发现"
+
+msgid "Added"
+msgstr "已将"
+
+msgid "to ZMesh cross-vendor topology"
+msgstr "纳入 ZMesh 跨品牌拓扑"
+
+msgid "Adoption failed:"
+msgstr "纳管失败："
+
+msgid "Unknown error"
+msgstr "未知错误"
+
+msgid "Adopt to Topology"
+msgstr "纳入拓扑"
+
+msgid "Rewire or Switch to AP Mode"
+msgstr "请先改插或切 AP 模式"
+
+msgid "Hybrid Mode (Default; supports local nodes, EasyMesh, ZTE, and TP-Link Mesh+)"
+msgstr "混合模式（默认，同时支持本机节点、EasyMesh、中兴及 TP-Link 易展）"
+
+msgid "ZTE Mesh Compatibility Mode"
+msgstr "中兴 Mesh 兼容模式"
+
+msgid "Standard EasyMesh Mode"
+msgstr "标准 EasyMesh 模式"
+
+msgid "usteer / DAWN Coordinated Mode"
+msgstr "usteer / DAWN 协同模式"
+
+msgid "Auto Detect"
+msgstr "自动识别"
+
+msgid "Controller (with local Wi-Fi)"
+msgstr "主路由（含本机无线）"
+
+msgid "Wired Controller (manage agents only; keep local Wi-Fi unchanged)"
+msgstr "有线主路由（仅管理子节点，不修改本机无线）"
+
+msgid "Agent Node"
+msgstr "子节点 (Agent)"
+
+msgid "Mesh is currently disabled: saving will stop all Mesh daemon processes (zmeshd), using no resources and leaving native Wi-Fi/WPS untouched. Check “Enable Mesh” and save to start."
+msgstr "Mesh 总开关当前未启用：保存后将停止全部 Mesh 后台服务进程（zmeshd），不占用系统资源且不干预原生 Wi-Fi 与 WPS。勾选「启用 Mesh」并保存即可启动服务。"
+
+msgid "Wired Controller mode selected: this device only dispatches Mesh config to agents without altering its own wireless interfaces. Connect new agents to a LAN port via Ethernet to pair."
+msgstr "当前已选择有线主路由模式：本机仅负责向子节点下发 Mesh 配置，不会修改本机自身的无线接口。新增子节点时请通过网线接入 LAN 口完成配对。"
+
+msgid "Main Wi-Fi SSID"
+msgstr "主 Wi-Fi 名称 (SSID)"
+
+msgid "2.4G Wi-Fi SSID"
+msgstr "2.4G Wi-Fi 名称 (SSID)"
+
+msgid "Main Wi-Fi Passphrase"
+msgstr "主 Wi-Fi 密码"
+
+msgid "2.4G Wi-Fi Passphrase"
+msgstr "2.4G Wi-Fi 密码"
+
+msgid "Security Encryption"
+msgstr "安全加密方式"
+
+msgid "2.4G Security Encryption"
+msgstr "2.4G 安全加密方式"
+
+msgid "8-63 character passphrase (leave empty for Open)"
+msgstr "8~63 位无线密码（开放模式可留空）"
+
+msgid "WPA2-PSK / WPA3-SAE Mixed (Recommended for modern phones & smart home)"
+msgstr "WPA2-PSK / WPA3-SAE 混合加密（推荐，兼顾新手机与智能家居）"
+
+msgid "WPA3-SAE Personal Only"
+msgstr "纯 WPA3-SAE 个人级加密"
+
+msgid "WPA2-PSK (AES) Compatibility Mode (for legacy vendor agents)"
+msgstr "WPA2-PSK (AES) 兼容模式（兼容旧款原厂子路由）"
+
+msgid "Open (No Encryption)"
+msgstr "开放不加密 (Open)"
+
+msgid "Custom 5G Wi-Fi SSID (1~32 bytes)"
+msgstr "自定义 5G Wi-Fi 名称 (1~32 字节)"
+
+msgid "8-63 character 5G passphrase (leave empty for Open)"
+msgstr "8~63 位 5G 无线密码（开放模式可留空）"
+
+msgid "WPA2-PSK / WPA3-SAE Mixed (Recommended)"
+msgstr "WPA2-PSK / WPA3-SAE 混合加密（推荐）"
+
+msgid "WPA2-PSK (AES) Compatible"
+msgstr "WPA2-PSK (AES) 兼容模式"
+
+msgid "Optional: Dedicated 5G-High (Ch 149~165) SSID for tri-band models; leave empty to follow 5G"
+msgstr "可选：三频机型独立 5G-High (149~165) 名称，留空跟随 5G"
+
+msgid "8-63 character 5G-High passphrase"
+msgstr "8~63 位 5G-High 无线密码"
+
+msgid "5G-High Wi-Fi SSID"
+msgstr "5G-High 高频 Wi-Fi 名称"
+
+msgid "5G-High Wi-Fi Passphrase"
+msgstr "5G-High 高频 Wi-Fi 密码"
+
+msgid "Show passphrase"
+msgstr "显示明文密码"
+
+msgid "5G-High Security Encryption"
+msgstr "5G-High 安全加密方式"
+
+msgid "5G Wi-Fi SSID"
+msgstr "5G Wi-Fi 名称 (SSID)"
+
+msgid "5G Wi-Fi Passphrase"
+msgstr "5G Wi-Fi 密码"
+
+msgid "5G Security Encryption"
+msgstr "5G 安全加密方式"
+
+msgid "8-63 character WPA2-PSK passphrase (empty for Open)"
+msgstr "8~63 位 WPA2-PSK 密码（留空为开放网络）"
+
+msgid "2.4G IoT SSID"
+msgstr "2.4G IoT 专网名称 (SSID)"
+
+msgid "2.4G IoT Passphrase"
+msgstr "2.4G IoT 专网密码"
+
+msgid "Leave empty for Open Guest Wi-Fi, or enter an 8~63 char passphrase"
+msgstr "留空为开放访客网络，或填 8~63 位密码"
+
+msgid "Always On (No Auto-Off)"
+msgstr "长期开启（不自动关闭）"
+
+msgid "Auto-off after 2 hours"
+msgstr "限时 2 小时后自动关闭"
+
+msgid "Auto-off after 4 hours"
+msgstr "限时 4 小时后自动关闭"
+
+msgid "Auto-off after 8 hours"
+msgstr "限时 8 小时后自动关闭"
+
+msgid "Auto-off after 24 hours"
+msgstr "限时 24 小时后自动关闭"
+
+msgid "Guest Wi-Fi SSID"
+msgstr "访客 Wi-Fi 名称"
+
+msgid "Guest Wi-Fi Passphrase"
+msgstr "访客 Wi-Fi 密码"
+
+msgid "Guest Auto-Off Timer"
+msgstr "访客限时自动关闭"
+
+msgid "Up to 4 extra multi-SSID slots supported"
+msgstr "扩展多 SSID 槽位最多支持 4 个"
+
+msgid "+ Add SSID Slot"
+msgstr "+ 新增 SSID 槽位"
+
+msgid "No additional wireless networks configured. Click the button at top right to add a dedicated 2.4G smart-home or auxiliary SSID."
+msgstr "暂未添加额外无线网络。如需独立 2.4G 智能家居网络或其他辅助 SSID，请点击右上角新增。"
+
+msgid "Dual-Band"
+msgstr "双频"
+
+msgid "2.4G Only"
+msgstr "仅 2.4G"
+
+msgid "5G Only"
+msgstr "仅 5G"
+
+msgid "SSID"
+msgstr "SSID 名称"
+
+msgid "Open"
+msgstr "不加密"
+
+msgid "8-63 chars"
+msgstr "8~63 位密码"
+
+msgid "Remove"
+msgstr "删除"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Band"
+msgstr "频段"
+
+msgid "Encryption"
+msgstr "加密"
+
+msgid "Passphrase"
+msgstr "无线密码"
+
+msgid "Isolate"
+msgstr "隔离"
+
+msgid "Save & Sync Mesh"
+msgstr "保存并全网同步"
+
+msgid "Save (Stop Mesh Service)"
+msgstr "保存（关闭 Mesh 服务）"
+
+msgid "Mesh service disabled; background daemon stopped"
+msgstr "Mesh 服务已关闭，后台进程已停止"
+
+msgid "Mesh settings saved. Check each node on the Nodes page."
+msgstr "Mesh 设置已保存。可在节点页面核对各节点状态。"
+
+msgid "Additional wireless networks changed. Reload the page before saving."
+msgstr "附加无线网络已变更，请刷新页面后重新保存。"
+
+msgid "Could not confirm that the Mesh settings were saved. Reload this page to check."
+msgstr "无法确认 Mesh 设置是否已保存，请刷新页面核对。"
+
+msgid "Currently in Agent mode; wireless settings are synced by the controller. To switch to Controller, change “Node Role” and save."
+msgstr "当前处于子节点模式，无线配置由主路由统一下发；如需切换为主路由，请修改“节点角色”后保存。"
+
+msgid "General Settings"
+msgstr "基本设置"
+
+msgid "Configure Mesh toggle, protocol mode, and node role"
+msgstr "配置 Mesh 开关、协议模式与节点角色"
+
+msgid "Enable Mesh"
+msgstr "启用 Mesh"
+
+msgid "Mesh Architecture"
+msgstr "组网模式"
+
+msgid "Node Role"
+msgstr "节点角色"
+
+msgid "Wireless Network Settings"
+msgstr "无线网络设置"
+
+msgid "This form was prefilled from local Wi-Fi. Review the name, encryption and passphrase, then choose “Save & Sync Mesh” to create the Mesh Wi-Fi profile."
+msgstr "表单已预填本机无线设置。Mesh 还没有可下发的主 Wi-Fi 配置，请核对名称、加密方式和密码后点「保存并全网同步」。"
+
+msgid "The Mesh Wi-Fi profile is unset. Change the default name or set a passphrase, check encryption, then choose “Save & Sync Mesh”."
+msgstr "Mesh 还没有可下发的主 Wi-Fi 配置。请修改默认名称或设置密码，核对加密方式后点「保存并全网同步」。"
+
+msgid "To change Mesh Wi-Fi, save your changes here. Changes under Network → Wireless apply to this device only."
+msgstr "要更新 Mesh 主 Wi-Fi，请在本页修改并保存。「网络 → 无线」里的修改只影响本机。"
+
+msgid "Smart Connect (Dual-Band Merge)"
+msgstr "双频合一"
+
+msgid "When disabled, you can configure 2.4G and 5G"
+msgstr "关闭后可分别为 2.4G 和 5G"
+
+msgid "with separate Wi-Fi SSIDs and passphrases"
+msgstr "设置独立的 Wi-Fi 名称与密码"
+
+msgid "Show Passphrase"
+msgstr "显示密码"
+
+msgid "Hide Main Wi-Fi SSID"
+msgstr "隐藏主 Wi-Fi SSID"
+
+msgid "Wi-Fi 5 Compatibility Mode"
+msgstr "Wi-Fi 5 兼容模式"
+
+msgid "2.4G IoT Network"
+msgstr "2.4G IoT 专用网络"
+
+msgid "Guest Wi-Fi"
+msgstr "访客 Wi-Fi"
+
+msgid "Additional Wireless Networks (Multi-SSID)"
+msgstr "额外无线网络 (多 SSID)"
+
+msgid "5G High"
+msgstr "5G 高频"
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Default (Device High TX Power)"
+msgstr "默认（设备原厂高功率）"
+
+msgid "High (Max Coverage)"
+msgstr "高（强覆盖）"
+
+msgid "Medium (Balanced)"
+msgstr "中（均衡覆盖）"
+
+msgid "Low (Reduce Overlap for Roaming)"
+msgstr "低（减小重叠，便于漫游）"
+
+msgid "Optional; takes precedence if specified (1~30 dBm)"
+msgstr "可选，填写后优先生效 (1~30 dBm)"
+
+msgid "Current:"
+msgstr "当前："
+
+msgid "TX Power Level"
+msgstr "信号强度档位"
+
+msgid "Custom TX Power (dBm)"
+msgstr "自定义功率 (dBm)"
+
+msgid "Failed to save TX power level"
+msgstr "信号强度保存失败"
+
+msgid "Apply Adjustment"
+msgstr "应用调节"
+
+msgid "Signal Tuning —"
+msgstr "信号调节 —"
+
+msgid "Adjust TX power per band for this node. Lowering power in overlapping areas can improve roaming handoff across cross-vendor nodes."
+msgstr "单独调整该节点各频段的信号强度。当跨品牌节点无法统一协同漫游时，可适当调低重叠区域的发射功率以改善终端切换体验。"
+
+msgid "Leave empty to follow mesh-wide main SSID"
+msgstr "留空则跟随全网统一主 SSID"
+
+msgid "Auto Optimal (Auto)"
+msgstr "自动优选 (Auto)"
+
+msgid "Channel"
+msgstr "信道设置"
+
+msgid "Auto Bandwidth (Auto)"
+msgstr "自动频宽 (Auto)"
+
+msgid "Auto Power"
+msgstr "自动功率"
+
+msgid "Medium"
+msgstr "标准（中）"
+
+msgid "Leave empty to follow global (default 100 ms)"
+msgstr "留空跟随全局 (默认 100 ms)"
+
+msgid "Disable Radio Band"
+msgstr "关闭该频段"
+
+msgid "Channel Width"
+msgstr "频宽模式"
+
+msgid "Beacon Interval (40~1000 ms)"
+msgstr "Beacon 间隔 (40~1000 ms)"
+
+msgid "Failed to save node settings"
+msgstr "保存节点配置失败"
+
+msgid "Node room alias saved"
+msgstr "节点房间别名已保存"
+
+msgid "Save & Dispatch"
+msgstr "保存并下发"
+
+msgid "Edit Node Alias —"
+msgstr "修改节点备注名称 —"
+
+msgid "Node Settings —"
+msgstr "节点设置 —"
+
+msgid "Node Name / Location Alias"
+msgstr "节点名称 / 位置备注"
+
+msgid "Per-Node SSID (leave empty for main SSID)"
+msgstr "独立 SSID（留空跟随主网）"
+
+msgid "Note: This node is connected as a third-party wired AP. Configure the same Wi-Fi SSID and passphrase in its stock Web UI to enable roaming."
+msgstr "提示：该节点以第三方有线 AP 方式接入，请在设备原厂管理页面设置与主路由相同的 Wi-Fi 名称和密码以实现漫游切换。"
+
+msgid "Select stock TP-Link upgrade firmware (.bin) for this model"
+msgstr "请选择对应型号的 TP-Link 原厂升级固件 (.bin)"
+
+msgid "Select ZMesh / OpenWrt sysupgrade image (.bin / .itb) for this device"
+msgstr "请选择适用于该设备的 ZMesh / OpenWrt sysupgrade 固件包 (.bin / .itb)"
+
+msgid "No firmware file selected"
+msgstr "未选择固件文件"
+
+msgid "Selected:"
+msgstr "已选择："
+
+msgid "Leave empty for auto auth (enter if the node has a custom admin password)"
+msgstr "留空自动认证（若节点曾独立设置过管理密码请在此填写）"
+
+msgid "Preparing..."
+msgstr "准备中..."
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Upload & Upgrade"
+msgstr "上传并升级"
+
+msgid "Firmware upgrade failed"
+msgstr "固件升级失败"
+
+msgid "Firmware flashed. Node is rebooting; do not power off."
+msgstr "固件已写入，节点正在重启，请勿断电。"
+
+msgid "Node firmware upgrade failed"
+msgstr "节点固件升级失败"
+
+msgid "Please select a firmware file to upload first"
+msgstr "请先选择要上传的固件文件"
+
+msgid "Invalid firmware file size (expected 64 KB ~ 96 MB)"
+msgstr "固件文件大小异常（需在 64 KB ~ 96 MB 之间）"
+
+msgid "Uploading firmware to controller... (0%)"
+msgstr "正在上传固件到主路由... (0%)"
+
+msgid "Uploading firmware to controller... ("
+msgstr "正在上传固件到主路由... ("
+
+msgid "Upload failed:"
+msgstr "上传失败:"
+
+msgid "Firmware upload request failed"
+msgstr "固件上传请求失败"
+
+msgid "Upload complete; triggering node firmware verification and upgrade..."
+msgstr "上传完成，正在触发节点固件校验与升级..."
+
+msgid "Node rejected the firmware upgrade"
+msgstr "节点拒绝执行固件升级"
+
+msgid "Upgrade command dispatched (100%)"
+msgstr "升级指令已下发 (100%)"
+
+msgid "Firmware verified; node is flashing and rebooting. Do not power off."
+msgstr "固件校验通过，节点正在写入并重启，请勿断电。"
+
+msgid "Firmware upload or upgrade communication failed"
+msgstr "固件上传或升级通信失败"
+
+msgid "Node Firmware Upgrade —"
+msgstr "节点固件升级 —"
+
+msgid "Target Node:"
+msgstr "目标节点："
+
+msgid "Current Firmware:"
+msgstr "当前固件："
+
+msgid "IP:"
+msgstr "IP："
+
+msgid "Upgrade Method:"
+msgstr "升级方式："
+
+msgid "TP-Link EasyMesh Local HTTP Flash Channel"
+msgstr "TP-Link EasyMesh 本地 HTTP 刷机通道"
+
+msgid "Local ZMesh Sysupgrade"
+msgstr "本机 ZMesh Sysupgrade"
+
+msgid "Remote ZMesh Agent Sysupgrade"
+msgstr "ZMesh 子节点远程 Sysupgrade"
+
+msgid "Choose Firmware File"
+msgstr "选择固件文件"
+
+msgid "Node Admin Password"
+msgstr "节点管理密码"
+
+msgid "Keep Current Settings"
+msgstr "保留当前配置"
+
+msgid "Warning: Do not power off the node or controller during flashing. Rebooting takes about 1~3 minutes."
+msgstr "警告：刷写期间严禁切断节点或主路由电源，节点重启上线约需 1~3 分钟。"
+
+msgid "%s failed"
+msgstr "%s 失败"
+
+msgid "Executed:"
+msgstr "已执行："
+
+msgid "Re-pairing Sync Required"
+msgstr "需重新配对同步"
+
+msgid "Isolated"
+msgstr "已隔离"
+
+msgid "Config Rolled Back"
+msgstr "配置已回滚"
+
+msgid "Syncing..."
+msgstr "同步中..."
+
+msgid "Synced"
+msgstr "已同步"
+
+msgid "Wired Controller Mode (local Wi-Fi excluded from Mesh)"
+msgstr "有线主路由模式（本机无线不参与 Mesh 广播）"
+
+msgid "Shared Port"
+msgstr "共享口"
+
+msgid "Load"
+msgstr "负载"
+
+msgid "Waiting for wireless radio capability report..."
+msgstr "等待节点上报无线射频能力..."
+
+msgid "· LED:"
+msgstr "· 面板灯："
+
+msgid "Always On"
+msgstr "常亮"
+
+msgid "Turned Off"
+msgstr "已关"
+
+msgid "· Firmware:"
+msgstr "· 固件："
+
+msgid "Edit Alias"
+msgstr "修改备注"
+
+msgid "Open Web UI"
+msgstr "打开后台"
+
+msgid "Remove Node"
+msgstr "移除节点"
+
+msgid "Confirm removing third-party AP node ["
+msgstr "确认从拓扑中移除第三方 AP 节点 ["
+
+msgid "]? You can re-add it later from the Network Topology page."
+msgstr "]？移除后可随时在网络拓扑页重新纳管。"
+
+msgid "Node Settings"
+msgstr "节点设置"
+
+msgid "Signal Tuning"
+msgstr "信号调节"
+
+msgid "Turn On Panel LED ("
+msgstr "开启面板灯（"
+
+msgid "Turn Off Panel LED ("
+msgstr "关闭面板灯（"
+
+msgid "LED Off"
+msgstr "关灯"
+
+msgid "Blink LED to Locate ("
+msgstr "闪灯定位（"
+
+msgid "Locate (Blink)"
+msgstr "闪灯定位"
+
+msgid "Stock firmware on this model disables its standalone Web admin page once joined; settings are synced by the controller"
+msgstr "该型号入网后原厂固件默认关闭独立 Web 管理页面，参数由主路由统一下发"
+
+msgid "Firmware Upgrade"
+msgstr "固件升级"
+
+msgid "Reboot Node"
+msgstr "重启节点"
+
+msgid "Confirm remotely rebooting node ["
+msgstr "确认远程重启节点 ["
+
+msgid "]? Clients connected to this node will briefly disconnect during reboot."
+msgstr "]？重启期间该节点下挂终端将短暂断开。"
+
+msgid "] and its pairing and radio settings records?"
+msgstr "] 及其配网与射频设置记录？"
+
+msgid "] configuration records?"
+msgstr "] 的配置记录？"
+
+msgid "Model:"
+msgstr "型号："
+
+msgid "· IP:"
+msgstr "· IP："
+
+msgid "Mesh is currently disabled (background daemon stopped). To manage nodes, go to Quick Setup, check “Enable Mesh”, and save."
+msgstr "Mesh 插件当前处于关闭状态（后台进程已停止）。如需管理节点，请前往「快速设置」勾选「启用 Mesh」总开关并保存。"
+
+msgid "Manage the controller and joined Mesh agents: view port status, tune per-node TX power, control panel LEDs, and reboot remotely"
+msgstr "管理主路由及已接入的 Mesh 子节点，支持网口状态查看、独立信号调节、面板指示灯控制与远程重启"
+
+msgid "All Node LEDs On"
+msgstr "全部节点开灯"
+
+msgid "All Node LEDs Off"
+msgstr "全部节点关灯"
+
+msgid "Mesh service is not running; no node info available."
+msgstr "Mesh 服务未启动，暂无节点信息。"
+
+msgid "Waiting for node status reports; please refresh shortly."
+msgstr "正在等待节点状态上报，请稍后刷新。"
+
+msgid "Mon"
+msgstr "一"
+
+msgid "Tue"
+msgstr "二"
+
+msgid "Wed"
+msgstr "三"
+
+msgid "Thu"
+msgstr "四"
+
+msgid "Fri"
+msgstr "五"
+
+msgid "Sat"
+msgstr "六"
+
+msgid "Sun"
+msgstr "日"
+
+msgid "Wired first; auto-failover to wireless backhaul"
+msgstr "有线优先，断开后自动切换无线回程"
+
+msgid "Wired Backhaul Only"
+msgstr "仅使用有线回程"
+
+msgid "Wireless Backhaul Only (802.11s)"
+msgstr "仅使用无线回程 (802.11s)"
+
+msgid "5G Channel"
+msgstr "5G 信道"
+
+msgid "8~63 character key; leave empty to keep current"
+msgstr "8~63 位密钥，留空保持当前配置"
+
+msgid "Up to 8 schedule rules supported"
+msgstr "定时规则最多支持 8 条"
+
+msgid "+ Add Schedule Rule"
+msgstr "+ 添加定时规则"
+
+msgid "Schedule Type"
+msgstr "计划类型"
+
+msgid "Start / Trigger Time"
+msgstr "开始 / 触发时间"
+
+msgid "Restore Time"
+msgstr "恢复时间"
+
+msgid "Repeat Days"
+msgstr "重复星期"
+
+msgid "Disable MAC Access Control"
+msgstr "关闭 MAC 访问控制"
+
+msgid "Whitelist (Allow only listed clients to associate)"
+msgstr "白名单模式（仅允许列表内终端接入 Wi-Fi）"
+
+msgid "Enter client MAC, e.g. AA:BB:CC:DD:EE:FF"
+msgstr "输入终端 MAC，如 AA:BB:CC:DD:EE:FF"
+
+msgid "Quick-pick from online wireless clients..."
+msgstr "从当前在线无线终端快速选取..."
+
+msgid "Please enter a valid 6-byte hex MAC address (e.g. aa:bb:cc:dd:ee:ff)"
+msgstr "请输入合法的 6 字节十六进制 MAC 地址（如 aa:bb:cc:dd:ee:ff）"
+
+msgid "Cannot add multicast, broadcast, or all-zero MAC addresses"
+msgstr "不可添加组播、广播或全零 MAC 地址"
+
+msgid "MAC access control list supports up to 32 clients"
+msgstr "MAC 访问控制列表最多支持 32 个终端"
+
+msgid "Native Support"
+msgstr "原生支持"
+
+msgid "Built-in Loaded"
+msgstr "内置已加载"
+
+msgid "Standard Interop"
+msgstr "标准互通"
+
+msgid "Extended Support"
+msgstr "扩展支持"
+
+msgid "Not Loaded"
+msgstr "未加载"
+
+msgid "Not Installed"
+msgstr "未安装"
+
+msgid "Basic Detection"
+msgstr "基础识别"
+
+msgid "MTK WED Hardware Offload"
+msgstr "MTK WED 硬件转发"
+
+msgid "QCA Hardware Offload"
+msgstr "QCA 硬件转发"
+
+msgid "Wireless Hardware Offload (WOE)"
+msgstr "硬件无线转发 (WOE)"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Not Enabled"
+msgstr "未启用"
+
+msgid "ZTE Standard Forwarding"
+msgstr "中兴标准转发"
+
+msgid "TP-Link Mesh+ Standard Forwarding"
+msgstr "TP-Link 易展标准转发"
+
+msgid "Wired AP Forwarding"
+msgstr "有线 AP 转发"
+
+msgid "Standard Forwarding"
+msgstr "标准转发"
+
+msgid "EasyMesh / Wired Backhaul"
+msgstr "EasyMesh / 有线回程"
+
+msgid "Wired / 802.11s / WDS"
+msgstr "有线 / 802.11s / WDS"
+
+msgid "Wired / MWDS"
+msgstr "有线 / MWDS"
+
+msgid "Wired / WDS"
+msgstr "有线 / WDS"
+
+msgid "EasyMesh / Wired"
+msgstr "EasyMesh / 有线"
+
+msgid "Advanced settings saved (Mesh is disabled; will take effect once enabled)"
+msgstr "高级配置已保存（Mesh 总开关未启用，开启后自动生效）"
+
+msgid "Roaming parameters, security gating, schedules, and MAC access control saved and synced"
+msgstr "漫游参数、原厂安全门控、定时计划与 MAC 访问控制已保存并同步"
+
+msgid "Save Settings"
+msgstr "保存设置"
+
+msgid "Loading diagnostics..."
+msgstr "正在加载诊断信息..."
+
+msgid "Mesh is currently disabled; protocol diagnostics service is not running."
+msgstr "Mesh 插件当前已关闭，协议诊断服务未运行。"
+
+msgid "Failed to start diagnostic capture"
+msgstr "开启诊断捕获失败"
+
+msgid "Started 30s protocol handshake and wireless beacon capture"
+msgstr "已开启 30 秒协议握手与无线信标捕获"
+
+msgid "Start 30s Diagnostic Capture"
+msgstr "开始 30s 诊断捕获"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Capturing ·"
+msgstr "捕获中 · 剩余"
+
+msgid "sec remaining"
+msgstr "秒"
+
+msgid "Idle (logs protocol event summaries only; excludes passphrases and keys)"
+msgstr "空闲（仅记录协议事件摘要，不包含密码和密钥）"
+
+msgid "Encrypted tunnel packets: OK"
+msgstr "加密通道报文: 成功"
+
+msgid "/ Fragmented"
+msgstr "/ 分片"
+
+msgid "/ Failed"
+msgstr "/ 失败"
+
+msgid "802.11v roaming responses: Accepted"
+msgstr "802.11v 漫游响应: 接受"
+
+msgid "/ Rejected"
+msgstr "/ 拒绝"
+
+msgid "Time / Interface"
+msgstr "时间 / 接口"
+
+msgid "Device MAC"
+msgstr "设备 MAC"
+
+msgid "Event"
+msgstr "事件"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "No recent protocol events (click “Start 30s Diagnostic Capture” to inspect logs during pairing or troubleshooting)."
+msgstr "暂无近期协议事件记录（点击“开始 30s 诊断捕获”可在配对或排障时查看交互日志）。"
+
+msgid "Channel / Signal"
+msgstr "信道 / 信号"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "(Hidden SSID)"
+msgstr "(隐藏 SSID)"
+
+msgid "No nearby Mesh device beacons in pairing mode detected."
+msgstr "未扫描到处于配对广播状态的周边 Mesh 设备信标。"
+
+msgid "Unable to fetch diagnostic summary (ensure zmeshd service is running)."
+msgstr "无法获取诊断摘要（请确认 zmeshd 服务正在运行）。"
+
+msgid "Mesh is currently disabled (background daemon stopped). Advanced settings below can be pre-configured and will apply once “Enable Mesh” is enabled in Quick Setup."
+msgstr "Mesh 插件当前处于关闭状态（后台进程已停止）。以下高级参数可预配置，但仅在「快速设置」勾选「启用 Mesh」总开关后生效。"
+
+msgid "Currently in Agent mode; roaming, schedule, and access control policies are synced by the controller."
+msgstr "当前处于子节点模式，漫游、定时计划与访问控制策略由主路由统一下发。"
+
+msgid "Roaming & Backhaul Policy"
+msgstr "漫游与回程策略"
+
+msgid "Configure 802.11k/v/r roaming, backhaul switching, and new device pairing security"
+msgstr "配置 802.11k/v/r 无线漫游、回程切换方式以及新设备配对安全限制"
+
+msgid "802.11r Fast Transition (FT)"
+msgstr "802.11r 快速漫游 (FT)"
+
+msgid "Mobility Domain"
+msgstr "移动域 (Mobility Domain)"
+
+msgid "802.11k Neighbor Reports"
+msgstr "802.11k 邻居报告"
+
+msgid "802.11v Weak-Signal Steering"
+msgstr "802.11v 弱信号引导"
+
+msgid "5G Band Steering"
+msgstr "5G 频段优先 (Band Steering)"
+
+msgid "2.4G Roaming Threshold (dBm)"
+msgstr "2.4G 漫游阈值 (dBm)"
+
+msgid "5G Roaming Threshold (dBm)"
+msgstr "5G 漫游阈值 (dBm)"
+
+msgid "Backhaul Link Policy"
+msgstr "回程链路策略"
+
+msgid "Wireless Backhaul Channel"
+msgstr "无线回程信道"
+
+msgid "The package zmesh-backhaul is not installed: there is no wireless backhaul, only the wired one is used."
+msgstr "未安装软件包 zmesh-backhaul：无线回程不可用，仅使用有线回程。"
+
+msgid "Wireless backhaul moves the 5G radio of the controller to this channel, and that of a node while it needs it. A move never starts a radar check, so 160 MHz may become 80 MHz; to keep 160 MHz, set the 5G radio itself to this channel. A node must have been connected by cable or fibre once to get the key."
+msgstr "无线回程会把主控的 5G 射频切换到该信道，子节点仅在需要时切换。切换时不会启动雷达检测，因此 160 MHz 可能变为 80 MHz；如需保持 160 MHz，请将 5G 射频本身设置为该信道。子节点必须先通过网线或光纤连接过一次，才能获得密钥。"
+
+msgid "802.11s Backhaul Mesh ID"
+msgstr "802.11s 回程 Mesh ID"
+
+msgid "802.11s Backhaul Key"
+msgstr "802.11s 回程密钥"
+
+msgid "802.11s Min Join RSSI"
+msgstr "802.11s 接入最低 RSSI"
+
+msgid "WOE Wireless Offload"
+msgstr "无线硬件转发 (WOE)"
+
+msgid "New Device Pairing Window Gate"
+msgstr "新设备配对窗口门控"
+
+msgid "Only issue wireless credentials to new devices while the pairing window is open; paired agents auto-sync updates (recommended)"
+msgstr "仅在开启配对窗口期间向新设备下发无线凭据；已配对子节点可自动同步配置变更（建议开启）"
+
+msgid "Schedule Rules"
+msgstr "定时计划"
+
+msgid "MAC Access Control"
+msgstr "MAC 地址访问控制"
+
+msgid "Control Mode"
+msgstr "控制模式"
+
+msgid "Select Online Client"
+msgstr "从在线终端选择"
+
+msgid "Add MAC Manually"
+msgstr "手动添加 MAC"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Protocol & Driver Support"
+msgstr "协议与驱动支持"
+
+msgid "Inspect supported wireless drivers, backhaul modes, and Mesh protocol compatibility"
+msgstr "查看当前系统支持的无线驱动类型、节点回程方式与 Mesh 协议兼容状态"
+
+msgid "Roaming table refreshes:"
+msgstr "漫游表项刷新:"
+
+msgid "times (FDB"
+msgstr "次 (FDB"
+
+msgid "Device / Protocol Type"
+msgstr "设备 / 协议类型"
+
+msgid "Identifier / Interface"
+msgstr "标识 / 接口"
+
+msgid "Support Status"
+msgstr "支持状态"
+
+msgid "Description"
+msgstr "说明"
+
+msgid "Access Protocol"
+msgstr "接入协议"
+
+msgid "Backhaul Mode"
+msgstr "回程方式"
+
+msgid "Forwarding Mode"
+msgstr "转发方式"
+
+msgid "Protocol Diagnostics"
+msgstr "协议诊断"
+
+msgid "Inspect recent pairing handshake events and nearby Mesh beacons for troubleshooting"
+msgstr "查看近期配网握手事件与周边 Mesh 无线信标，用于排查节点配对或漫游问题"
+
+msgid "Module not loaded in zmeshd (pruned at build time or .so not installed)"
+msgstr "模块未在 zmeshd 中加载（编译期已裁剪或未安装对应 .so 插件）"
+
+msgid "QMesh / ASUS AiMesh (Zero-Inject)"
+msgstr "QMesh / 华硕 AiMesh 零注入协议"
+
+msgid "Agentless zero-injection QWRT QMesh & ASUS AiMesh onboarding, RSA-2048/AES-256 sync, STA telemetry, RAST 802.11v steering, LED & reboot"
+msgstr "零注入直连原版 QWRT QMesh 与华硕 AiMesh 子节点：支持 RSA-2048/AES-256 加密配网、无线同步、终端遥测、RAST 802.11v 漫游引导、灯光控制与远程重启"
+
+msgid "QWRT / OpenWrt ubus-HTTP (Zero-Inject)"
+msgstr "QWRT / OpenWrt 零注入 ubus-HTTP 协议"
+
+msgid "Agentless zero-injection QWRT & OpenWrt management via LLDP + uhttpd-mod-ubus, 2PC rollback-safe wireless sync & hostapd BTM steering"
+msgstr "零注入直连原版 QWRT 与 OpenWrt 节点：支持 LLDP 自动发现、uhttpd-mod-ubus 会话管理、30s 自动回滚防失联无线同步及 hostapd 802.11v 漫游引导"
+
+msgid "QMesh / AiMesh"
+msgstr "QMesh / AiMesh"
+
+msgid "QWRT / OpenWrt (ubus)"
+msgstr "QWRT / OpenWrt (ubus)"
+
+msgid "Pending Admin Auth"
+msgstr "待验证管理密码"
+
+msgid "ubus auth failed · Verify router admin password"
+msgstr "ubus 认证失败 · 请验证节点管理密码"
+
+msgid "ubus Auth Required"
+msgstr "需验证 ubus 密码"
+
+msgid "Authenticate ubus"
+msgstr "验证 ubus 密码"
+
+msgid "Authenticate ubus —"
+msgstr "验证 ubus 管理密码 —"
+
+msgid "Adopt Zero-Inject Node"
+msgstr "零注入纳管节点"
+
+msgid "Adopt Zero-Injection Node"
+msgstr "纳入零注入协议节点"
+
+msgid "Adopt Node"
+msgstr "纳入节点"
+
+msgid "QWRT / OpenWrt Zero-Inject (ubus HTTP)"
+msgstr "QWRT / OpenWrt 零注入 (ubus HTTP)"
+
+msgid "QMesh / ASUS AiMesh Zero-Inject (Port 7788)"
+msgstr "QMesh / 华硕 AiMesh 零注入 (端口 7788)"
+
+msgid "Passive Wired AP (Topology Display Only)"
+msgstr "被动有线 AP（仅拓扑展示）"
+
+msgid "Node IP Address"
+msgstr "节点管理 IP 地址"
+
+msgid "Admin Username"
+msgstr "管理用户名"
+
+msgid "Admin Password"
+msgstr "管理密码"
+
+msgid "Router admin password (held in daemon RAM only)"
+msgstr "路由器管理密码（仅驻留主控内存保险箱，不落盘）"
+
+msgid "ubus HTTP Port"
+msgstr "ubus HTTP 端口"
+
+msgid "Please enter the node management IP address"
+msgstr "请输入目标节点的管理 IP 地址"
+
+msgid "Zero-injection node adoption failed"
+msgstr "零注入节点纳管失败"
+
+msgid "Zero-injection node adoption dispatched"
+msgstr "已下发零注入节点纳管请求"
+
+msgid "Manage unmodified QWRT, OpenWrt, or ASUS AiMesh routers directly via native protocols without installing zmesh-agent on the peer firmware."
+msgstr "通过原生协议直接纳管未改装的 QWRT、OpenWrt 或华硕 AiMesh 路由器，无需在对端固件内植入 zmesh-agent。"
+
+msgid "FTTR Optical Backhaul"
+msgstr "FTTR 光回程"
+
+msgid "FTTR Optical"
+msgstr "FTTR 光回程"
+
+msgid "Optical OK"
+msgstr "光路健康"
+
+msgid "Weak Optical"
+msgstr "光路弱光"
+
+msgid "Optical Details"
+msgstr "光路详情"
+
+msgid "Seamless Roaming Engine"
+msgstr "无缝漫游引擎"
+
+msgid "Based on the primary Wi-Fi networks running on this device"
+msgstr "以本机主无线网络的运行状态为准"
+
+msgid "No complete 802.11r runtime data is available"
+msgstr "暂时无法获取完整的 802.11r 运行状态"
+
+msgid "Disabled by user configuration"
+msgstr "用户配置已关闭 802.11r"
+
+msgid "60s boot convergence hold (awaiting heterogeneous child nodes)"
+msgstr "开机 60 秒收敛防抖保护（等待异构子节点回连）"
+
+msgid "Auto-avoided: closed-source mtwifi lacks FT-SAE key-holder sync"
+msgstr "智能自动避让：闭源 mtwifi 驱动不支持 FT-SAE 通配密钥同步"
+
+msgid "Open Wi-Fi requires no 802.11r FT key exchange"
+msgstr "开放式网络无需 802.11r FT 密钥协商"
+
+msgid "Forced ON while heterogeneous node present"
+msgstr "检测到异构节点但已强制开启 802.11r"
+
+msgid "Auto-avoided for heterogeneous node"
+msgstr "检测到异构节点已自动避让 802.11r"
+
+msgid "On, stock ZTE nodes included"
+msgstr "已开启，原厂 ZTE 节点也已开启"
+
+msgid "On, but not on stock ZTE nodes: they only work with WPA2 encryption"
+msgstr "已开启，但原厂 ZTE 节点未开启：它们只有在 WPA2 加密下才能用快速漫游"
+
+msgid "Exception: stock ZTE nodes take part when every Wi-Fi network uses WPA2 (tested with G1615)."
+msgstr "例外：所有 Wi-Fi 都用 WPA2 加密时，原厂 ZTE 节点也能参与快速漫游（已在 G1615 上测试）。"
+
+msgid "802.11k/v Active"
+msgstr "802.11k/v 已就绪"
+
+msgid "BSSIDs"
+msgstr "个候选 BSSID"
+
+msgid "802.11k/v Partial"
+msgstr "802.11k/v 部分启用"
+
+msgid "Hide Roam Trace"
+msgstr "收起漫游轨迹"
+
+msgid "Show Roam Trace"
+msgstr "展开漫游轨迹"
+
+msgid "Client MAC"
+msgstr "终端 MAC"
+
+msgid "Source BSSID"
+msgstr "源 BSSID"
+
+msgid "Target BSSID"
+msgstr "目标 BSSID"
+
+msgid "No recent roaming or BTM steering events recorded yet."
+msgstr "暂无近期漫游迁移或 802.11v 引导记录。"
+
+msgid "802.11k/v Neighbor Pool"
+msgstr "802.11k/v 全局邻居池"
+
+msgid "VAPs"
+msgstr "个射频节点"
+
+msgid "Hysteresis"
+msgstr "防乒乓迟滞"
+
+msgid "Auto-Steer ON"
+msgstr "主动引导开启"
+
+msgid "Auto-Steer OFF"
+msgstr "主动引导关闭"
+
+msgid "L0 <1ms Zero-Blackhole Flush"
+msgstr "L0 <1ms 零黑洞硬件刷表"
+
+msgid "L2 Two-Phase BTM Steering"
+msgstr "L2 两阶段 BTM 引导"
+
+msgid "Soft"
+msgstr "温和"
+
+msgid "Hard"
+msgstr "保底"
+
+msgid "Accepted"
+msgstr "接受"
+
+msgid "Backoff"
+msgstr "退避"
+
+msgid "Heterogeneous OEM nodes detected in topology: forcing 802.11r ON without shared R0KH/R1KH keys may cause iOS/Android FT roaming authentication failures. “Smart Homogeneous Auto” is strongly recommended."
+msgstr "检测到拓扑中存在异构厂商子节点：在缺乏共享 R0KH/R1KH 密钥的情况下强制开启 802.11r 可能导致 iOS/Android 跨厂商漫游认证掉线，强烈建议选择「智能同构自动」。"
+
+msgid "Smart Homogeneous Auto (Recommended)"
+msgstr "智能同构自动（推荐 · 异构自动避让）"
+
+msgid "Disabled (802.11k/v Compatibility Mode)"
+msgstr "关闭（纯 802.11k/v 兼容漫游）"
+
+msgid "Force Enabled (Homogeneous White-Box Only)"
+msgstr "强制开启（仅限全白盒同构集群）"
+
+msgid "Runtime 802.11r: Active"
+msgstr "实时 802.11r：已开启"
+
+msgid "Runtime 802.11r: Disabled"
+msgstr "实时 802.11r：已关闭"
+
+msgid "Runtime 802.11r: Partially active"
+msgstr "实时 802.11r：部分启用"
+
+msgid "Runtime 802.11r: Unknown"
+msgstr "实时 802.11r：状态未知"
+
+msgid "Active BTM Roam Arbitrator"
+msgstr "主动 802.11v 漫游引导"
+
+msgid "Anti-Ping-Pong Hysteresis (dB)"
+msgstr "防乒乓迟滞裕量 (dB)"
+
+msgid "This device is adopted as an FTTR Sub-ONT Mesh Agent (zmeshd controller stopped to yield to the upstream Master OLT). Click the button on the right to unbind and restore standalone router mode."
+msgstr "本设备已作为 FTTR 从光猫 Mesh 代理节点纳管（本地 zmeshd 控制器已停止避让主光猫）。点击右侧按钮可解除纳管并恢复独立路由模式。"
+
+msgid "FTTR automatic adoption is paused after a manual unbind or after Mesh was switched off here. Re-enable it to allow this device to rejoin an upstream ZWRT FTTR Master."
+msgstr "手动解绑或在本机关闭 Mesh 后已暂停 FTTR 自动纳管。如需重新加入上级 ZWRT FTTR 主光猫，请点击重新启用。"
+
+msgid "Re-enable FTTR Auto-Adoption"
+msgstr "重新启用 FTTR 自动纳管"
+
+msgid "FTTR automatic adoption re-enabled; zmesh-agent will re-probe the upstream OLT"
+msgstr "已重新启用 FTTR 自动纳管，zmesh-agent 将重新探测上级主光猫"
+
+msgid "FTTR Optical Cascade (Daisy-Chain)"
+msgstr "FTTR 光口级联（菊花链）"
+
+msgid "Allow this FTTR node to join an upstream ZWRT FTTR Master while serving downstream sub-ONTs (enables bridge STP loop protection)"
+msgstr "允许本 FTTR 设备在接入上级 ZWRT 主光猫的同时下挂子光猫（自动开启网桥 STP 防环保护）"
+
+msgid "Wi-Fi Hardware WOE Offload (mt7915e)"
+msgstr "Wi-Fi 硬件 WOE 卸载 (mt7915e)"
+
+msgid "Enable mt7915e NPU zero-CPU Wi-Fi offload (changes take effect after reboot)"
+msgstr "启用 mt7915e NPU 零 CPU 无线硬件卸载（修改后需重启生效，与 NPU 漫游快速刷表独立控制）"
+
+msgid "NPU zero-CPU Wi-Fi offload (pending reboot to apply change)"
+msgstr "NPU 零 CPU 无线硬件卸载（已修改，待重启生效）"
+
+msgid "Settings saved. Reboot required for mt7915e WOE offload change to take effect."
+msgstr "高级配置已保存。mt7915e WOE 硬件卸载开关变更需重启后生效。"
+
+msgid "Pin 6G"
+msgstr "锁6G"
+
+msgid "Prefer / Pin 6G"
+msgstr "优先 / 锁定 6G"
+
+msgid "Post-Association Roam Grace (ms)"
+msgstr "关联后漫游宽限期 (ms)"
+
+msgid "Post-BTM Accept Lock (ms)"
+msgstr "BTM 接受后锁定时间 (ms)"
+
+msgid "Weak-Signal Confirm Samples"
+msgstr "弱信号确认样本数"
+
+msgid "Enable Post-Roam Cooldown"
+msgstr "启用漫游后冷却"
+
+msgid "Lock steering for the cooldown seconds after an accepted roam (anti-ping-pong)"
+msgstr "漫游被接受后按冷却秒数锁定引导（防乒乓）"
+
+msgid "Post-Roam Cooldown (seconds)"
+msgstr "漫游后冷却时间（秒）"
+
+msgid "Anti-Ping-Pong Protection"
+msgstr "防乒乓保护"
+
+msgid "Block bouncing straight back to the previous node unless signal is <= -80 dBm"
+msgstr "除非信号 ≤ -80 dBm，否则阻止立即切回上一节点"
+
+msgid "Anti-Ping-Pong Window (ms)"
+msgstr "防乒乓保护时间窗口 (ms)"
+
+msgid "Anti-Ping-Pong Release RSSI (dBm)"
+msgstr "防乒乓放行信号阈值 (dBm)"
+
+msgid "BTM Reject Retry Backoff (ms)"
+msgstr "BTM 拒绝后重试间隔 (ms)"
+
+msgid "Client AP binding policy saved"
+msgstr "终端接入点绑定策略已保存"
+
+msgid "Default (automatic)"
+msgstr "默认（自动）"
+
+msgid "Not running"
+msgstr "未运行"
+
+msgid "Not set here (keep the setting of the node)"
+msgstr "不在此设置（保持节点自身设置）"
+
+msgid "Partly applied:"
+msgstr "部分设置未生效："
+
+msgid "Power"
+msgstr "功率"
+
+msgid "Saved"
+msgstr "已保存"
+
+msgid "Saved and applied to this unit"
+msgstr "已保存并应用到本机"
+
+msgid "Saved. The node is offline and takes it over when it is back"
+msgstr "已保存。节点当前离线，上线后自动生效"
+
+msgid "Saved. The node takes it over with the next Wi-Fi profile"
+msgstr "已保存。节点会在下次获取 Wi-Fi 配置时生效"
+
+msgid "Sent to the node"
+msgstr "已下发到节点"
+
+msgid "Set to: %s — not applied yet"
+msgstr "设定：%s（尚未生效）"
+
+msgid "Set to: %s — not applied yet: %s"
+msgstr "设定：%s（尚未生效：%s）"
+
+msgid "Set to: %s — not applied: %s"
+msgstr "设定：%s（未生效：%s）"
+
+msgid "Set to: %s — not confirmed by the node"
+msgstr "设定：%s（节点未确认）"
+
+msgid "Starting or waiting for the radar check"
+msgstr "正在启动或等待雷达检测"
+
+msgid "The Wi-Fi of this unit is not managed here: it is an agent, or a wired-only controller."
+msgstr "本机的 Wi-Fi 不在此管理：本机是从节点，或是只做有线的主路由。"
+
+msgid "The firmware of this node is too old to take radio settings from here. Upgrade the node first."
+msgstr "该节点的固件太旧，不能从这里设置射频，请先升级节点。"
+
+msgid "This device does not take radio settings from the controller."
+msgstr "该设备不支持由主路由设置射频。"
+
+msgid "This radio is switched off on the node itself; switch it on there."
+msgstr "该射频是在节点自身上关闭的，请到节点上打开。"
+
+msgid "To set the radios of this slave, first switch on “allow_mf_set” (allow changes of the slave settings) on the Stock FTTR Slaves page. If it is on already, the slave firmware has no such interface."
+msgstr "要设置该从光猫的射频，请先在“原厂从光猫”页打开“允许修改从光猫设置”（allow_mf_set）。如果已打开，说明从光猫固件没有这个接口。"
+
+msgid "no unique ONU match"
+msgstr "无法唯一匹配光猫"
+
+msgid "the channel is not possible on this radio"
+msgstr "该射频不能使用这个信道"
+
+msgid "the node could not save it"
+msgstr "节点保存失败"
+
+msgid "the node has no such radio"
+msgstr "节点没有这个射频"
+
+msgid "the node refused it"
+msgstr "节点拒绝"
+
+msgid "the radio carries the wireless backhaul"
+msgstr "该射频正用于无线回程"
+
+msgid "the radio has not reported its channels"
+msgstr "射频还没有报告可用信道"
+
+msgid "the width is not possible on this radio"
+msgstr "该射频不能使用这个频宽"
+
+msgid "Radio Settings Refused"
+msgstr "从猫拒绝了射频设置"
+
+msgid "Settings Not Applied"
+msgstr "设置未生效"
+
+msgid "Wi-Fi Bands"
+msgstr "Wi-Fi 频段开关"
+
+msgid "Applies to this unit and all nodes. To switch a band off on one node only, use the Nodes page."
+msgstr "对本机和所有节点生效。只想关闭某一个节点的频段，请到「节点管理」设置。"
+
+msgid "This band is switched off for all nodes in Quick Setup."
+msgstr "该频段已在「快速设置」中对所有节点关闭。"
+
+msgid "Ask clients with a weak signal to move to a better node. Clients that keep moving back and forth are left alone for 20 minutes"
+msgstr "请信号弱的终端切换到更好的节点。来回反复切换的终端，20 分钟内不再引导"
+
+msgid "Disconnect When Steering by Hand"
+msgstr "手动引导时断开终端"
+
+msgid "A client that is steered to another node by hand is disconnected if it does not move by itself. Automatic steering does this only when the client reported that it hears the other node"
+msgstr "手动把终端引导到别的节点时，如果它自己不切换，就断开它。自动引导只有在终端报告能收到目标节点时才会断开"
+
+msgid "Guests reach the Internet only, not the home network. Runs on this unit only, not on the nodes"
+msgstr "访客只能上网，不能访问家庭网络。仅在本机开启，不下发到子节点"
+
+msgid "Not available: this unit does not route (for example access point mode), so guests could not be kept out of the home network"
+msgstr "不可用：本机没有做路由（例如 AP 模式），无法把访客与家庭网络隔开"
+
+msgid "The main Wi-Fi name, passphrase and encryption are shared Mesh settings. Hidden SSID, IoT and guest networks apply to this device only."
+msgstr "主 Wi-Fi 名称、密码和加密方式是 Mesh 共享设置。隐藏名称、IoT 和访客网络只对本机生效。"
+
+msgid "For old printers and cameras: no Wi-Fi 6/7 on the IoT network and the additional networks. The main Wi-Fi is not changed"
+msgstr "用于老旧打印机和摄像头：IoT 网络和附加网络不使用 Wi-Fi 6/7，主 Wi-Fi 不变"
+
+msgid "Separate 2.4G WPA2-PSK network name for smart home devices without 5G. They are in the home network like all others"
+msgstr "给不支持 5G 的智能家居设备单独一个 2.4G WPA2-PSK 网络名称，设备仍在家庭网络内"
+
+msgid "Up to 4 more network names in the home network, on this unit only"
+msgstr "最多再添加 4 个网络名称，接入家庭网络，仅在本机生效"
+
+msgid "Devices on this network cannot reach each other over Wi-Fi"
+msgstr "连接此网络的设备之间不能通过 Wi-Fi 互相访问"
+
+msgid "No schedule rules configured. Possible are: LEDs off at night, Wi-Fi or guest Wi-Fi off, and a reboot of this unit."
+msgstr "暂未配置定时规则。可设置：夜间关闭指示灯、关闭 Wi-Fi 或访客 Wi-Fi、重启本机。"
+
+msgid "LEDs off (this unit and nodes that support it)"
+msgstr "关闭指示灯（本机和支持的节点）"
+
+msgid "Guest Wi-Fi off"
+msgstr "关闭访客 Wi-Fi"
+
+msgid "Reboot this unit (start time only)"
+msgstr "重启本机（仅按开始时间）"
+
+msgid "Rules may run past midnight; the day is the one they start on. With the wireless backhaul on, 5G stays on"
+msgstr "规则可跨越午夜，日期以开始当天为准。启用无线回程时 5G 保持开启"
+
+msgid "Guest Wi-Fi is off by schedule and comes back by itself."
+msgstr "访客 Wi-Fi 正按定时计划关闭，到时自动恢复。"
+
+msgid "LEDs are off by schedule and come back by themselves."
+msgstr "指示灯正按定时计划关闭，到时自动恢复。"
+
+msgid "This unit has not got the time from a time server yet. No rule runs until then."
+msgstr "本机尚未从时间服务器获取时间，在此之前所有规则都不会执行。"
+
+msgid "Wi-Fi off (this unit and nodes that support it)"
+msgstr "关闭 Wi-Fi（本机和支持的节点）"
+
+msgid "Wi-Fi is off by schedule and comes back by itself. Wired connections and the backhaul keep working."
+msgstr "Wi-Fi 正按定时计划关闭，到时自动恢复。有线连接和回程不受影响。"
+
+msgid "Blacklist (listed clients cannot connect)"
+msgstr "黑名单（名单中的终端不能连接）"
+
+msgid "The list applies to all Wi-Fi networks of this unit and to the main Wi-Fi of nodes with the same firmware. EasyMesh and stock ZTE nodes take the blacklist if they support it, never the whitelist"
+msgstr "名单对本机的所有 Wi-Fi 以及同固件节点的主 Wi-Fi 生效。EasyMesh 节点和中兴原厂从机支持时会执行黑名单，白名单对它们无效"
+
+msgid "The list is empty"
+msgstr "名单为空"
+
+msgid "Wi-Fi 7 MLO networks on this unit do not use the list: a blocked client can still connect there"
+msgstr "本机的 Wi-Fi 7 MLO 网络不使用名单：被拦截的终端仍能连上它"
+
+msgid "Topology Style"
+msgstr "拓扑风格"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Modern"
+msgstr "现代"
+
+msgid "Reset Layout"
+msgstr "重置布局"
+
+msgid "Restore the default automatically arranged layout"
+msgstr "恢复默认自动排列布局"
+
+msgid "Shows each node link type and rate; click any node to inspect ports, LEDs, and connected clients. Drag any node to rearrange; links follow automatically."
+msgstr "展示各节点链路类型与速率；点击任意节点查看端口、指示灯与终端。拖动节点可自由调整布局，连线自动跟随。"
+
+msgid "The selected file is not a supported image."
+msgstr "所选文件不是受支持的图片格式。"
+
+msgid "Could not save the floor plan: browser storage is full. Try a smaller image."
+msgstr "无法保存户型图：浏览器存储空间已满，请尝试使用更小的图片。"
+
+msgid "Unable to read the selected image."
+msgstr "无法读取所选图片。"
+
+msgid "Unable to decode the selected image."
+msgstr "无法解码所选图片。"
+
+msgid "No image file selected."
+msgstr "未选择图片文件。"
+
+msgid "Please choose an image file (PNG, JPEG or WebP)."
+msgstr "请选择图片文件（PNG、JPEG 或 WebP）。"
+
+msgid "Image is too large (max 15 MB)."
+msgstr "图片过大（最大 15 MB）。"
+
+msgid "The selected image has no usable dimensions."
+msgstr "所选图片尺寸无效。"
+
+msgid "Canvas rendering is not available in this browser."
+msgstr "当前浏览器不支持 Canvas 渲染。"
+
+msgid "Image is still too large after compression. Please use a simpler or smaller floor plan image."
+msgstr "压缩后图片仍然过大，请使用更简单或更小的户型图。"
+
+msgid "Custom Floor Plan"
+msgstr "自定义户型图"
+
+msgid "Studio"
+msgstr "开间"
+
+msgid "Open-plan · 1 room"
+msgstr "开放式单间"
+
+msgid "1-Bedroom"
+msgstr "一室一厅"
+
+msgid "1 bedroom · 1 living room"
+msgstr "一室一厅"
+
+msgid "2-Bedroom"
+msgstr "两室一厅"
+
+msgid "2 bedrooms · 1 living room"
+msgstr "两室一厅"
+
+msgid "3-Bedroom"
+msgstr "三室两厅"
+
+msgid "3 bedrooms · 2 halls"
+msgstr "三室两厅"
+
+msgid "4-Bedroom"
+msgstr "四室两厅"
+
+msgid "4 bedrooms · 2 halls · 2 baths"
+msgstr "四室两厅两卫"
+
+msgid "Duplex"
+msgstr "复式双层"
+
+msgid "Two floors · living + 3 rooms"
+msgstr "复式两层 · 客餐厅 + 三房"
+
+msgid "Living & Sleeping"
+msgstr "起居/睡眠区"
+
+msgid "Kitchen"
+msgstr "厨房"
+
+msgid "Bathroom"
+msgstr "卫生间"
+
+msgid "Balcony"
+msgstr "阳台"
+
+msgid "Entry"
+msgstr "玄关"
+
+msgid "Living Room"
+msgstr "客厅"
+
+msgid "Bedroom"
+msgstr "卧室"
+
+msgid "Master Bedroom"
+msgstr "主卧"
+
+msgid "Second Bedroom"
+msgstr "次卧"
+
+msgid "Dining"
+msgstr "餐厅"
+
+msgid "Kids Room"
+msgstr "儿童房"
+
+msgid "Guest Bedroom"
+msgstr "客房"
+
+msgid "Shared Bath"
+msgstr "公卫"
+
+msgid "Hallway"
+msgstr "过道"
+
+msgid "Master Bath"
+msgstr "主卫"
+
+msgid "Floor 1"
+msgstr "一层"
+
+msgid "Floor 2"
+msgstr "二层"
+
+msgid "Guest Bath"
+msgstr "客卫"
+
+msgid "Stairs & Entry"
+msgstr "楼梯/玄关"
+
+msgid "Study"
+msgstr "书房"
+
+msgid "Terrace"
+msgstr "露台"
+
+msgid "Needs pairing"
+msgstr "待配网"
+
+msgid "Online node"
+msgstr "在线节点"
+
+msgid "Offline node"
+msgstr "离线节点"
+
+msgid "Choose Floor Plan"
+msgstr "选择户型图"
+
+msgid "Built-in Floor Plans"
+msgstr "内置户型图"
+
+msgid "Original templates drawn by ZMesh. Click a plan to apply it and place devices into rooms automatically; drag devices afterwards to fine-tune."
+msgstr "由 ZMesh 原创绘制的户型模板。点击即可一键应用并自动将设备放入各房间，之后可拖动微调。"
+
+msgid "Upload your own floor plan image. It is resized in this browser and saved in this router configuration (shared with ZMesh admins), never uploaded to external servers. Please make sure you have the right to use the image."
+msgstr "上传您自己的户型图。图片在本浏览器压缩后保存到本路由器配置中（与有权访问 ZMesh 的管理员共享），不会上传到外部服务器。请确保您有权使用该图片。"
+
+msgid "Replace Custom Image"
+msgstr "更换自定义图片"
+
+msgid "Upload Custom Floor Plan"
+msgstr "上传自定义户型图"
+
+msgid "PNG / JPEG / WebP · saved on this router"
+msgstr "支持 PNG / JPEG / WebP · 仅保存在本路由器配置中"
+
+msgid "Processing image..."
+msgstr "正在处理图片..."
+
+msgid "Failed to import the selected image."
+msgstr "导入所选图片失败。"
+
+msgid "Custom image · saved on this router"
+msgstr "自定义图片 · 保存在本路由器中"
+
+msgid "Remove Custom Image"
+msgstr "移除自定义图片"
+
+msgid "Layout Mode"
+msgstr "布局模式"
+
+msgid "Topology"
+msgstr "拓扑图"
+
+msgid "Floor Plan"
+msgstr "户型图"
+
+msgid "Floor Plan:"
+msgstr "户型图："
+
+msgid "Auto Arrange"
+msgstr "自动布置"
+
+msgid "Place all devices automatically into rooms of the selected floor plan"
+msgstr "按房间自动放置全部设备"
+
+msgid "Choose a built-in floor plan or upload a custom image"
+msgstr "选择内置户型图或上传自定义图片"
+
+msgid "Drag devices onto rooms or any position; links, client positions and room labels adjust automatically. Positions are saved per floor plan in this browser."
+msgstr "可将设备拖入任意房间或位置；连线、终端位置与房间标签会自动调整。位置按户型图保存在本机浏览器。"
+
+msgid "Drag a device into a room to update its location; clients follow their AP unless moved individually."
+msgstr "拖动设备到房间即可更新位置；终端默认跟随所属 AP，单独拖动后会固定。"
+
+msgid "Hover a node to highlight its links; drag to adjust the layout."
+msgstr "悬停节点可高亮相关连线；拖动可调整布局。"
+
+msgid "Edit Rooms"
+msgstr "编辑房间"
+
+msgid "Edit room names, areas and dimensions, or add rooms"
+msgstr "修改房间名称、面积与尺寸，或新增房间"
+
+msgid "Edit Floor Plan Rooms"
+msgstr "编辑户型房间"
+
+msgid "Room name"
+msgstr "房间名称"
+
+msgid "Width (m)"
+msgstr "宽 (m)"
+
+msgid "Length (m)"
+msgstr "长 (m)"
+
+msgid "Area (m²)"
+msgstr "面积 (m²)"
+
+msgid "Delete room"
+msgstr "删除房间"
+
+msgid "At least one room must remain."
+msgstr "至少需要保留一个房间。"
+
+msgid "Room added. Edit its name and dimensions, then save."
+msgstr "已新增房间。请修改名称与尺寸后保存。"
+
+msgid "Rooms arranged automatically. Save to apply."
+msgstr "已自动排布房间，保存后生效。"
+
+msgid "Failed to save floor plan changes."
+msgstr "保存户型修改失败。"
+
+msgid "Floor plan rooms saved"
+msgstr "户型房间已保存"
+
+msgid "Restore Default Layout"
+msgstr "恢复默认户型"
+
+msgid "Floor plan restored to its default layout"
+msgstr "已恢复默认户型布局"
+
+msgid "Rooms:"
+msgstr "房间数："
+
+msgid "Total area:"
+msgstr "总面积："
+
+msgid "Drag a room in the preview to reposition it; network devices stay in place. Changing width/length or area updates the room shape in real time; other rooms move aside automatically and the whole plan is rescaled to fit. Custom room names are saved and displayed as typed."
+msgstr "在预览中拖动房间即可调整位置，网络设备保持原位不受影响；修改宽/长或面积时房间图形实时更新，其他房间会自动避让，整体户型自适应缩放；自定义房间名称会按输入内容保存并显示。"
+
+msgid "Room moved. Save to apply."
+msgstr "房间已移动，保存后生效。"
+
+msgid "Room"
+msgstr "房间"
+
+msgid "New Room"
+msgstr "新房间"
+
+msgid "Unable to save floor plan edits: browser storage is full."
+msgstr "无法保存户型修改：浏览器存储空间已满。"
+
+msgid "ubus Unreachable"
+msgstr "ubus 无法连接"
+
+msgid "Add Room"
+msgstr "新增房间"
+
+msgid "Add Room Here"
+msgstr "在此新增房间"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete Room"
+msgstr "删除房间"
+
+msgid "Edit Room"
+msgstr "编辑房间"
+
+msgid "Room Actions"
+msgstr "房间操作"
+
+msgid "Room added. Drag it to reposition or edit its name and dimensions."
+msgstr "已新增房间。可拖动调整位置，或编辑名称与尺寸。"
+
+msgid "Room removed"
+msgstr "已删除房间"
+
+msgid "Add a room to this floor plan without moving network devices"
+msgstr "在当前户型中新增房间，不影响网络设备位置"
+
+msgid "Drag a room to move it; network devices stay in place."
+msgstr "拖动房间可调整位置；网络设备保持原位不受影响。"
+
+msgid "Drag a device or an empty room area; long-press a room to edit, add or remove rooms."
+msgstr "拖动设备或房间空白处；长按房间可编辑、新增或删除房间。"
+
+msgid "Drag devices into rooms, or drag a room to rearrange the layout; rooms and devices move independently. Long-press a room for room actions. Positions are saved per floor plan in this browser."
+msgstr "可将设备拖入房间，也可拖动房间调整布局；房间与设备互不干扰。长按房间可打开房间操作菜单。位置按户型分别保存在本浏览器中。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "These nodes do not enforce the list, a client it keeps out can still connect there:"
+msgstr "以下节点不执行名单，被禁止的终端仍能连上它们："
+
+msgid "Wireless Networks (VLAN)"
+msgstr "无线网络与 VLAN"
+
+msgid "AP Groups & RRM"
+msgstr "AP 策略组与错频"
+
+msgid "WIDS & Access Guard"
+msgstr "WIDS 与准入安全"
+
+msgid "Enterprise Wireless Networks & 802.1Q VLANs"
+msgstr "企业多 SSID 与 802.1Q VLAN 管理"
+
+msgid "Declarative multi-SSID templates (wlan_profile) with orthogonal 802.11r Mobility Domains per VLAN and automatic heterogeneous AP degradation."
+msgstr "声明式多 SSID 网络模板（wlan_profile），按 VLAN 派生正交 802.11r 漫游域并支持异构受控 AP 自动能力降级。"
+
+msgid "Force Reconcile"
+msgstr "强制全网收敛"
+
+msgid "Add Wireless Network"
+msgstr "新增无线网络"
+
+msgid "Configured Profiles"
+msgstr "已配置网络模板"
+
+msgid "Management Bridge / VLAN"
+msgstr "管理网桥 / VLAN"
+
+msgid "Base 802.11r MDID"
+msgstr "基准 802.11r MDID"
+
+msgid "Local Gateway 6-Domain State"
+msgstr "本机网关 6 域收敛态"
+
+msgid "SSID / Profile ID"
+msgstr "SSID / 模板 ID"
+
+msgid "802.1Q VLAN"
+msgstr "802.1Q VLAN"
+
+msgid "Radio Bands"
+msgstr "射频频段"
+
+msgid "Rate Limit (Down/Up)"
+msgstr "带宽限速（下行/上行）"
+
+msgid "Untagged (Native)"
+msgstr "不打标（原生网桥）"
+
+msgid "L2 Isolated"
+msgstr "二层隔离"
+
+msgid "Unlimited"
+msgstr "不限速"
+
+msgid "Enable Wireless Network"
+msgstr "启用该无线网络"
+
+msgid "SSID (Network Name)"
+msgstr "SSID（无线名称）"
+
+msgid "Security Mode"
+msgstr "安全加密模式"
+
+msgid "WPA2-PSK / WPA3-SAE Mixed"
+msgstr "WPA2-PSK / WPA3-SAE 混合加密"
+
+msgid "WPA3-SAE Personal"
+msgstr "WPA3-SAE 个人级加密"
+
+msgid "WPA2-PSK (CCMP)"
+msgstr "WPA2-PSK (CCMP)"
+
+msgid "Wi-Fi Passphrase"
+msgstr "Wi-Fi 密码"
+
+msgid "802.1Q VLAN ID"
+msgstr "802.1Q VLAN ID"
+
+msgid "Auto-Provision Isolated L3 Gateway & DHCP"
+msgstr "自动创建隔离三层网关与 DHCP 地址池"
+
+msgid "Gateway Subnet CIDR (Optional)"
+msgstr "独立网关网段 CIDR（可选）"
+
+msgid "Broadcast on 2.4 GHz"
+msgstr "在 2.4 GHz 广播"
+
+msgid "Broadcast on 5 GHz"
+msgstr "在 5 GHz 广播"
+
+msgid "Broadcast on 5 GHz High"
+msgstr "在 5 GHz 高频段广播"
+
+msgid "Broadcast on 6 GHz"
+msgstr "在 6 GHz 广播"
+
+msgid "Client L2 Isolation (AP Isolation)"
+msgstr "终端二层隔离（AP 隔离）"
+
+msgid "Hide SSID Broadcast"
+msgstr "隐藏 SSID 广播"
+
+msgid "802.11r Fast BSS Transition"
+msgstr "802.11r 快速漫游切换"
+
+msgid "Per-SSID Download Limit (kbps, 0 = unlimited)"
+msgstr "单 SSID 下行限速（kbps，0 为不限）"
+
+msgid "Per-SSID Upload Limit (kbps, 0 = unlimited)"
+msgstr "单 SSID 上行限速（kbps，0 为不限）"
+
+msgid "Save & Reconcile"
+msgstr "保存并下发收敛"
+
+msgid "Edit Wireless Network Profile"
+msgstr "编辑无线网络模板"
+
+msgid "Add Wireless Network Profile"
+msgstr "新增无线网络模板"
+
+msgid "Delete Wireless Profile"
+msgstr "删除无线网络模板"
+
+msgid "AP Policy Groups & Soft Load Balancing"
+msgstr "AP 策略分组与软负载均衡"
+
+msgid "Organize floor or zone APs into policy groups with distinct multi-SSID VLAN sets and neighbor-guarded 802.11v soft load balancing."
+msgstr "按楼层或区域划分 AP 策略组，绑定专属多 SSID VLAN 集合并启用邻居守卫式 802.11v 软负载均衡。"
+
+msgid "RRM Channel Plan (Non-DFS)"
+msgstr "一键静态错频（不含 DFS）"
+
+msgid "RRM Channel Plan (Allow DFS)"
+msgstr "一键静态错频（允许 DFS）"
+
+msgid "Add AP Group"
+msgstr "新增 AP 分组"
+
+msgid "Group Name / ID"
+msgstr "分组名称 / ID"
+
+msgid "Bound Wireless Networks"
+msgstr "已绑定无线网络"
+
+msgid "Assigned APs"
+msgstr "归属 AP 数"
+
+msgid "Soft Load Balancing"
+msgstr "软负载均衡"
+
+msgid "Edit AP Policy Group"
+msgstr "编辑 AP 策略组"
+
+msgid "Add AP Policy Group"
+msgstr "新增 AP 策略组"
+
+msgid "Save Group"
+msgstr "保存策略组"
+
+msgid "RRM Lite Static Channel Plan Preview"
+msgstr "RRM Lite 干扰图静态信道规划预览"
+
+msgid "Apply Channel Plan"
+msgstr "应用信道规划"
+
+msgid "Pre-Provision Offline AP"
+msgstr "预录入离线 AP"
+
+msgid "Pre-Provisioned Offline APs"
+msgstr "离线预录入 AP 列表"
+
+msgid "Pre-Provisioned Offline"
+msgstr "离线预录入"
+
+msgid "AC Policy & VLAN"
+msgstr "AC 策略与端口 VLAN"
+
+msgid "Enterprise AC Device Policy & Port VLANs"
+msgstr "企业 AC 单机策略与以太网口 VLAN 矩阵"
+
+msgid "Ethernet Port 802.1Q VLAN Matrix"
+msgstr "以太网口 802.1Q VLAN 矩阵"
+
+msgid "Uplink Trunk Locked (Anti-Lockout)"
+msgstr "上联回程口硬锁定（防脱管）"
+
+msgid "Protected backhaul trunk — VLAN rewrite disabled to prevent AP management lockout."
+msgstr "受保护的上联回程口，禁止覆写 VLAN 以防止 AP 脱管失联。"
+
+msgid "Cycle PoE Port"
+msgstr "PoE 端口断电重启"
+
+msgid "Cycle PoE Power"
+msgstr "重启 PoE 供电端口"
+
+msgid "Passive WIDS Rogue-SSID Inspection & Wireless Access Guard"
+msgstr "被动式 WIDS 伪造 SSID 巡检与无线准入控制"
+
+msgid "Configure Access Guard"
+msgstr "配置准入与巡检策略"
+
+msgid "Acknowledge All Alerts"
+msgstr "确认全部告警"
+
+msgid "Acknowledge All"
+msgstr "全部确认"
+
+msgid "Open WIDS Guard"
+msgstr "查看 WIDS 巡检"
+
+msgid "AC 6-Domain & VLAN Convergence"
+msgstr "AC 六域与 VLAN 收敛态势"
+
+msgid "Passive WIDS Engine"
+msgstr "被动式 WIDS 引擎"
+
+msgid "Active (0 Deauth TX)"
+msgstr "运行中（0 反制发包）"
+
+msgid "Unacknowledged Alerts"
+msgstr "未确认告警"
+
+msgid "Global MAC ACL"
+msgstr "全局 MAC 准入控制"
+
+msgid "PoE Watchdog 24h Cap"
+msgstr "PoE 看门狗 24h 上限"
+
+msgid "Spoofed SSID"
+msgstr "被仿冒 SSID"
+
+msgid "Rogue BSSID"
+msgstr "可疑仿冒 BSSID"
+
+msgid "Detector AP"
+msgstr "侦测上报 AP"
+
+msgid "Confirmed Rogue"
+msgstr "已确认仿冒热点"
+
+msgid " supplying AP ["
+msgstr "（供电下联 AP ["
+
+msgid "0 = Untagged primary bridge (br-lan); 1..4094 = Tagged 802.1Q enterprise / guest / IoT VLAN."
+msgstr "0 = 主网桥不打标 (br-lan)；1..4094 = 802.1Q 企业 / 访客 / IoT 业务 VLAN。"
+
+msgid "180s Offline PoE Watchdog"
+msgstr "180 秒离线 PoE 看门狗"
+
+msgid "2-cycle confirmed passive rogue SSID detection with multi-VAP LA-bit/±16 BSSID exemption (0 active deauth frames transmitted)."
+msgstr "双周期确认被动伪冒 SSID 检测，内置同机多 VAP LA 位 / ±16 BSSID 豁免（0 主动解除认证帧发送）。"
+
+msgid "2F East Ceiling AP"
+msgstr "二楼东侧吸顶 AP"
+
+msgid "2F Office Zone"
+msgstr "二楼办公区"
+
+msgid "5G wireless-backhaul AP radios remain strictly locked on the upstream backhaul channel to prevent backhaul disconnection."
+msgstr "采用 5G 无线回程的下级 AP 射频将严格锁定在上联回程信道，防止改信道导致无线回程断链。"
+
+msgid "6-domain AC reconciliation triggered."
+msgstr "已触发 AC 六域状态对账下发。"
+
+msgid "8..63 characters"
+msgstr "8..63 个字符"
+
+msgid "802.11v BSS Transition Management"
+msgstr "802.11v BSS 漫游引导 (BTM)"
+
+msgid "802.1Q Trunk"
+msgstr "802.1Q Trunk 干道"
+
+msgid "AC Management VLAN ID"
+msgstr "AC 管理 VLAN ID"
+
+msgid "AC device policy saved and queued for 6-domain reconciliation."
+msgstr "设备 AC 策略已保存并排入六域对账队列。"
+
+msgid "AC security & access guard policy saved."
+msgstr "AC 无线安全与准入策略已保存。"
+
+msgid "AP Download Limit (kbps, 0=off)"
+msgstr "AP 下行总限速 (kbps，0=不限速)"
+
+msgid "AP MAC"
+msgstr "AP MAC"
+
+msgid "AP MAC Address"
+msgstr "AP MAC 地址"
+
+msgid "AP Policy Group"
+msgstr "AP 策略组"
+
+msgid "AP Upload Limit (kbps, 0=off)"
+msgstr "AP 上行总限速 (kbps，0=不限速)"
+
+msgid "AP group deleted."
+msgstr "AP 策略组已删除。"
+
+msgid "AP group policy saved and reconciled."
+msgstr "AP 策略组已保存并触发对账。"
+
+msgid "APs"
+msgstr "关联 AP"
+
+msgid "Access (Untagged PVID)"
+msgstr "Access 接入 (不打标 PVID)"
+
+msgid "Acknowledge"
+msgstr "确认已知"
+
+msgid "Acknowledged"
+msgstr "已确认"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Active"
+msgstr "生效中"
+
+msgid "All active WIDS alerts acknowledged."
+msgstr "已确认全部活跃 WIDS 告警。"
+
+msgid "Assign to AP Policy Group"
+msgstr "归属 AP 策略组"
+
+msgid "Auto (Orthogonal MDID per VLAN, safe heterogenous fallback)"
+msgstr "自动（按 VLAN 派生正交 MDID，异构混合组网自动安全回退）"
+
+msgid "Automatically create br-lan.<VID> gateway interface, DHCP pool, and WAN-only firewall zone on the AC gateway."
+msgstr "在 AC 主网关上自动创建 br-lan.<VID> 三层网关接口、DHCP 地址池及仅允许访问 WAN 的隔离防火墙域。"
+
+msgid "Bind SSID:"
+msgstr "绑定无线网络："
+
+msgid "Bind at least one wireless network profile to this AP group."
+msgstr "请至少为该 AP 策略组绑定一个无线网络模板。"
+
+msgid "Blacklist (Deny Listed MACs)"
+msgstr "黑名单（拒绝列表内 MAC 接入）"
+
+msgid "Blacklist (Deny)"
+msgstr "黑名单拒绝"
+
+msgid "Bridge Default"
+msgstr "主网桥透传（默认）"
+
+msgid "Cannot reach node /ubus (HTTP 80): plug uplink into sub-router LAN port or allow HTTP/ubus on WAN"
+msgstr "无法访问节点 /ubus (HTTP 80)：请将上联网线插入从路由 LAN 口，或在从路由 WAN 口放行 HTTP/ubus"
+
+msgid "Channel / RSSI"
+msgstr "信道 / 信号强度"
+
+msgid "Channel Utilization Trigger (%)"
+msgstr "信道繁忙度触发阈值 (%)"
+
+msgid "Computing interference-graph static channel assignment..."
+msgstr "正在基于邻居干扰图计算正交静态信道规划..."
+
+msgid "Consecutive Cycles"
+msgstr "连续命中周期"
+
+msgid "Constraint / Reason"
+msgstr "约束状态 / 原因"
+
+msgid "Current CH"
+msgstr "当前信道"
+
+msgid "Cycle PoE"
+msgstr "PoE 断电重启"
+
+msgid "Default AP Group for New Nodes"
+msgstr "新纳管 AP 默认归属组"
+
+msgid "Delete AP Group"
+msgstr "删除 AP 策略组"
+
+msgid "Delete AP policy group ["
+msgstr "确定删除 AP 策略组 ["
+
+msgid "Delete failed"
+msgstr "删除失败"
+
+msgid "Delete wireless network profile ["
+msgstr "确定删除无线网络模板 ["
+
+msgid "Device Alias"
+msgstr "设备别名"
+
+msgid "Device Alias / Location"
+msgstr "设备别名 / 安装位置"
+
+msgid "Disabled (802.11k/v only)"
+msgstr "关闭 11r（仅启用 802.11k/v）"
+
+msgid "Down"
+msgstr "下行"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Edit AC Security & Access Guard"
+msgstr "编辑 AC 无线安全与准入策略"
+
+msgid "Enable 180s Offline PoE Watchdog"
+msgstr "启用 180 秒离线 PoE 看门狗自愈"
+
+msgid "Enable Neighbor-Guarded Soft Load Balancing"
+msgstr "启用邻居信号保护型软负载均衡"
+
+msgid "Enable Passive WIDS Spoofed-SSID Detection"
+msgstr "启用被动 WIDS 伪冒 SSID 入侵检测"
+
+msgid "Enter a valid unicast AP MAC address (e.g. 02:5a:00:00:00:80)."
+msgstr "请输入合法的单播 AP MAC 地址（例如 02:5a:00:00:00:80）。"
+
+msgid "Failed to apply RRM channel plan."
+msgstr "下发 RRM 信道规划失败。"
+
+msgid "Failed to pre-provision AP."
+msgstr "预注册离线 AP 失败。"
+
+msgid "Failed to save AC access guard policy."
+msgstr "保存 AC 准入与安全策略失败。"
+
+msgid "Failed to save AC device policy."
+msgstr "保存单机 AC 策略失败。"
+
+msgid "Failed to save AP group."
+msgstr "保存 AP 策略组失败。"
+
+msgid "Failed to save wireless network profile."
+msgstr "保存无线网络模板失败。"
+
+msgid "Force Enabled"
+msgstr "强制开启"
+
+msgid "Global Wireless MAC ACL Policy"
+msgstr "全局无线 MAC 访问控制策略"
+
+msgid "Group Display Name"
+msgstr "策略组显示名称"
+
+msgid "Group Identifier"
+msgstr "策略组标识 ID"
+
+msgid "Group:"
+msgstr "策略组："
+
+msgid "Groups"
+msgstr "归属组"
+
+msgid "Link / Role"
+msgstr "链路 / 角色"
+
+msgid "Locked BH"
+msgstr "回程信道锁定"
+
+msgid "MAC Address List (One Unicast MAC per Line, max 256)"
+msgstr "MAC 地址列表（每行一个单播 MAC，最多 256 条）"
+
+msgid "Monitors neighbor scans across all managed APs for spoofed enterprise SSIDs (strictly passive: 0 deauthentication frames sent) and enforces cluster-wide MAC ACLs."
+msgstr "汇总全部受管 AP 邻居扫描结果以检测伪冒企业 SSID（纯被动审计：0 解除认证帧发送），并在全网统一执行无线 MAC 黑白名单。"
+
+msgid "No online AP radios reported yet."
+msgstr "暂无在线 AP 上报射频遥测数据。"
+
+msgid "No spoofed rogue SSIDs detected across managed APs."
+msgstr "全网受管 AP 未检测到伪冒钓鱼 SSID。"
+
+msgid "No wireless profiles configured yet. Click “Add Wireless Network” to create one."
+msgstr "尚未配置无线网络模板，请点击“添加无线网络”创建。"
+
+msgid "None"
+msgstr "无"
+
+msgid "Observing (1st Cycle)"
+msgstr "首次命中观察中"
+
+msgid "Offline AP pre-provisioned; policy will apply automatically on join."
+msgstr "离线 AP 预配置已保存，设备上线后将自动纳管并下发策略。"
+
+msgid "PVID"
+msgstr "PVID"
+
+msgid "PVID must be between 1 and 4094 on port "
+msgstr "PVID 必须在 1..4094 范围内，错误端口："
+
+msgid "Passive WIDS Rogue-SSID Alert:"
+msgstr "被动 WIDS 伪冒 SSID 告警："
+
+msgid "Planned CH"
+msgstr "规划信道"
+
+msgid "Please check invalid fields."
+msgstr "请检查填写有误的字段。"
+
+msgid "PoE PSE Port Index"
+msgstr "PoE 交换机供电端口号"
+
+msgid "PoE PSE Port Index (1..48)"
+msgstr "PoE 交换机供电端口号 (1..48)"
+
+msgid "PoE PSE Switch Target"
+msgstr "PoE 供电交换机标识"
+
+msgid "PoE Watchdog 24h Max Power-Cycle Cap"
+msgstr "PoE 看门狗 24 小时最大断电重启次数上限"
+
+msgid "PoE cycle refused"
+msgstr "PoE 断电重启已被安全联锁拒绝"
+
+msgid "PoE power-cycle executed."
+msgstr "已执行 PoE 端口断电重启。"
+
+msgid "Power-cycle PSE port "
+msgstr "确定对供电端口 "
+
+msgid "Pre-Prov"
+msgstr "预配置待上线"
+
+msgid "Pre-Provision AP"
+msgstr "预注册离线 AP"
+
+msgid "RRM Lite channel plan dispatched (updated radios:"
+msgstr "RRM Lite 信道规划已下发（更新射频数："
+
+msgid "Reconcile failed"
+msgstr "对账下发失败"
+
+msgid "Register an AP by MAC before physical installation. Once powered on, zmeshd automatically admits it into the selected AP group and reconciles all 6 domains."
+msgstr "在物理安装前按 MAC 预录入 AP。通电发现后，zmeshd 将自动将其归入指定策略组并完成六域配置对账。"
+
+msgid "Remove Pre-Provisioned AP"
+msgstr "移除预注册 AP"
+
+msgid "Remove pre-provisioned configuration for offline AP ["
+msgstr "确定移除离线 AP 的预配置记录 ["
+
+msgid "SSIDs"
+msgstr "绑定 SSID"
+
+msgid "Save Security Policy"
+msgstr "保存安全策略"
+
+msgid "Security"
+msgstr "加密方式"
+
+msgid "Select at least one radio frequency band."
+msgstr "请至少勾选一个射频频段。"
+
+msgid "Soft BTM"
+msgstr "软漫游引导 (BTM)"
+
+msgid "Soft Max Associated Clients per Radio"
+msgstr "单射频软负载关联终端上限"
+
+msgid "Standby"
+msgstr "待命"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Stored (leave empty to keep existing passphrase)"
+msgstr "已保存密钥（留空则保持原密码不变）"
+
+msgid "Switch port inventory not yet reported (offline pre-provisioned AP or wireless-only agent)."
+msgstr "尚未上报网口列表（离线预配置 AP 或纯无线节点）。"
+
+msgid "Tagged VIDs"
+msgstr "Tagged VLAN 列表"
+
+msgid "Tagged VIDs must be comma-separated numbers (e.g. 10,20) on port "
+msgstr "Tagged VID 必须为逗号分隔的 VLAN 数字（如 10,20），错误端口："
+
+msgid "Uses pure 802.11v soft BTM (disassoc_imminent=0) only when STA >= -70 dBm and target AP headroom >= 4 STAs (300s per-STA cooldown, zero forced kicks)."
+msgstr "仅在终端信号 >= -70 dBm 且目标 AP 余量 >= 4 台时发送纯软 802.11v BTM 建议帧（disassoc_imminent=0，单终端 300 秒冷却，零强制踢下线）。"
+
+msgid "VLAN Mode"
+msgstr "端口 VLAN 模式"
+
+msgid "Whitelist (Allow Only Listed MACs)"
+msgstr "白名单（仅允许列表内 MAC 接入）"
+
+msgid "Whitelist (Allow)"
+msgstr "白名单放行"
+
+msgid "Wireless network profile saved and reconciled."
+msgstr "无线网络模板已保存并完成对账。"
+
+msgid "Wireless profile deleted."
+msgstr "无线网络模板已删除。"
+
+msgid "] from all bound AP groups?"
+msgstr "] 并从所有已绑定 AP 组移除吗？"
+
+msgid "]?"
+msgstr "] 吗？"
+
+msgid "]? Member APs will automatically fall back to group “default”."
+msgstr "] 吗？组内成员 AP 将自动回退至默认组 “default”。"
+
+msgid "]? Uplink ports remain hardware-interlocked against self-cutout."
+msgstr "]) 执行断电重启吗？上联口受硬件安全联锁保护，禁止自断电。"
+
+msgid "confirmed spoofed BSSID(s) detected (0 active deauth sent)"
+msgstr "个已确认伪冒 BSSID（纯被动告警，0 主动解认证帧）"
+
+msgid "cycles / 24h"
+msgstr "次 / 24 小时"
+
+msgid "local or PSE MAC (optional)"
+msgstr "local 或受管供电交换机 MAC（选填）"
+
+msgid "zmeshd daemon is offline; start Mesh service to compute live RRM channel plan."
+msgstr "zmeshd 守护进程未运行；请先启动 Mesh 服务再计算实时 RRM 信道规划。"
+
+msgid "Operation failed. Please try again."
+msgstr "操作失败，请重试。"
+msgid "Coverage Map"
+msgstr "覆盖图显示"
+
+msgid "Generate a Wi-Fi coverage map from paired router transmit power"
+msgstr "依据已配对路由器的发射功率生成 Wi-Fi 覆盖图"
+
+msgid "Coverage generated from paired router transmit power"
+msgstr "已根据已配对路由器功率生成覆盖图"
+
+msgid "No paired router power data available"
+msgstr "未获取到已配对路由器功率数据"
+
+msgid "Placed devices: %d"
+msgstr "已放置设备 %d 台"
+
+msgid "Strong"
+msgstr "强"
+
+msgid "Weak"
+msgstr "弱"
+
+msgid "Excellent"
+msgstr "优"
+
+msgid "Good"
+msgstr "良"
+
+msgid "Poor"
+msgstr "差"
+
+msgid "Unable to save coverage map preference."
+msgstr "无法保存覆盖图显示设置。"
+
+msgid "Export Configuration"
+msgstr "导出配置"
+
+msgid "Import Configuration"
+msgstr "导入配置"
+
+msgid "Save the custom floor plan, rooms and device positions to a file"
+msgstr "将自定义户型图、房间与设备位置保存到文件"
+
+msgid "Restore a previously exported floor plan configuration"
+msgstr "恢复此前导出的户型配置"
+
+msgid "Floor plan configuration exported."
+msgstr "户型配置已导出。"
+
+msgid "Failed to export the floor plan configuration."
+msgstr "导出户型配置失败。"
+
+msgid "The selected configuration file is too large."
+msgstr "所选配置文件过大。"
+
+msgid "Unable to read the selected configuration file."
+msgstr "无法读取所选配置文件。"
+
+msgid "Floor plan configuration imported."
+msgstr "户型配置已导入。"
+
+msgid "Failed to import the selected configuration."
+msgstr "导入所选配置失败。"
+
+msgid "Unsupported floor plan configuration file."
+msgstr "不支持的户型配置文件。"
+
+msgid "Invalid custom floor plan image in the configuration file."
+msgstr "配置文件中的自定义户型图片无效。"
+
+msgid "Could not save the imported floor plan: browser storage is full."
+msgstr "无法保存导入的户型：浏览器存储空间不足。"
+
+msgid "Generate a Wi-Fi coverage map from 802.11s IE SNR with transmit-power fallback"
+msgstr "依据 802.11s IE 信噪比生成 Wi-Fi 覆盖图，缺失时回退到发射功率"
+
+msgid "Coverage generated from 802.11s IE SNR (power fallback)"
+msgstr "已根据 802.11s IE 信噪比生成覆盖图（缺失时回退功率）"
+
+msgid "Signal Strength IE"
+msgstr "信号强度 IE"
+
+msgid "power fallback"
+msgstr "功率回退"
+
+msgid "Generate a Wi-Fi coverage map from 802.11s signal strength with transmit-power fallback"
+msgstr "依据 802.11s 信号强度（IE SNR / nl80211 实测）生成 Wi-Fi 覆盖图，缺失时回退到发射功率"
+
+msgid "Coverage generated from 802.11s signal strength (IE / nl80211, power fallback)"
+msgstr "已根据 802.11s 信号强度生成覆盖图（IE / nl80211 实测，缺失时回退功率）"
+
+msgid "No paired router power or signal strength data available"
+msgstr "未获取到已配对路由器功率或信号强度数据"
+
+msgid "measured signal strength (nl80211)"
+msgstr "实测信号强度（nl80211）"
+
+msgid "Wi-Fi coverage heat map"
+msgstr "Wi-Fi 覆盖热力图"
+
+msgid "Room signal quality badges"
+msgstr "房间信号质量徽标"
+
+msgid "Mesh backhaul link signal strength"
+msgstr "Mesh 回传链路信号强度"
+
+msgid "Concrete slab"
+msgstr "混凝土楼板"
+
+msgid "Timber slab"
+msgstr "木楼板"
+
+msgid "Open void (no slab)"
+msgstr "挑空（无楼板）"
+
+msgid "cross-floor AP sources"
+msgstr "跨层 AP 信号源"
+
+msgid "Floor"
+msgstr "楼层"
+
+msgid "Floor height"
+msgstr "层高"
+
+msgid "Floor Settings"
+msgstr "楼层设置"
+
+msgid "Floor Name"
+msgstr "楼层名称"
+
+msgid "Floor Slab"
+msgstr "楼板材质"
+
+msgid "Floor Plan Template"
+msgstr "绑定户型"
+
+msgid "Add Floor"
+msgstr "新增楼层"
+
+msgid "Remove Floor"
+msgstr "删除本层"
+
+msgid "Metres (2.2 – 6.0)"
+msgstr "单位：米（2.2 – 6.0）"
+
+msgid "Glass partition"
+msgstr "普通玻璃隔断"
+
+msgid "Timber / gypsum wall"
+msgstr "木头 / 石膏隔墙"
+
+msgid "Brick wall"
+msgstr "砖墙"
+
+msgid "Low-E coated glass"
+msgstr "Low-E 镀膜玻璃"
+
+msgid "Concrete / load-bearing wall"
+msgstr "混凝土 / 承重墙"
+
+msgid "Propagation model reference (ITU-R P.1238 style)"
+msgstr "室内传播模型参考（ITU-R P.1238 室内传播模型）"
+
+msgid "Cross-floor APs placed on other floors join this floor coverage with floor-slab attenuation. Wall penetration reference:"
+msgstr "其它楼层已放置的 AP 将按楼板衰减计入本层覆盖热力图。常见墙体穿透衰减参考："
+
+msgid "Changing plan template binds this floor to its own room edits and device positions."
+msgstr "每层绑定独立户型模板时，房间编辑与设备位置按户型独立保存。"
+
+msgid "3D Isometric View"
+msgstr "立体 3D 视角"
+
+msgid "2D Flat View"
+msgstr "平面 2D 视角"
+
+msgid "Switch to 2D flat view"
+msgstr "切换到平面 2D 视角（适合拖拽编辑）"
+
+msgid "Switch to 3D isometric view"
+msgstr "切换到现代 2.5D 立体等距视角"
+
+msgid "Glass window (4-6 mm)"
+msgstr "普通玻璃窗（4–6 mm）"
+
+msgid "Timber door / gypsum board"
+msgstr "木门 / 轻钢龙骨石膏板"
+
+msgid "Brick / block masonry wall"
+msgstr "红砖 / 砌块隔墙"
+
+msgid "Low-E double glazing"
+msgstr "Low-E 中空玻璃"
+
+msgid "Reinforced concrete shear wall"
+msgstr "钢筋混凝土承重墙"
+
+msgid "Steel security door"
+msgstr "金属防盗门"
+
+msgid "Low loss"
+msgstr "低衰减"
+
+msgid "Moderate loss"
+msgstr "中衰减"
+
+msgid "High loss"
+msgstr "高衰减"
+
+msgid "Household wall & door attenuation reference (2.4 GHz / 5 GHz)"
+msgstr "常见材质 Wi-Fi 衰减参考（2.4 GHz / 5 GHz）"
+
+msgid "Floor Count"
+msgstr "楼层总数"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Set as current view floor"
+msgstr "设为当前显示的楼层"
+
+msgid "1 – 16 floors supported"
+msgstr "支持 1 – 16 层自定义"
+
+msgid "Each floor can be named and given its own height, slab material and plan template. Radio selects which floor is shown now."
+msgstr "每层可单独命名并设置层高、楼板材质与绑定户型；左侧单选按钮决定当前显示的楼层。"
+
+msgid "Name / Height / Slab / Plan"
+msgstr "名称 / 层高(米) / 楼板材质 / 绑定户型"
+
+msgid "Save All"
+msgstr "保存全部"
+
+msgid "Merge floors requires at least 2 floors"
+msgstr "需要至少 2 个楼层才能启用合并视图"
+
+msgid "Merge Floors"
+msgstr "合并显示楼层"
+
+msgid "Merge Floors: On"
+msgstr "合并显示：已开启"
+
+msgid "跨层源"
+msgstr "跨层源"
+
+msgid "View multiple floors together with cross-floor router coverage"
+msgstr "同时查看多个楼层，路由器穿楼板覆盖上下楼信号"
+
+msgid "编辑房间"
+msgstr "编辑房间"
+
+msgid "单看此层"
+msgstr "单看此层"
+
+msgid "Merge Floors Preview"
+msgstr "合并楼层预览"
+
+msgid "Editing floor"
+msgstr "正在编辑"
+
+msgid "Reference"
+msgstr "参考对照"
+
+msgid "Current Floor"
+msgstr "当前层"
+
+msgid "Could not save the floor plan: image is too large for router storage. Try a smaller image."
+msgstr "无法保存户型图：图片超过路由器存储上限，请尝试更小的图片。"
+
+msgid "Zoom out rooms (keep device size)"
+msgstr "缩小房间（保持设备大小不变）"
+
+msgid "Reset room zoom"
+msgstr "重置房间缩放"
+
+msgid "Zoom in rooms (keep device size)"
+msgstr "放大房间（保持设备大小不变）"

@@ -1,0 +1,127 @@
+# SPDX-License-Identifier: GPL-2.0-only
+include $(TOPDIR)/rules.mk
+include $(INCLUDE_DIR)/image.mk
+include $(TOPDIR)/target/linux/zte/sr1010.mk
+
+# Linux 7.3's dtc no longer implements this legacy graph check.
+DTC_FLAGS := $(filter-out -Wno-graph_child_address,$(DTC_FLAGS))
+
+KERNEL_LOADADDR := 0x80200000
+KERNEL_ENTRY := 0x80200000
+
+ZTE_WIFI_MESH_PACKAGES := \
+	prplmesh \
+	prplmesh-helper
+
+DEVICE_VARS += ZTE_ONU_HEADER_LAYOUT
+
+define Build/sr1010-firmware
+	$(STAGING_DIR_HOST)/bin/python3 \
+		$(TOPDIR)/target/linux/zte/mkfw/sr1010-mkfw.py \
+		"$(IMAGE_KERNEL)" "$(IMAGE_ROOTFS)" "$@" \
+		--openssl "$(SR1010_OPENSSL)" \
+		--header "$(SR1010_HEADER_BIN)" \
+		--uboot "$(SR1010_UBOOT_BIN)" \
+		-v "$(VERSION_DIST) $(VERSION_NUMBER)" -p "ZXSLC SR1010"
+endef
+
+define Build/sr1010-kernel-slot
+	$(STAGING_DIR_HOST)/bin/python3 \
+		$(TOPDIR)/target/linux/zte/mkfw/sr1010-mkfw.py \
+		--kernel-only --slot-size $(1) \
+		"$@" "$@.new" \
+		--openssl "$(SR1010_OPENSSL)" \
+		--header "$(SR1010_HEADER_BIN)" \
+		--uboot "$(SR1010_UBOOT_BIN)" \
+		-v "$(VERSION_DIST) $(VERSION_NUMBER)" -p "ZXSLC SR1010" && \
+	mv "$@.new" "$@"
+endef
+
+define Build/zte-onu-firmware
+	$(STAGING_DIR_HOST)/bin/python3 \
+		$(TOPDIR)/target/linux/zte/mkfw/zte-onu-mkfw.py \
+		"$@" "$@.new" \
+		--rootfs "$(IMAGE_ROOTFS)" \
+		$(if $(1),--slot-size $(1)) \
+		$(if $(filter dcmg150,$(ZTE_ONU_HEADER_LAYOUT)),--header-layout dcmg150) \
+		-v "$(VERSION_DIST) $(VERSION_NUMBER)" -p "$(DEVICE_MODEL)" && \
+	mv "$@.new" "$@"
+endef
+
+define Build/zte-onu-kernel-slot
+	$(STAGING_DIR_HOST)/bin/python3 \
+		$(TOPDIR)/target/linux/zte/mkfw/zte-onu-mkfw.py \
+		"$@" "$@.new" \
+		$(if $(word 1,$(1)),--slot-size $(word 1,$(1))) \
+		$(if $(word 2,$(1)),--slot-bounds $(word 2,$(1))) \
+		$(if $(word 3,$(1)),--extra-header-crc) \
+		$(if $(filter dcmg150,$(ZTE_ONU_HEADER_LAYOUT)),--header-layout dcmg150) \
+		-v "$(VERSION_DIST) $(VERSION_NUMBER)" -p "$(DEVICE_MODEL)" && \
+	mv "$@.new" "$@"
+endef
+
+# ZTE ZX279132 U-Boot (2016.01-rc3) unconditionally reads 64-bit (2-cell)
+# load/entry properties via fdt64_to_cpu() regardless of #address-cells;
+# modern U-Boot (Syzygy 2025.01) honors #address-cells = <2> natively.
+define Build/fit-64bit
+	$(call Build/fit-its,$(1))
+	$(SED) 's/#address-cells = <1>;/#address-cells = <2>;/' \
+	       -e 's/load = <\([^>]*\)>;/load = <0x0 \1>;/' \
+	       -e 's/entry = <\([^>]*\)>;/entry = <0x0 \1>;/' $@.its
+	$(call Build/fit-image,$(1))
+endef
+
+# Build a sysupgrade tar whose `root` entry is a single-volume UBI image
+# (`UBI#` magic 0x55424923, vol_id=0 dynamic `rootfs` ONLY, zero `rootfs_data`
+# volume on ubi0) for dual-UBI layouts (`rootfs` + dedicated `rootfs_data` MTD)
+# such as Syzygy prod-single-104 on ZX279132 ONUs. Directly flashable in both
+# Syzygy Web Recovery (`/flash-combo`) and OpenWrt `sysupgrade`.
+define Build/ubinize-rootfs-tar
+	ln -f "$(IMAGE_ROOTFS)" "$@.rootfs.squashfs" 2>/dev/null || cp -f "$(IMAGE_ROOTFS)" "$@.rootfs.squashfs"
+	sh $(TOPDIR)/scripts/ubinize-image.sh \
+		--part rootfs="$@.rootfs.squashfs" \
+		"$@.rootfs.ubi" \
+		-p $(BLOCKSIZE:%k=%KiB) -m $(PAGESIZE) \
+		$(if $(SUBPAGESIZE),-s $(SUBPAGESIZE)) \
+		$(if $(VID_HDR_OFFSET),-O $(VID_HDR_OFFSET)) \
+		$(UBINIZE_OPTS)
+	$(call Build/sysupgrade-tar,rootfs=$@.rootfs.ubi)
+	rm -f "$@.rootfs.ubi" "$@.rootfs.squashfs"
+endef
+
+define Device/Default
+  PROFILES := Default
+  FILESYSTEMS := squashfs
+  KERNEL_NAME := Image
+  KERNEL = kernel-bin | lzma | fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
+  KERNEL_INITRAMFS = kernel-bin | gzip | fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
+  KERNEL_SUFFIX := .itb
+  KERNEL_INITRAMFS_SUFFIX := .itb
+  DEVICE_DTS_DIR := $(DTS_DIR)/zte
+  DEVICE_IMG_PREFIX := $(IMG_PREFIX)-$(1)
+  ZTE_ONU_HEADER_LAYOUT :=
+  IMAGES :=
+endef
+
+ZX279132_COMMUNITY_MKS := \
+	$(TOPDIR)/target/linux/zte/image/boards/community/zte_g100.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/zte_g100-nowifi.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/zte_g301.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/zte_g7615a.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/zte_g7615a-nowifi.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/zte_hx5_fm1pro.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/zte_hx5_fm1pro-nowifi.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/cmdc_hx5-fm1pro.mk \
+	$(TOPDIR)/target/linux/zte/image/boards/community/cmdc_hx5-fm1pro-nowifi.mk
+
+ifeq ($(SUBTARGET),zx279133)
+include routers.mk
+endif
+include pon-onus.mk
+ifeq ($(SUBTARGET),zx279132)
+-include $(sort $(ZX279132_COMMUNITY_MKS))
+else
+-include $(sort $(filter-out $(ZX279132_COMMUNITY_MKS),$(wildcard $(TOPDIR)/target/linux/zte/image/boards/*.mk $(TOPDIR)/target/linux/zte/image/boards/community/*.mk)))
+endif
+
+$(eval $(call BuildImage))

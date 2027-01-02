@@ -1,0 +1,77 @@
+if TARGET_zte
+
+# Profile-role symbols derive automatically from each Device/*'s
+# DEVICE_PACKAGES (via target-metadata.pl's `select DEFAULT_<pkg>`), so adding
+# new routers or PON ONUs never requires editing image/Config.in.
+config ZTE_SEPARATE_INITRAMFS
+	bool
+	default y if !TARGET_MULTI_PROFILE && (DEFAULT_ubi-utils || DEFAULT_zte-pon-tools)
+
+config ZTE_USES_SEPARATE_INITRAMFS
+	bool
+	default y if ZTE_SEPARATE_INITRAMFS || TARGET_MULTI_PROFILE
+	select USES_SEPARATE_INITRAMFS
+
+config KERNEL_DEVTMPFS
+	default y
+
+config KERNEL_DEVTMPFS_MOUNT
+	default y
+
+config ZTE_ZX279133_PLATFORM_COMMON
+	bool
+	depends on TARGET_zte
+	default y
+	select IPV6
+	select KERNEL_DEBUG_FS
+	select KERNEL_NF_FLOW_TABLE_CLIENT_STATS
+	select PACKAGE_kmod-nnp
+	select PACKAGE_nnp-firmware
+	select PACKAGE_zte-core
+	select PACKAGE_kmod-nf-flow
+	select PACKAGE_kmod-nft-offload
+	select PACKAGE_nftables-json
+	select PACKAGE_zx-sec-ctl
+	select PACKAGE_kmod-tls
+	select PACKAGE_libopenssl-devcrypto if PACKAGE_libopenssl && !OPENSSL_ENGINE_BUILTIN
+
+config ZTE_ZX279133_ROUTER_DSA_DEPS
+	bool
+	depends on TARGET_zte_zx279133
+	default y if DEFAULT_zte-fwslot
+	select PACKAGE_kmod-dsa
+	select PACKAGE_zte-fwslot
+
+config ZTE_ZX279133_ROUTER_DUALSLOT_DEPS
+	bool
+	depends on TARGET_zte_zx279133
+	default y if DEFAULT_zte-sr1010-shared-overlay
+	select PACKAGE_zte-sr1010-shared-overlay
+	select PACKAGE_luci-app-zte-fwslot if PACKAGE_luci-mod-admin-full
+
+config ZTE_ZX279133_ROUTER_UBI_DEPS
+	bool
+	depends on TARGET_zte
+	default y if DEFAULT_ubi-utils
+	select PACKAGE_mtd
+	select PACKAGE_ubi-utils
+	select PACKAGE_nand-utils
+
+config ZTE_ZX279133_ROUTER_SQM_DEPS
+	bool
+	depends on TARGET_zte
+	default y if DEFAULT_npu-qos
+	select PACKAGE_npu-qos
+	select PACKAGE_sqm-npu-policy
+	select PACKAGE_luci-app-zte-sqm if PACKAGE_luci-mod-admin-full
+
+config ZTE_ZX279133_ONU_PON_DEPS
+	bool
+	depends on TARGET_zte
+	default y if DEFAULT_zte-pon-tools
+	select PACKAGE_zte-pon-tools
+	select PACKAGE_luci-app-zte-pon if PACKAGE_luci-mod-admin-full
+	select PACKAGE_ubi-utils
+	select PACKAGE_nand-utils
+
+endif

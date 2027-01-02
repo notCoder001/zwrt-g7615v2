@@ -1,0 +1,26 @@
+include $(TOPDIR)/rules.mk
+
+LUCI_TITLE:=ZTE ZX279133 / ZX279132 NPU / CCI / NPPT Frequency Control
+LUCI_DESCRIPTION:=Runtime NPU (PPU/SE/TM), independent CCI mux, and NPPT/WOE1 frequency control for ZX279133 and ZX279132 with automatic SQM/PLCR/WDT recalibration and a 20-second confirmation timer
+LUCI_DEPENDS:=@TARGET_zte +luci-base
+PKG_VERSION:=1.0.0
+PKG_RELEASE:=6
+
+define Package/luci-app-zte-oc/conffiles
+/etc/config/zte_oc
+endef
+
+define Package/luci-app-zte-oc/postinst
+#!/bin/sh
+[ -n "$${IPKG_INSTROOT}" ] || {
+	rm -f /tmp/luci-indexcache.*
+	rm -rf /tmp/luci-modulecache/
+	/etc/init.d/ucitrack reload 2>/dev/null
+	/etc/init.d/rpcd reload 2>/dev/null
+	exit 0
+}
+endef
+
+include $(TOPDIR)/feeds/luci/luci.mk
+
+# call BuildPackage - OpenWrt buildroot signature
