@@ -8,7 +8,7 @@
 - 构建元数据：`configs/g7615v2-v2.0.buildinfo`
 - 发布命名：构建完成后执行 `scripts/rename-firmware.sh v2.0`，生成 `zwrt-zte_g7615v2-squashfs-sysupgrade-v2.0.bin`、`zwrt-zte_g7615v2-initramfs-v2.0.itb` 及 `release-assets/`
 
-> `v2.0` 尚未创建 GitHub Release；`configs/g7615v2-v2.0.buildinfo` 仍记录 2026-12-28 的旧构建元数据（`r0-2fa50ea1`，源码 `d011a108`），同步上游后需重新构建并刷新 buildinfo。当前已发布 Release：`latest`（`v1.1`，`v1.0` 代码线）、`v1.0.0`（`v1.0`）与 `v2026.12.25-g7615v2-maofan-ledfix`。
+> `v2.0` 尚未创建 GitHub Release；已完成 `88db977` 同步后的本地构建并刷新 `configs/g7615v2-v2.0.buildinfo`（`r0-11b520e1`，源码 `11b520e1`，2027-01-02）：`zwrt-zte_g7615v2-squashfs-sysupgrade-v2.0.bin` 19,108,115 字节，SHA256 `49d6ed23f9543f0d9b4ece98406c1dee9eca72c45c15b00f41e850711603d257`；`zwrt-zte_g7615v2-initramfs-v2.0.itb` 18,206,888 字节，SHA256 `c8277c8611b925ce1e26b814265b677dd18444d6bf7925944a441d67f15d0c7c`。当前已发布 Release：`latest`（`v1.1`，`v1.0` 代码线）、`v1.0.0`（`v1.0`）与 `v2026.12.25-g7615v2-maofan-ledfix`。
 
 当前固件包含内容：
 
