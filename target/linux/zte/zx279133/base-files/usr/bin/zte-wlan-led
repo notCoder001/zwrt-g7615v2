@@ -73,6 +73,13 @@ wlan_bytes() {
 	echo "$total"
 }
 
+wps_led_watcher_active() {
+	local pid
+	[ -r /tmp/wps-led.watch.pid ] || return 1
+	pid="$(cat /tmp/wps-led.watch.pid 2>/dev/null)"
+	[ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+
 wps_pairing() {
 	local out rem
 	[ -S "$ZMESH_SOCK" ] && [ -x /usr/bin/zmesh-ctl ] || return 1
@@ -90,7 +97,7 @@ cleanup() {
 	else
 		echo 0 > "$WLAN_LED/brightness" 2>/dev/null
 	fi
-	if [ -w "$WPS_LED/brightness" ]; then
+	if [ -w "$WPS_LED/brightness" ] && ! wps_led_watcher_active; then
 		echo none > "$WPS_LED/trigger" 2>/dev/null
 		echo 0 > "$WPS_LED/brightness" 2>/dev/null
 	fi
@@ -118,6 +125,10 @@ while true; do
 	fi
 	if [ -e "$MUTE_FLAG" ]; then
 		wps_led_set off
+	elif wps_led_watcher_active; then
+		# Upstream /etc/wps-led.sh is driving the WPS lamp for a hostapd PBC
+		# session; relinquish control so the two watchers do not fight.
+		wps_mode=""
 	elif wps_pairing; then
 		wps_led_set wps
 	else
