@@ -1,13 +1,13 @@
 # ZWRT G7615V2 定制固件
 
-本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前包含已发布的 `v1.0`（legacy mesh 固件线）与 `v1.1`（发布标签 `last`），均使用光纤回传纳管原厂 G1612，并整合面板 LED 修复、Maofan 主题与 OMCI 自动恢复修复。
+本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前包含已发布的 `v1.0`（legacy mesh 固件线）与 `v1.1`（发布标签 `latest`），均使用光纤回传纳管原厂 G1612，并整合面板 LED 修复、Maofan 主题与 OMCI 自动恢复修复。
 
 
 ## 固件包
 
-**`v1.1`**（发布标签 `last`）
+**`v1.1`**（发布标签 `latest`）
 
-- Release：[`last`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/last)
+- Release：[`latest`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/latest)
 
 - 固件文件：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.1.bin`
 - 固件大小：20,029,715 字节
