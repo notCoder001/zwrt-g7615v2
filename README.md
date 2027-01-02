@@ -1,11 +1,30 @@
 # ZWRT G7615V2 定制固件
 
-本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前唯一发布并运行的是下面这个固件包：使用光纤回传纳管原厂G1612，并整合面板 LED 修复、Maofan 主题与 OMCI 自动恢复修复。
+本仓库记录基于 [`fxfall/ZWRT`](https://github.com/fxfall/ZWRT) `next`（`dcf957a0` 基线）的 **ZTE G7615V2（ZX279133）** 定制固件成果。当前包含已发布的 `v1.0`（legacy mesh 固件线）与 `v1.1`（发布标签 `last`），均使用光纤回传纳管原厂 G1612，并整合面板 LED 修复、Maofan 主题与 OMCI 自动恢复修复。
 
 
 ## 固件包
 
-**`v1.0`**（旧版 legacy mesh 固件线）
+**`v1.1`**（发布标签 `last`）
+
+- Release：[`last`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/last)
+
+- 固件文件：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.1.bin`
+- 固件大小：20,029,715 字节
+- 固件 SHA256：`00ec0e4b3bc615b43b25788b90ee25f20a69a727cedee7e8f203243b02a2fbc7`
+- 内存引导文件：`zwrt-zte_g7615v2-initramfs-v1.1.itb`
+- 内存引导大小：19,106,300 字节
+- 内存引导 SHA256：`5f34977b77b7d81bbdc9ee7331359160c826201e3df443a4439030dae77f781a`
+- 校验文件：`sha256sums-v1.1.txt`
+- Manifest：`manifest-v1.1.txt`
+- 系统版本：`ZWRT 25.12-SNAPSHOT r0-7e6d9f13`
+
+`v1.1` 在 `v1.0` 基础上新增/调整：
+
+- **启用 IPTV 专网**：编译并内置 `luci-app-zte-iptv 2.0.0-r15`、`luci-i18n-zte-iptv-zh-cn`、`zte-iptv-msd 1.0.0-r6`、`zte-iptv-omcproxy 1.0.0-r5`（IPTV 源码沿用基线 `dcf957a0` 原版，未修改代码）
+- **首页无线网络频宽显示实际值**：无线卡片继续读取 `iwinfo` 的运行态 `htmode`
+
+**`v1.0`**（旧版 legacy mesh 固件线，已发布）
 
 - Release：[`v1.0.0`](https://github.com/notCoder001/zwrt-g7615v2/releases/tag/v1.0.0)
 - 固件文件：`zwrt-zte_g7615v2-squashfs-sysupgrade-v1.0.bin`
@@ -30,7 +49,7 @@
 - 旧 Mesh 页面与 FTTR 合并显示修复
 - **主题设备显示修复**：
   - 首页在线设备与 Mesh 组网“在线终端”统一使用 `zte.mesh status` 数据源，数量一致；本地无线/邻居表仅补充 IP、名称、频段与信号
-  - 设备备注名解析统一：Maofan 设备备注 > Mesh 客户端别名 > 主机名 > DHCP 租约名 > 静态绑定名 > MAC
+  - 设备备注名解析统一：Maofan 设备备注 > Mesh 客户端别名 > Mesh 主机名 > 静态绑定名/租约名 > host hint（去除 `.lan` 后缀）> MAC
   - 修复 Wi-Fi 设备接入方式误显示为“有线”：兼容 MLO 及 2.4G/5G/6G 不同 band 格式，无线客户端正确显示 `Wi-Fi · 频段` / `Wi-Fi · MLO`
   - 实时连接监控“全部终端”只统计局域网客户端，不再把公网/未知远端端点计为设备；设备芯片与连接列表显示备注名
   - 关系图左侧仅显示局域网设备与“路由器自身”，不再出现公网 IP；WAN/PPPoE/接口公网地址流量归入“路由器自身”

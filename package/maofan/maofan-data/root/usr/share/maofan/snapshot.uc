@@ -32,6 +32,12 @@ function parse(s) {
 	}
 }
 
+function clean_host_name(v) {
+	let s = trim('' + (v ?? ''));
+	let m = match(s, /^(.+)\.lan$/i);
+	return m ? m[1] : s;
+}
+
 function command(cmd) {
 	let p = fs.popen(cmd, 'r');
 	if (p == null)
@@ -690,6 +696,7 @@ for (let node in (mesh_status?.nodes ?? [])) {
 			mband = '6 GHz';
 		let e = mesh_clients[mm] ?? {};
 		e.alias = trim('' + (mc.alias ?? '')) || e.alias || null;
+		e.hostname = trim('' + (mc.hostname ?? '')) || e.hostname || null;
 		e.ip = mc.ip || null;
 		e.conn_type = lc('' + (mc.conn_type ?? ''));
 		e.ssid = mc.ssid || null;
@@ -798,8 +805,11 @@ for (let mac, client in online_map) {
 
 	let cust = custom_devices[mac];
 	let mc = mesh_clients[mac] ?? null;
-	let orig_name = names[mac]?.name ?? dhcp_leases_map[mac]?.hostname ?? static_hosts[mac]?.name ?? mac;
-	let display_name = cust?.name ?? mc?.alias ?? orig_name;
+	let orig_name = clean_host_name(names[mac]?.name ?? dhcp_leases_map[mac]?.hostname ?? static_hosts[mac]?.name ?? '');
+	if (!length(orig_name))
+		orig_name = mac;
+	let mesh_hostname = clean_host_name(mc?.hostname);
+	let display_name = cust?.name ?? mc?.alias ?? (length(mesh_hostname) ? mesh_hostname : orig_name);
 	let w = wireless[mac] ?? null;
 	if (!w && mc && mc.conn_type == 'wifi') {
 		w = {
@@ -1590,8 +1600,11 @@ for (let mac in keys(offline_candidates)) {
 	let lease = dhcp_leases_map[mac] ?? null;
 	let shost = static_hosts[mac] ?? null;
 	let hint = names[mac] ?? null;
-	let orig_name = hint?.name ?? lease?.hostname ?? shost?.name ?? known.name ?? mac;
-	let display_name = cust?.name ?? mc?.alias ?? orig_name;
+	let orig_name = clean_host_name(hint?.name ?? lease?.hostname ?? shost?.name ?? known.name ?? '');
+	if (!length(orig_name))
+		orig_name = mac;
+	let mesh_hostname = clean_host_name(mc?.hostname);
+	let display_name = cust?.name ?? mc?.alias ?? (length(mesh_hostname) ? mesh_hostname : orig_name);
 	let ip = known.ip ?? lease?.ipaddr ?? shost?.ip ?? (type(hint?.ipaddrs) == 'array' && length(hint.ipaddrs) ? hint.ipaddrs[0] : null);
 	if (lan_self_ip && ip == lan_self_ip)
 		continue;

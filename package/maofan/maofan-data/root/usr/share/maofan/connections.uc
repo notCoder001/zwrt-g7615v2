@@ -253,6 +253,11 @@ for (let lease in (leases?.dhcp_leases ?? [])) {
 	if (!lease_by_mac[lmac])
 		lease_by_mac[lmac] = lease;
 }
+function clean_host_name(v) {
+	let s = trim('' + (v ?? ''));
+	let m = match(s, /^(.+)\.lan$/i);
+	return m ? m[1] : s;
+}
 function resolve_client_name(mac) {
 	let lmac = lc(mac);
 	let cust = custom_by_mac[lmac];
@@ -261,18 +266,18 @@ function resolve_client_name(mac) {
 	let al = mesh_alias[lmac];
 	if (length(al))
 		return al;
-	let hint = hints[lmac] ?? hints[uc(lmac)];
-	let hn = (type(hint?.name) == 'string') ? trim(hint.name) : '';
-	if (length(hn) && hn != lmac)
-		return hn;
-	let lease = lease_by_mac[lmac];
-	let lhn = (type(lease?.hostname) == 'string') ? trim(lease.hostname) : '';
-	if (length(lhn))
-		return lhn;
 	let sh = static_hosts[lmac];
-	let shn = (type(sh?.name) == 'string') ? trim(sh.name) : '';
+	let shn = clean_host_name(sh?.name);
 	if (length(shn))
 		return shn;
+	let lease = lease_by_mac[lmac];
+	let lhn = clean_host_name(lease?.hostname);
+	if (length(lhn))
+		return lhn;
+	let hint = hints[lmac] ?? hints[uc(lmac)];
+	let hn = clean_host_name(hint?.name);
+	if (length(hn) && hn != lmac)
+		return hn;
 	return '';
 }
 function client_display_name(mac) {
